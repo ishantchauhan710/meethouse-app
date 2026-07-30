@@ -1,20 +1,28 @@
-// app/(app)/index.tsx
-
 import { useAuth } from "@/src/hooks/useAuth";
-import { logout } from "@/src/repository/auth";
-import { Button, Text, View } from "react-native";
+import * as userRepository from "@/src/repository/user";
+import { router } from "expo-router";
+import { useEffect } from "react";
+import { ActivityIndicator, View } from "react-native";
 
 export default function Index() {
   const { user } = useAuth();
 
-  async function handleLogout() {
-    try {
-      await logout();
-      console.log("Logged out!");
-    } catch (error) {
-      console.error(error);
+  useEffect(() => {
+    if (!user) {
+      console.log("No user");
+      return;
     }
-  }
+
+    (async () => {
+      try {
+        const exists = await userRepository.userExists(user.uid);
+
+        router.replace(exists ? "/home" : "/create-profile");
+      } catch (error) {
+        console.error(error);
+      }
+    })();
+  }, [user]);
 
   return (
     <View
@@ -22,17 +30,9 @@ export default function Index() {
         flex: 1,
         justifyContent: "center",
         alignItems: "center",
-        gap: 16,
       }}
     >
-      <Text>Home</Text>
-
-      <Text>{user?.displayName}</Text>
-
-      <Button
-        title="Logout"
-        onPress={handleLogout}
-      />
+      <ActivityIndicator size="large" />
     </View>
   );
 }
