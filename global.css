@@ -1,3 +1,77 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+    /* Brand */
+    --primary: #FF3B7F;
+    --primary-foreground: #FFFFFF;
+
+    --accent: #7B61FF;
+    --accent-foreground: #FFFFFF;
+
+    /* App */
+    --background: #FAFAFC;
+    --foreground: #18181B;
+
+    --card: #FFFFFF;
+    --card-foreground: #18181B;
+
+    --secondary: #F5F5F8;
+    --secondary-foreground: #52525B;
+
+    --muted: #ECECF2;
+    --muted-foreground: #71717A;
+
+    --border: #E7E7EC;
+    --input: #F4F4F7;
+
+    /* States */
+    --success: #22C55E;
+    --warning: #F59E0B;
+    --danger: #EF4444;
+
+    /* Dating specific */
+    --online: #34C759;
+    --offline: #A1A1AA;
+
+    --verified: #3B82F6;
+
+    --like: #FF3B7F;
+    --super-like: #7B61FF;
+    --boost: #FF9F43;
+
+    /* Chips */
+    --chip: #F7F3FF;
+    --chip-border: #D9CFFF;
+    --chip-text: #7B61FF;
+
+    /* Navigation */
+    --tab-active: #FF3B7F;
+    --tab-inactive: #9CA3AF;
+
+    /* Misc */
+    --progress: #FF3B7F;
+
+    --achievement-gold: #F6C344;
+    --achievement-silver: #BFC5CF;
+    --achievement-bronze: #C7834F;
+
+    --gradient-start: #FF3B7F;
+    --gradient-end: #FF6AA2;
+
+    --purple-light: #F5F0FF;
+    --purple: #7B61FF;
+    --purple-dark: #6048E8;
+
+    --pink-light: #FFF0F6;
+    --pink: #FF3B7F;
+    --pink-dark: #E92E6F;
+
+    --green-light: #EAFBF0;
+    --blue-light: #EEF5FF;
+
+    --overlay: rgba(0, 0, 0, .45);
+
+    --shadow: rgba(0, 0, 0, 0.08);
+}
