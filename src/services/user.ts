@@ -25,7 +25,7 @@ export async function getUser(
 }
 
 export async function createUser(
-  user: User
+  user: Omit<User, "createdAt" | "updatedAt">
 ): Promise<void> {
   await setDoc(
     doc(getFirestore(), USERS_COLLECTION, user.id),
@@ -39,7 +39,7 @@ export async function createUser(
 
 export async function updateUser(
   id: string,
-  data: Partial<User>
+  data: Partial<Omit<User, "id" | "createdAt" | "updatedAt">>
 ): Promise<void> {
   await updateDoc(
     doc(getFirestore(), USERS_COLLECTION, id),

@@ -9,28 +9,32 @@ type BaseChipGroupProps = {
   label?: string;
 };
 
-type MultiChipGroupProps = BaseChipGroupProps & {
-  options: string[];
+type MultiChipGroupProps<T extends string> = BaseChipGroupProps & {
+  options: readonly T[];
   multiple?: true;
-  value: string[];
-  onChange: (value: string[]) => void;
+  value: T[];
+  onChange: (value: T[]) => void;
   max?: number;
 };
 
-type SingleChipGroupProps = BaseChipGroupProps & {
-  options: string[];
+type SingleChipGroupProps<T extends string> = BaseChipGroupProps & {
+  options: readonly T[];
   multiple: false;
-  value: string;
-  onChange: (value: string) => void;
+  value?: T;
+  onChange: (value: T | undefined) => void;
 };
 
-type ChipGroupProps = MultiChipGroupProps | SingleChipGroupProps;
+type ChipGroupProps<T extends string> =
+  | MultiChipGroupProps<T>
+  | SingleChipGroupProps<T>;
 
-export default function ChipGroup(props: ChipGroupProps) {
+export default function ChipGroup<T extends string>(
+  props: ChipGroupProps<T>
+) {
   const toggle = useCallback(
-    (item: string) => {
+    (item: T) => {
       if (props.multiple === false) {
-        props.onChange(props.value === item ? "" : item);
+        props.onChange(props.value === item ? undefined : item);
         return;
       }
 

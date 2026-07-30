@@ -1,3 +1,4 @@
+import { toastConfig } from "@/src/components/ui/AppToast";
 import { AuthProvider } from "@/src/providers/AuthProvider";
 import { ThemeProvider, useTheme } from "@/src/providers/ThemeProvider";
 import { initializeServices } from "@/src/services/app";
@@ -9,6 +10,7 @@ import {
   SafeAreaProvider,
   SafeAreaView,
 } from "react-native-safe-area-context";
+import Toast from "react-native-toast-message";
 import "../global.css";
 
 function AppContent() {
@@ -22,15 +24,16 @@ function AppContent() {
       />
 
       <AuthProvider>
-          <SafeAreaProvider>
-            <SafeAreaView
-              style={{ flex: 1 }}
-              className="bg-background"
-              edges={["top", "bottom"]}
-            >
-              <Stack screenOptions={{ headerShown: false }} />
-            </SafeAreaView>
-          </SafeAreaProvider>
+        <SafeAreaProvider>
+          <SafeAreaView
+            style={{ flex: 1 }}
+            className="bg-background"
+            edges={["top", "bottom"]}
+          >
+            <Stack screenOptions={{ headerShown: false }} />
+            <Toast config={toastConfig} position="bottom" />
+          </SafeAreaView>
+        </SafeAreaProvider>
       </AuthProvider>
     </>
   );
