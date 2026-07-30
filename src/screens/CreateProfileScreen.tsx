@@ -1,36 +1,23 @@
-import { router } from "expo-router";
-import { useEffect, useState } from "react";
 import { View } from "react-native";
 import Button from "../components/ui/Button";
 import Text from "../components/ui/Text";
 import { useAuth } from "../hooks/useAuth";
+import { useAuthAction } from "../hooks/useAuthAction";
 import { logout } from "../repository/auth";
 
 export default function CreateProfileScreen() {
   const { user } = useAuth();
-  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    if (loading && !user) {
-      setLoading(false);
-      router.replace("/login");
-    }
-  }, [loading, user]);
+  const { loading, run } = useAuthAction(
+    "unauthenticated",
+    "/login"
+  );
 
   async function handleLogout() {
-    if (loading) return;
-
-    try {
-      setLoading(true);
-
+    await run(async () => {
       await logout();
-
       console.log("Logged out!");
-      // Wait for onAuthStateChanged.
-    } catch (error) {
-      console.error(error);
-      setLoading(false);
-    }
+    });
   }
 
   return (
@@ -49,7 +36,10 @@ export default function CreateProfileScreen() {
 
         <Text>{user?.displayName}</Text>
 
-        <Button onPress={handleLogout}>
+        <Button
+          loading={loading}
+          onPress={handleLogout}
+        >
           Logout
         </Button>
       </View>
