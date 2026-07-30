@@ -1,12 +1,10 @@
-// src/services/userService.ts
-
 import {
-    doc,
-    getDoc,
-    getFirestore,
-    serverTimestamp,
-    setDoc,
-    updateDoc,
+  doc,
+  getDoc,
+  getFirestore,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
 } from "@react-native-firebase/firestore";
 import { User } from "../types/user";
 
