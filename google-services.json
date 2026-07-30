@@ -22,21 +22,13 @@
           }
         },
         {
-          "client_id": "455260022925-98ac8d722h2i1tukqk2bo8shaulqo2c8.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.meethouse.app",
-            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
-          }
-        },
-        {
           "client_id": "455260022925-dohce7q896qhpovrrmp5vm2gr69trnhv.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": ""
+          "current_key": "AIzaSyD7v6cJDhsCSjAg9FeANX6TRiBNzg924OA"
         }
       ],
       "services": {
