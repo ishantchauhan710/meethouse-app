@@ -1,8 +1,8 @@
 import {
     getDownloadURL,
     getStorage,
+    putFile,
     ref,
-    uploadBytes,
 } from "@react-native-firebase/storage";
 import { nanoid } from "nanoid/non-secure";
 
@@ -19,10 +19,7 @@ export async function uploadProfilePhoto(
     `users/${userId}/${nanoid()}.${extension}`
   );
 
-  const response = await fetch(uri); // global fetch
-  const blob = await response.blob();
-
-  await uploadBytes(storageRef, blob);
+  await putFile(storageRef, uri);
 
   return await getDownloadURL(storageRef);
 }
