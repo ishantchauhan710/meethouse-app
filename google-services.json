@@ -14,13 +14,29 @@
       },
       "oauth_client": [
         {
+          "client_id": "455260022925-0q5e84f6i2demo0613buo4g1dr4v1vh9.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.meethouse.app",
+            "certificate_hash": "de863f58b33223455eb6cd0163dd7a46aad72f99"
+          }
+        },
+        {
+          "client_id": "455260022925-98ac8d722h2i1tukqk2bo8shaulqo2c8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.meethouse.app",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
           "client_id": "455260022925-dohce7q896qhpovrrmp5vm2gr69trnhv.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyD7v6cJDhsCSjAg9FeANX6TRiBNzg924OA"
+          "current_key": ""
         }
       ],
       "services": {

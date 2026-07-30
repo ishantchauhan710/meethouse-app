@@ -1,11 +1,7 @@
-import { Text, View } from "react-native";
+import AuthScreen from "@/src/screens/AuthScreen";
 
 export default function Index() {
   return (
-    <View
-      className="flex-1 items-center justify-center bg-blue-300"
-    >
-      <Text>Edit app/index.tsx to edit this screen.</Text>
-    </View>
+    <AuthScreen />
   );
 }
