@@ -28,7 +28,7 @@ function AppContent() {
           <SafeAreaView
             style={{ flex: 1 }}
             className="bg-background"
-            edges={["top", "bottom"]}
+            edges={["bottom"]}
           >
             <Stack screenOptions={{ headerShown: false }} />
             <Toast config={toastConfig} position="bottom" />
