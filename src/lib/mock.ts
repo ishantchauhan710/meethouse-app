@@ -1,3 +1,4 @@
+import { UserLocation } from "../types/location";
 import { NearbyUser } from "../types/nearby";
 import { UserPresence } from "../types/presence";
 import { User } from "../types/user";
@@ -73,6 +74,13 @@ export const MOCK_USER_PRESENCE: UserPresence[] = [
         geohash: "",
     },
 ];
+
+export const DEFAULT_LOCATION: UserLocation = {
+    latitude: 28.6139,
+    longitude: 77.209,
+    latitudeDelta: 0.01,
+    longitudeDelta: 0.01,
+}
 
 
 export function getMockNearbyUsers(): NearbyUser[] {

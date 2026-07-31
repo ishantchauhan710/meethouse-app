@@ -9,18 +9,10 @@ import { Image } from "react-native";
 import MeetCard from "../components/home/MeetCard";
 import LocationPermissionSheet from "../components/sheets/LocationPermissionSheet";
 import { useCurrentLocation } from "../hooks/useCurrentLocation";
-import { getMockNearbyUsers } from "../lib/mock";
-import { UserLocation } from "../types/location";
+import { DEFAULT_LOCATION, getMockNearbyUsers } from "../lib/mock";
 import { User } from "../types/user";
 
 export default function HomeScreen() {
-
-    const DEFAULT_LOCATION: UserLocation = {
-        latitude: 28.6139,
-        longitude: 77.209,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01,
-    }
 
     const { location, refresh } =
         useCurrentLocation();
@@ -62,15 +54,17 @@ export default function HomeScreen() {
                             latitude: presence.latitude,
                             longitude: presence.longitude,
                         }}
-                        anchor={{ x: 0.5, y: 1 }}
+                        anchor={{ x: 0.5, y: 0.5 }}
                         onPress={() => {
                             selectUser(user, `100m away`);
                         }}
+                        
+    description="Delivery person 1"
                     >
                         <View className="items-center">
                             <Image
                                 source={{ uri: user.profilePictureUrl }}
-                                className="h-[34px] w-[34px] rounded-full border border-secondary bg-gray-200"
+                                className="h-[134px] w-[134px] rounded-full border border-secondary bg-gray-200"
                             />
                         </View>
                     </Marker>
