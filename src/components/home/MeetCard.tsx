@@ -153,8 +153,7 @@ export default function MeetCard({
                 ref={meetRequestSheetRef}
                 user={user}
                 onSend={(message) => {
-                    // TODO: Firestore request
-                    console.log(message);
+                    onMeetRequest?.();
                     meetRequestSheetRef.current?.dismiss();
                 }}
             />

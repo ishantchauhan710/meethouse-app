@@ -42,7 +42,7 @@ export default function Index() {
 
   return (
     <AppScreen loading={true}>
-      <View></View>
+      <View className="flex-1 items-center justify-center"></View>
     </AppScreen>
   );
 }

@@ -1,10 +1,7 @@
-import AppScreen from "@/src/components/ui/AppScreen";
-import Text from "@/src/components/ui/Text";
+import ProfileScreen from "@/src/screens/ProfileScreen";
 
 export default function Profile() {
     return (
-        <AppScreen>
-            <Text>Profile</Text>
-        </AppScreen>
+        <ProfileScreen />
     );
 }
