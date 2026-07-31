@@ -1,33 +1,30 @@
 import { View } from "react-native";
-import Button from "../components/ui/Button";
-import Text from "../components/ui/Text";
+import LocationPermissionSheet from "../components/sheets/LocationPermissionSheet";
+import AppScreen from "../components/ui/AppScreen";
 import { useAuthAction } from "../hooks/useAuthAction";
-import { logout } from "../repository/auth";
+import { authRepository } from "../repository";
 
 export default function HomeScreen() {
-    const { loading: loadingApp, run } = useAuthAction(
+    const { run } = useAuthAction(
         "unauthenticated",
         "/login"
     );
 
     async function handleLogout() {
         await run(async () => {
-            await logout();
-            console.log("Logged out!");
+            await authRepository.logout();
         });
     }
+
     return (
-        <View>
-            <Text>
-                Home
-            </Text>
-            <Button
-                onPress={handleLogout}
-                variant="ghost"
-                className="mt-2"
-            >
-                Logout
-            </Button>
-        </View>
-    )
+        <AppScreen scrollable={false}>
+            <View>
+
+                <LocationPermissionSheet
+                    alwaysOpen={true}
+                    onAllow={() => { }}
+                />
+            </View>
+        </AppScreen>
+    );
 }

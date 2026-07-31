@@ -65,7 +65,7 @@ export default function AppScreen({
   return (
     <View className="flex-1 bg-background">
       {showHeader ?  (
-        <View className="px-6 pt-4 pb-5">
+        <View className="py-2">
           <AppBar
             title={title}
             subtitle={subtitle}

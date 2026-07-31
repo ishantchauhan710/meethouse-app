@@ -12,8 +12,7 @@ import { Gender, Interest, LookingFor, Occupation } from "../constants/data";
 import { useAuth } from "../hooks/useAuth";
 import { useAuthAction } from "../hooks/useAuthAction";
 import { showError } from "../lib/toast";
-import { logout } from "../repository/auth";
-import { createUser } from "../repository/user";
+import { authRepository, userRepository } from "../repository";
 import { uploadProfilePhoto } from "../services/storage";
 
 export default function CreateProfileScreen() {
@@ -26,7 +25,7 @@ export default function CreateProfileScreen() {
 
   async function handleLogout() {
     await run(async () => {
-      await logout();
+      await authRepository.logout();
       console.log("Logged out!");
     });
   }
@@ -136,7 +135,7 @@ export default function CreateProfileScreen() {
           photo
         );
 
-        await createUser({
+        await userRepository.createUser({
           id: user.uid,
           displayName: name.trim(),
           age: Number(age),

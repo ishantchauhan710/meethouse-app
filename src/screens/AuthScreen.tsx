@@ -7,7 +7,7 @@ import SignInWithGoogle from "../components/ui/SignInWithGoogle";
 import Text from "../components/ui/Text";
 import { WELCOME_CAROUSEL_DATA } from "../constants/data";
 import { useAuthAction } from "../hooks/useAuthAction";
-import { login } from "../repository/auth";
+import { authRepository } from "../repository";
 
 export default function AuthScreen() {
   const { loading, run } = useAuthAction(
@@ -19,7 +19,7 @@ export default function AuthScreen() {
     await run(async () => {
       console.log("LOGIN STARTED");
 
-      await login();
+      await authRepository.login();
 
       console.log("LOGIN DONE");
     });
