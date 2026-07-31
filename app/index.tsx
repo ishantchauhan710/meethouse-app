@@ -1,9 +1,10 @@
+import AppScreen from "@/src/components/ui/AppScreen";
 import { useAuth } from "@/src/hooks/useAuth";
 import * as userRepository from "@/src/repository/user";
 import { AuthUser } from "@/src/types/auth";
 import { router } from "expo-router";
 import { useEffect } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { View } from "react-native";
 
 export default function Index() {
   const { user, loading } = useAuth();
@@ -40,14 +41,8 @@ export default function Index() {
   }, [loading, user]);
 
   return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <ActivityIndicator size="large" />
-    </View>
+    <AppScreen loading={true}>
+      <View></View>
+    </AppScreen>
   );
 }

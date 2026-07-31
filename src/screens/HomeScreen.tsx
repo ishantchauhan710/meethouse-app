@@ -1,30 +1,34 @@
-import { View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import MapView, { PROVIDER_GOOGLE } from "react-native-maps";
 import LocationPermissionSheet from "../components/sheets/LocationPermissionSheet";
-import AppScreen from "../components/ui/AppScreen";
-import { useAuthAction } from "../hooks/useAuthAction";
-import { authRepository } from "../repository";
+
 
 export default function HomeScreen() {
-    const { run } = useAuthAction(
-        "unauthenticated",
-        "/login"
-    );
-
-    async function handleLogout() {
-        await run(async () => {
-            await authRepository.logout();
-        });
-    }
 
     return (
-        <AppScreen scrollable={false}>
-            <View>
+        <View className="flex-1">
+            <MapView
+                provider={PROVIDER_GOOGLE}
+                style={StyleSheet.absoluteFillObject}
+                initialRegion={{
+                    latitude: 28.6139,
+                    longitude: 77.2090,
+                    latitudeDelta: 0.01,
+                    longitudeDelta: 0.01,
+                }}
+                showsCompass={false}
+                showsScale={false}
+                showsTraffic={false}
+                showsBuildings
+                showsUserLocation={false}
+                showsMyLocationButton={false}
+                toolbarEnabled={false}
+            />
 
-                <LocationPermissionSheet
-                    alwaysOpen={true}
-                    onAllow={() => { }}
-                />
-            </View>
-        </AppScreen>
+            <LocationPermissionSheet
+                alwaysOpen
+                onAllow={() => { }}
+            />
+        </View>
     );
 }
