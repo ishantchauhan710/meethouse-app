@@ -62,8 +62,3 @@ export const OCCUPATION_OPTIONS = [
   "Healthcare",
   "Other",
 ] as const;
-
-export type Interest = typeof INTEREST_OPTIONS[number];
-export type LookingFor = typeof LOOKING_FOR_OPTIONS[number];
-export type Gender = typeof GENDER_OPTIONS[number];
-export type Occupation = typeof OCCUPATION_OPTIONS[number];

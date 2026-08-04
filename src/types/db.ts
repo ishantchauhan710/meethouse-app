@@ -1,0 +1,40 @@
+import type { User as RNUser } from "@react-native-firebase/auth";
+import { Timestamp } from "@react-native-firebase/firestore";
+import { AccountStatus, Gender, Interest, LookingFor, Occupation } from "./app";
+
+// Firebase Auth User
+export type AuthUser = RNUser;
+
+// Firestore User Document
+export interface User {
+    id: string;
+    displayName: string;
+    age: number;
+    bio: string;
+    interests: Interest[];
+    lookingFor: LookingFor[];
+    gender: Gender;
+    occupation: Occupation;
+    profilePictureUrl: string;
+    email: string;
+    phoneNumber?: string;
+    online: boolean;
+    accountStatus: AccountStatus;
+    emailVerified: boolean;
+    profileCompleted: boolean;
+    createdAt?: Timestamp;
+    updatedAt?: Timestamp;
+}
+
+export type UserLocation = {
+    id: string;
+    userId: string;
+    latitude: number;
+    longitude: number;
+    latitudeDelta?: number;
+    longitudeDelta?: number;
+    geohash: string;
+    createdAt?: Timestamp;
+    updatedAt?: Timestamp;
+};
+
