@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { ComponentProps } from "react";
 import { GENDER_OPTIONS, INTEREST_OPTIONS, LOOKING_FOR_OPTIONS, OCCUPATION_OPTIONS } from "../constants/data";
+import { User, UserLocation } from "./db";
 
 export type AppIcon = ComponentProps<typeof Ionicons>["name"]
 
@@ -19,3 +20,7 @@ export type LocationData = {
 };
 
 
+export interface LocatedUser {
+    user: User;
+    location: UserLocation;
+}

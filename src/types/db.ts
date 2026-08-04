@@ -8,6 +8,7 @@ export type AuthUser = RNUser;
 // Firestore User Document
 export interface User {
     id: string;
+    uid: string;
     displayName: string;
     age: number;
     bio: string;
@@ -37,4 +38,3 @@ export type UserLocation = {
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 };
-
