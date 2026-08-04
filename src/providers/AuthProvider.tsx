@@ -1,19 +1,48 @@
+import { router } from "expo-router";
 import { PropsWithChildren, useEffect } from "react";
 
-import * as authRepository from "@/src/repository/auth";
 import { useAuthStore } from "@/src/store/auth";
+import { authRepository, userRepository } from "../repository";
+import { useUserStore } from "../store/user";
 
 export function AuthProvider({ children }: PropsWithChildren) {
-  const { setUser, setLoading } = useAuthStore();
+  const { setAuthUser, setLoading } = useAuthStore();
+  const { setUser } = useUserStore();
 
   useEffect(() => {
     const unsubscribe = authRepository.subscribe((user) => {
-      setUser(user);
-      setLoading(false);
+      void (async () => {
+        try {
+          setAuthUser(user);
+
+          // If firebase auth has user
+          if (user) {
+            // If user exists in firestore
+            const userExists = await userRepository.getUser(user.uid);
+
+            if (userExists?.id) {
+              setUser(userExists);
+              router.replace("/home");
+            } else {
+              router.replace("/create-profile");
+            }
+          } else {
+            router.replace("/login");
+          }
+        } catch (error) {
+          console.error("Failed to initialize auth:", error);
+
+          setAuthUser(null);
+          setUser(null);
+          router.replace("/login");
+        } finally {
+          setLoading(false);
+        }
+      })();
     });
 
     return unsubscribe;
-  }, [setUser, setLoading]);
+  }, [setAuthUser, setLoading]);
 
   return children;
 }

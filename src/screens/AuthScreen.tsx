@@ -6,29 +6,17 @@ import Pressable from "../components/ui/Pressable";
 import SignInWithGoogle from "../components/ui/SignInWithGoogle";
 import Text from "../components/ui/Text";
 import { WELCOME_CAROUSEL_DATA } from "../constants/data";
-import { useAuthAction } from "../hooks/useAuthAction";
 import { authRepository } from "../repository";
 
 export default function AuthScreen() {
-  const { loading, run } = useAuthAction(
-    "authenticated",
-    "/"
-  );
 
   async function handleLogin() {
-    await run(async () => {
-      console.log("LOGIN STARTED");
-
-      await authRepository.login();
-
-      console.log("LOGIN DONE");
-    });
+    await authRepository.login();
   }
 
   return (
     <AppScreen
       scrollable={false}
-      loading={loading}
     >
       <View className="flex-1">
         <View className="flex-1 justify-center">

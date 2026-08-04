@@ -10,3 +10,12 @@ export type Gender = typeof GENDER_OPTIONS[number];
 export type Occupation = typeof OCCUPATION_OPTIONS[number];
 export type AccountStatus = "active" | "blocked";
 
+export type LocationData = {
+    latitude: number;
+    longitude: number;
+    latitudeDelta?: number;
+    longitudeDelta?: number;
+    geohash?: string;
+};
+
+

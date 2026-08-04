@@ -1,7 +1,7 @@
 import * as Location from "expo-location";
-import { UserLocation } from "../types/location";
+import { LocationData } from "../types/app";
 
-export async function getCurrentLocation(): Promise<UserLocation | null> {
+export async function getCurrentLocation(): Promise<LocationData | null> {
   let { status } = await Location.getForegroundPermissionsAsync();
 
   if (status !== "granted") {

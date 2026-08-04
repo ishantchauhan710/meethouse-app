@@ -8,26 +8,19 @@ import Step4 from "../components/create-profile/Step4";
 import AppScreen from "../components/ui/AppScreen";
 import Button from "../components/ui/Button";
 import Text from "../components/ui/Text";
-import { Gender, Interest, LookingFor, Occupation } from "../constants/data";
-import { useAuth } from "../hooks/useAuth";
-import { useAuthAction } from "../hooks/useAuthAction";
 import { showError } from "../lib/toast";
 import { authRepository, userRepository } from "../repository";
 import { uploadProfilePhoto } from "../services/storage";
+import { useAuthStore } from "../store/auth";
+import { useUserStore } from "../store/user";
+import { Gender, Interest, LookingFor, Occupation } from "../types/app";
 
 export default function CreateProfileScreen() {
-  const { user } = useAuth();
-
-  const { loading: loadingApp, run } = useAuthAction(
-    "unauthenticated",
-    "/login"
-  );
+  const { authUser } = useAuthStore();
+  const { setUser } = useUserStore();
 
   async function handleLogout() {
-    await run(async () => {
-      await authRepository.logout();
-      console.log("Logged out!");
-    });
+    await authRepository.logout();
   }
 
 
@@ -121,7 +114,7 @@ export default function CreateProfileScreen() {
   }
 
   async function handleCreateProfile() {
-    if (!user || !photo) {
+    if (!authUser || !photo) {
       showError("Something went wrong");
       return;
     }
@@ -129,39 +122,38 @@ export default function CreateProfileScreen() {
     try {
       setLoading(true);
 
-      await run(async () => {
-        const profilePictureUrl = await uploadProfilePhoto(
-          user.uid,
-          photo
-        );
+      const profilePictureUrl = await uploadProfilePhoto(
+        authUser.uid,
+        photo
+      );
 
-        await userRepository.createUser({
-          id: user.uid,
-          displayName: name.trim(),
-          age: Number(age),
-          bio: bio.trim(),
-          interests,
-          lookingFor,
-          gender: gender!,
-          occupation: occupation!,
-          profilePictureUrl,
-          email: user.email ?? "",
-          phoneNumber: user.phoneNumber ?? "",
-          online: false,
-          accountStatus: "active",
-          emailVerified: user.emailVerified,
-          profileCompleted: true,
-        });
-
-        router.replace("/home");
+      const user = await userRepository.createUser({
+        id: authUser.uid,
+        displayName: name.trim(),
+        age: Number(age),
+        bio: bio.trim(),
+        interests,
+        lookingFor,
+        gender: gender!,
+        occupation: occupation!,
+        profilePictureUrl,
+        email: authUser.email ?? "",
+        phoneNumber: authUser.phoneNumber ?? "",
+        online: false,
+        accountStatus: "active",
+        emailVerified: authUser.emailVerified,
+        profileCompleted: true,
       });
+
+      setUser(user);
+      router.replace("/home");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <AppScreen scrollable loading={loading || loadingApp}>
+    <AppScreen scrollable loading={loading}>
 
       <View className="mb-8 gap-2">
         <View className="flex-row items-center justify-between">

@@ -1,18 +1,18 @@
 import { create } from "zustand";
-import { AuthUser } from "../types/auth";
+import { AuthUser } from "../types/db";
 
 type AuthStore = {
-  user: AuthUser | null;
+  authUser: AuthUser | null;
   loading: boolean;
 
-  setUser: (user: AuthUser | null) => void;
+  setAuthUser: (user: AuthUser | null) => void;
   setLoading: (loading: boolean) => void;
 };
 
 export const useAuthStore = create<AuthStore>((set) => ({
-  user: null,
+  authUser: null,
   loading: true,
 
-  setUser: (user) => set({ user }),
+  setAuthUser: (authUser) => set({ authUser }),
   setLoading: (loading) => set({ loading }),
 }));

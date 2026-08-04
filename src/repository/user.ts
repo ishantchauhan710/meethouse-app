@@ -1,5 +1,5 @@
-import * as userService from "../services/user";
-import { User } from "../types/user";
+import { userService } from "../services";
+import { User } from "../types/db";
 
 export function getUser(id: string) {
   return userService.getUser(id);

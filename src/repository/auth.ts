@@ -1,4 +1,4 @@
-import * as authService from "@/src/services/auth";
+import { authService } from "../services";
 
 export function login() {
   return authService.loginWithGoogle();

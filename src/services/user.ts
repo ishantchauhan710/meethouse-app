@@ -6,7 +6,7 @@ import {
   setDoc,
   updateDoc,
 } from "@react-native-firebase/firestore";
-import { User } from "../types/user";
+import { User } from "../types/db";
 
 const USERS_COLLECTION = "users";
 
@@ -26,7 +26,7 @@ export async function getUser(
 
 export async function createUser(
   user: Omit<User, "createdAt" | "updatedAt">
-): Promise<void> {
+): Promise<User> {
   await setDoc(
     doc(getFirestore(), USERS_COLLECTION, user.id),
     {
@@ -35,6 +35,8 @@ export async function createUser(
       updatedAt: serverTimestamp(),
     }
   );
+
+  return user;
 }
 
 export async function updateUser(

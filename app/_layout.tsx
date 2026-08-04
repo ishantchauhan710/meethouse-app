@@ -1,7 +1,7 @@
 import { toastConfig } from "@/src/components/ui/AppToast";
 import { AuthProvider } from "@/src/providers/AuthProvider";
 import { ThemeProvider, useTheme } from "@/src/providers/ThemeProvider";
-import { initializeServices } from "@/src/services/app";
+import { initializeServices } from "@/src/services/init";
 import { Stack } from "expo-router";
 import { useEffect } from "react";
 import { StatusBar } from "react-native";
