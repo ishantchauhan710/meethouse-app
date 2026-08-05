@@ -1,5 +1,7 @@
 export * as authService from "./db/auth";
+export * as chatService from "./db/chat";
 export * as chatRequestService from "./db/chatrequest";
+export * as messageService from "./db/message";
 export * as storageService from "./db/storage";
 export * as userService from "./db/user";
 export * as userLocationService from "./db/userLocation";

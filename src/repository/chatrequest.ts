@@ -1,4 +1,5 @@
 import { chatRequestService } from "../services";
+import { ChatRequest } from "../types/db";
 
 export function createChatRequest(
     receiverId: string,
@@ -7,6 +8,14 @@ export function createChatRequest(
     return chatRequestService.createChatRequest(
         receiverId,
         message
+    );
+}
+
+export function acceptChatRequest(
+    request: ChatRequest
+) {
+    return chatRequestService.acceptChatRequest(
+        request
     );
 }
 

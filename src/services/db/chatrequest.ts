@@ -6,6 +6,7 @@ import {
     getDocs,
     getFirestore,
     query,
+    runTransaction,
     serverTimestamp,
     setDoc,
     updateDoc,
@@ -14,6 +15,7 @@ import {
 
 import { userRepository } from "@/src/repository";
 import { ChatRequest } from "../../types/db";
+import { getChatId } from "./chat";
 
 const db = getFirestore();
 
@@ -155,4 +157,71 @@ export async function hasPendingChatRequest(
     ]);
 
     return !sent.empty || !received.empty;
+}
+
+export async function acceptChatRequest(
+    request: ChatRequest
+): Promise<void> {
+    await runTransaction(db, async (transaction) => {
+        const requestRef = doc(
+            db,
+            CHAT_REQUESTS_COLLECTION,
+            request.id
+        );
+
+        const requestSnap = await transaction.get(requestRef);
+
+        if (!requestSnap.exists()) {
+            throw new Error("Chat request not found.");
+        }
+
+        const requestData = requestSnap.data() as ChatRequest;
+
+        if (requestData.status !== "pending") {
+            throw new Error("Chat request has already been processed.");
+        }
+
+        const chatId = getChatId(
+            request.senderId,
+            request.receiverId
+        );
+
+        const chatRef = doc(db, "chats", chatId);
+
+        const chatSnap = await transaction.get(chatRef);
+
+        if (!chatSnap.exists()) {
+            transaction.set(chatRef, {
+                id: chatId,
+                user1Id: request.senderId,
+                user2Id: request.receiverId,
+                lastMessage: request.message,
+                lastMessageSenderId: request.senderId,
+                unreadCounts: {
+                    [request.senderId]: 0,
+                    [request.receiverId]: 1,
+                },
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+            });
+
+            const messageRef = doc(
+                collection(db, "messages", chatId, "messages")
+            );
+
+            transaction.set(messageRef, {
+                id: messageRef.id,
+                senderId: request.senderId,
+                text: request.message,
+                seen: false,
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp(),
+            });
+        }
+
+        transaction.update(requestRef, {
+            status: "accepted",
+            updatedAt: serverTimestamp(),
+        });
+    });
 }

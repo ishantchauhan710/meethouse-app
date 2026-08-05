@@ -1,23 +1,46 @@
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { FlatList } from "react-native";
 
-import { useState } from "react";
 import ChatListItem from "../components/chat/ChatListItem";
 import AppScreen from "../components/ui/AppScreen";
 import EmptyState from "../components/ui/EmptyState";
 import { VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
+import { chatRepository } from "../repository";
 import { useAuthStore } from "../store/auth";
 import { Chat } from "../types/db";
 
-
 export default function ChatScreen() {
-    const authUser = useAuthStore((state) => state.authUser)
+    const authUser = useAuthStore((state) => state.authUser);
+
+    const [loading, setLoading] = useState(true);
     const [chats, setChats] = useState<Chat[]>([]);
+
+    useFocusEffect(
+        useCallback(() => {
+            loadChats();
+        }, [])
+    );
+
+    async function loadChats() {
+        try {
+            setLoading(true);
+
+            const chats =
+                await chatRepository.getChats();
+
+            setChats(chats);
+        } finally {
+            setLoading(false);
+        }
+    }
 
     return (
         <AppScreen
             searchable
             scrollable={false}
+            loading={loading}
         >
             <VStack>
                 <Text className="text-4xl font-bold">
@@ -26,19 +49,34 @@ export default function ChatScreen() {
 
                 <FlatList
                     data={chats}
+                    keyExtractor={(item) => item.id}
                     renderItem={({ item }) => {
-                        const user = item?.membersData?.filter((u) => u.id !== authUser?.uid)[0];
-                        if(!user) return null
+                        const user =
+                            item.otherUser;
+
+                        if (!user) return null;
+
                         return (
                             <ChatListItem
-                                image={user.profilePictureUrl}
+                                image={
+                                    user.profilePictureUrl
+                                }
                                 name={user.displayName}
-                                subtitle={item.lastMessage}
-                                time={item.lastMessageAt?.toString() || ""}
-                                unread={4}
+                                subtitle={
+                                    item.lastMessage
+                                }
+                                time={
+                                    item.lastMessageAt?.toString() ??
+                                    ""
+                                }
+                                unread={
+                                    item.unreadCounts?.[
+                                    authUser!.uid
+                                    ] ?? 0
+                                }
                                 online={user.online}
                             />
-                        )
+                        );
                     }}
                     ListEmptyComponent={
                         <EmptyState

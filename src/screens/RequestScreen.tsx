@@ -55,16 +55,13 @@ export default function RequestsScreen() {
         try {
             setActionLoadingId(request.id);
 
-            await chatRequestRepository.updateChatRequest(
-                request.id,
-                {
-                    status: "accepted",
-                }
-            );
+            await chatRequestRepository.acceptChatRequest(request);
 
             setReceivedRequests((prev) =>
                 prev.filter((r) => r.id !== request.id)
             );
+        } catch (error) {
+            console.error(error);
         } finally {
             setActionLoadingId(null);
         }

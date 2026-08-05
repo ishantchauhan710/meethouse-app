@@ -1,5 +1,7 @@
 export * as authRepository from "./auth";
-export * as chatRequestRepository from "./chatRequest";
+export * as chatRepository from "./chat";
+export * as chatRequestRepository from "./chatrequest";
+export * as messageRepository from "./message";
 export * as userRepository from "./user";
 export * as userLocationRepository from "./userLocation";
 
