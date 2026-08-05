@@ -1,3 +1,5 @@
+import { Timestamp } from "@react-native-firebase/firestore";
+
 export function getRelativeTime(date: Date | undefined) {
     if (!date) return "";
 
@@ -21,4 +23,45 @@ export function getRelativeTime(date: Date | undefined) {
     if (months < 12) return `${months}mo`;
 
     return `${Math.floor(days / 365)}y`;
+}
+
+export function formatChatTime(
+    timestamp?: Timestamp | Date | null
+): string {
+    if (!timestamp) return "";
+
+    const date = timestamp instanceof Date ? timestamp : timestamp.toDate();
+    const now = new Date();
+
+    const isToday =
+        date.getDate() === now.getDate() &&
+        date.getMonth() === now.getMonth() &&
+        date.getFullYear() === now.getFullYear();
+
+    if (isToday) {
+        return date.toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+        });
+    }
+
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+
+    const isYesterday =
+        date.getDate() === yesterday.getDate() &&
+        date.getMonth() === yesterday.getMonth() &&
+        date.getFullYear() === yesterday.getFullYear();
+
+    if (isYesterday) {
+        return "Yesterday";
+    }
+
+    const sameYear = date.getFullYear() === now.getFullYear();
+
+    return date.toLocaleDateString([], {
+        month: "short",
+        day: "numeric",
+        ...(sameYear ? {} : { year: "numeric" }),
+    });
 }

@@ -69,8 +69,7 @@ export interface ChatRequest {
 export interface Chat {
     id: string;
 
-    user1Id: string;
-    user2Id: string;
+    members: string[];
 
     lastMessage: string;
     lastMessageSenderId: string;
@@ -90,6 +89,7 @@ export interface Message {
     senderId: string;
     text?: string;
     seen: boolean;
+
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }

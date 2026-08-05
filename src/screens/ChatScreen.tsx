@@ -66,8 +66,7 @@ export default function ChatScreen() {
                                     item.lastMessage
                                 }
                                 time={
-                                    item.lastMessageAt?.toString() ??
-                                    ""
+                                    item.lastMessageAt
                                 }
                                 unread={
                                     item.unreadCounts?.[

@@ -18,7 +18,7 @@ import { Chat } from "../../types/db";
 
 const db = getFirestore();
 
-const CHATS_COLLECTION = "chats";
+export const CHATS_COLLECTION = "chats";
 
 export function getChatId(user1Id: string, user2Id: string): string {
     return [user1Id, user2Id].sort().join("_");
@@ -27,7 +27,7 @@ export function getChatId(user1Id: string, user2Id: string): string {
 export async function createChat(
     chat: Omit<Chat, "id" | "createdAt" | "updatedAt">
 ): Promise<Chat> {
-    const id = getChatId(chat.user1Id, chat.user2Id);
+    const id = [...chat.members].sort().join("_");
 
     const newChat: Chat = {
         ...chat,
@@ -38,6 +38,7 @@ export async function createChat(
         ...newChat,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
+        lastMessageAt: serverTimestamp(),
     });
 
     return newChat;
@@ -46,58 +47,47 @@ export async function createChat(
 export async function getChats(): Promise<Chat[]> {
     const uid = getAuth().currentUser!.uid;
 
+    console.log("uid", uid);
+
     const snapshot = await getDocs(
         query(
             collection(db, CHATS_COLLECTION),
-            where("user1Id", "==", uid),
+            where("members", "array-contains", uid),
             orderBy("lastMessageAt", "desc")
         )
     );
 
-    const snapshot2 = await getDocs(
-        query(
-            collection(db, CHATS_COLLECTION),
-            where("user2Id", "==", uid),
-            orderBy("lastMessageAt", "desc")
-        )
+    console.log("docs", snapshot.size);
+
+    snapshot.forEach((doc) => {
+        console.log(doc.id, doc.data());
+    });
+
+    const chats = snapshot.docs.map(
+        (doc) => doc.data() as Chat
     );
 
-    const chats = [
-        ...snapshot.docs,
-        ...snapshot2.docs,
-    ].map((doc) => doc.data() as Chat);
-
-    const otherUserIds = chats.map((chat) =>
-        chat.user1Id === uid
-            ? chat.user2Id
-            : chat.user1Id
+    const otherUserIds = chats.map(
+        (chat) => chat.members.find((id) => id !== uid)!
     );
 
-    const users =
-        await userRepository.getUsersByIds(
-            otherUserIds
-        );
+    const users = await userRepository.getUsersByIds(
+        otherUserIds
+    );
 
-    return chats
-        .map((chat) => {
-            const otherUserId =
-                chat.user1Id === uid
-                    ? chat.user2Id
-                    : chat.user1Id;
+    const chatsWihUsers = chats.map((chat) => {
+        const otherUserId = chat.members.find(
+            (id) => id !== uid
+        )!;
 
-            return {
-                ...chat,
-                otherUser: users.get(otherUserId),
-            };
-        })
-        .sort((a, b) => {
-            const ta =
-                a.lastMessageAt?.toMillis() ?? 0;
-            const tb =
-                b.lastMessageAt?.toMillis() ?? 0;
+        return {
+            ...chat,
+            otherUser: users.get(otherUserId),
+        };
+    });
 
-            return tb - ta;
-        });
+    console.log("chats", chatsWihUsers);
+    return chatsWihUsers;
 }
 
 export async function updateChat(

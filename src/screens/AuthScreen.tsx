@@ -19,7 +19,7 @@ export default function AuthScreen() {
       scrollable={false}
     >
       <View className="flex-1">
-        <View className="flex-1 justify-center">
+        <View className="flex-1 items-center justify-center">
           <AppCarousel
             height={420}
             data={WELCOME_CAROUSEL_DATA}

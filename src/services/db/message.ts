@@ -16,7 +16,7 @@ import { Message } from "../../types/db";
 
 const db = getFirestore();
 
-const MESSAGES_COLLECTION = "messages";
+export const MESSAGES_COLLECTION = "messages";
 
 function getMessagesCollection(chatId: string) {
     return collection(db, MESSAGES_COLLECTION, chatId, "messages");

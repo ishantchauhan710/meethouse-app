@@ -15,7 +15,8 @@ import {
 
 import { userRepository } from "@/src/repository";
 import { ChatRequest } from "../../types/db";
-import { getChatId } from "./chat";
+import { CHATS_COLLECTION, getChatId } from "./chat";
+import { MESSAGES_COLLECTION } from "./message";
 
 const db = getFirestore();
 
@@ -178,7 +179,9 @@ export async function acceptChatRequest(
         const requestData = requestSnap.data() as ChatRequest;
 
         if (requestData.status !== "pending") {
-            throw new Error("Chat request has already been processed.");
+            throw new Error(
+                "Chat request has already been processed."
+            );
         }
 
         const chatId = getChatId(
@@ -186,15 +189,21 @@ export async function acceptChatRequest(
             request.receiverId
         );
 
-        const chatRef = doc(db, "chats", chatId);
+        const chatRef = doc(
+            db,
+            CHATS_COLLECTION,
+            chatId
+        );
 
         const chatSnap = await transaction.get(chatRef);
 
         if (!chatSnap.exists()) {
             transaction.set(chatRef, {
                 id: chatId,
-                user1Id: request.senderId,
-                user2Id: request.receiverId,
+                members: [
+                    request.senderId,
+                    request.receiverId,
+                ],
                 lastMessage: request.message,
                 lastMessageSenderId: request.senderId,
                 unreadCounts: {
@@ -203,10 +212,16 @@ export async function acceptChatRequest(
                 },
                 createdAt: serverTimestamp(),
                 updatedAt: serverTimestamp(),
+                lastMessageAt: serverTimestamp(),
             });
 
             const messageRef = doc(
-                collection(db, "messages", chatId, "messages")
+                collection(
+                    db,
+                    MESSAGES_COLLECTION,
+                    chatId,
+                    "messages"
+                )
             );
 
             transaction.set(messageRef, {

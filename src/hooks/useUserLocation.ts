@@ -6,7 +6,7 @@ import { useUserStore } from "../store/user";
 import { UserLocation } from "../types/db";
 import { useCurrentLocation } from "./useCurrentLocation";
 
-const INTERVAL = 30;
+const INTERVAL = 5;
 
 export function useUserLocation() {
     const {
