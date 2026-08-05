@@ -19,3 +19,7 @@ export function updateUser(
 export function userExists(id: string) {
   return userService.userExists(id);
 }
+
+export function getUsersByIds(ids: string[]) {
+  return userService.getUsersByIds(ids);
+}

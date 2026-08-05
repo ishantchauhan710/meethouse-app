@@ -1,7 +1,6 @@
 import {
   collection,
   doc,
-  documentId,
   endAt,
   getDocs,
   getFirestore,
@@ -11,7 +10,6 @@ import {
   serverTimestamp,
   setDoc,
   startAt,
-  where,
 } from "@react-native-firebase/firestore";
 import {
   distanceBetween,
@@ -19,22 +17,20 @@ import {
   geohashQueryBounds,
 } from "geofire-common";
 
-import { LocationData } from "../types/app";
-import { User, UserLocation } from "../types/db";
+import { userRepository } from "@/src/repository";
+import { LocationData } from "../../types/app";
+import { UserLocation } from "../../types/db";
 
 const db = getFirestore();
 
 const USER_LOCATIONS_COLLECTION = "user_locations";
-const USERS_COLLECTION = "users";
-
-// In-memory cache
-const userCache = new Map<string, User>();
 
 export async function updateUserLocation(
   userId: string,
   location: LocationData
 ): Promise<void> {
   console.log("[Location] Updating user location:", userId, location);
+
   await setDoc(
     doc(db, USER_LOCATIONS_COLLECTION, userId),
     {
@@ -62,45 +58,13 @@ async function populateUsers(
     return [];
   }
 
-  const idsToFetch = [
-    ...new Set(
-      locations
-        .map((l) => l.userId)
-        .filter((id) => !userCache.has(id))
-    ),
-  ];
-
-  if (idsToFetch.length > 0) {
-    const chunks: string[][] = [];
-
-    for (let i = 0; i < idsToFetch.length; i += 10) {
-      chunks.push(idsToFetch.slice(i, i + 10));
-    }
-
-    const snapshots = await Promise.all(
-      chunks.map((chunk) =>
-        getDocs(
-          query(
-            collection(db, USERS_COLLECTION),
-            where(documentId(), "in", chunk)
-          )
-        )
-      )
-    );
-
-    snapshots.forEach((snapshot) => {
-      snapshot.forEach((doc) => {
-        userCache.set(doc.id, {
-          ...(doc.data() as User),
-          id: doc.id,
-        });
-      });
-    });
-  }
+  const users = await userRepository.getUsersByIds(
+    locations.map((location) => location.userId)
+  );
 
   return locations.map((location) => ({
     ...location,
-    user: userCache.get(location.userId),
+    user: users.get(location.userId),
   }));
 }
 
@@ -159,7 +123,6 @@ export function watchNearbyUsers(
     radiusInM
   );
 
-
   const queryResults = bounds.map(
     () => new Map<string, UserLocation>()
   );
@@ -173,21 +136,11 @@ export function watchNearbyUsers(
       });
     });
 
-    const mergedLocations = [...merged.values()];
+    const populated = await populateUsers([
+      ...merged.values(),
+    ]);
 
-    // Remove users that are no longer nearby
-    const nearbyIds = new Set(
-      mergedLocations.map((l) => l.userId)
-    );
-
-
-    for (const id of userCache.keys()) {
-      if (!nearbyIds.has(id)) {
-        userCache.delete(id);
-      }
-    }
-
-    onChange(await populateUsers(mergedLocations));
+    onChange(populated);
   };
 
   const unsubscribes = bounds.map(

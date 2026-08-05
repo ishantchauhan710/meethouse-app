@@ -9,15 +9,15 @@ import {
     serverTimestamp,
     setDoc,
     updateDoc,
-    where
+    where,
 } from "@react-native-firebase/firestore";
 
+import { userRepository } from "@/src/repository";
 import { ChatRequest } from "../../types/db";
 
 const db = getFirestore();
 
 const CHAT_REQUESTS_COLLECTION = "chat_requests";
-
 
 export async function createChatRequest(
     receiverId: string,
@@ -89,9 +89,18 @@ export async function getReceivedChatRequests(): Promise<
         )
     );
 
-    return snapshot.docs.map(
+    const requests = snapshot.docs.map(
         (doc) => doc.data() as ChatRequest
     );
+
+    const users = await userRepository.getUsersByIds(
+        requests.map((request) => request.senderId)
+    );
+
+    return requests.map((request) => ({
+        ...request,
+        sender: users.get(request.senderId),
+    }));
 }
 
 export async function getSentChatRequests(): Promise<
@@ -107,9 +116,18 @@ export async function getSentChatRequests(): Promise<
         )
     );
 
-    return snapshot.docs.map(
+    const requests = snapshot.docs.map(
         (doc) => doc.data() as ChatRequest
     );
+
+    const users = await userRepository.getUsersByIds(
+        requests.map((request) => request.receiverId)
+    );
+
+    return requests.map((request) => ({
+        ...request,
+        receiver: users.get(request.receiverId),
+    }));
 }
 
 export async function hasPendingChatRequest(

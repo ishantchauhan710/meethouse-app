@@ -1,26 +1,115 @@
-
-import { useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
+import ChatRequestCard from "../components/chat/ChatRequestCard";
 import AppScreen from "../components/ui/AppScreen";
+import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
-import { useAuthStore } from "../store/auth";
-
+import { chatRequestRepository } from "../repository";
+import { ChatRequest } from "../types/db";
 
 export default function RequestsScreen() {
-    const authUser = useAuthStore((state) => state.authUser)
-    // const [requests, setRequests] = useState<Chat[]>([]);
-
     const [tab, setTab] = useState<"received" | "sent">("received");
 
-    const requests =
-        tab === "received"
-            ? SAMPLE_RECEIVED_REQUESTS
-            : SAMPLE_SENT_REQUESTS;
+    const [loading, setLoading] = useState(true);
+
+    const [receivedRequests, setReceivedRequests] = useState<ChatRequest[]>([]);
+    const [sentRequests, setSentRequests] = useState<ChatRequest[]>([]);
+
+
+    useFocusEffect(
+        useCallback(() => {
+            loadRequests();
+        }, [])
+    );
+
+    async function loadRequests() {
+        try {
+            setLoading(true);
+
+            const [received, sent] = await Promise.all([
+                chatRequestRepository.getReceivedChatRequests(),
+                chatRequestRepository.getSentChatRequests(),
+            ]);
+
+            setReceivedRequests(received);
+            setSentRequests(sent);
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    const requests = useMemo(
+        () =>
+            tab === "received"
+                ? receivedRequests
+                : sentRequests,
+        [tab, receivedRequests, sentRequests]
+    );
+
+    const [actionLoadingId, setActionLoadingId] = useState<
+        string | null
+    >(null);
+
+    async function onAccept(request: ChatRequest) {
+        try {
+            setActionLoadingId(request.id);
+
+            await chatRequestRepository.updateChatRequest(
+                request.id,
+                {
+                    status: "accepted",
+                }
+            );
+
+            setReceivedRequests((prev) =>
+                prev.filter((r) => r.id !== request.id)
+            );
+        } finally {
+            setActionLoadingId(null);
+        }
+    }
+
+    async function onDecline(request: ChatRequest) {
+        try {
+            setActionLoadingId(request.id);
+
+            await chatRequestRepository.updateChatRequest(
+                request.id,
+                {
+                    status: "declined",
+                }
+            );
+
+            setReceivedRequests((prev) =>
+                prev.filter((r) => r.id !== request.id)
+            );
+        } finally {
+            setActionLoadingId(null);
+        }
+    }
+
+    async function onCancel(request: ChatRequest) {
+        try {
+            setActionLoadingId(request.id);
+
+            await chatRequestRepository.deleteChatRequest(
+                request.id
+            );
+
+            setSentRequests((prev) =>
+                prev.filter((r) => r.id !== request.id)
+            );
+        } finally {
+            setActionLoadingId(null);
+        }
+    }
 
     return (
         <AppScreen
             searchable
             scrollable={false}
+            loading={loading}
         >
             <VStack gap="lg">
 
@@ -28,7 +117,7 @@ export default function RequestsScreen() {
                     Requests
                 </Text>
 
-                <HStack className="rounded-lg border border-border overflow-hidden">
+                <HStack className="overflow-hidden rounded-lg border border-border">
 
                     <Pressable
                         className={`flex-1 h-12 items-center justify-center ${tab === "received" && "bg-primary"
@@ -38,11 +127,11 @@ export default function RequestsScreen() {
                         <Text
                             className={
                                 tab === "received"
-                                    ? "text-primary-foreground font-semibold"
+                                    ? "font-semibold text-primary-foreground"
                                     : ""
                             }
                         >
-                            Received ({SAMPLE_RECEIVED_REQUESTS.length})
+                            Received ({receivedRequests.length})
                         </Text>
                     </Pressable>
 
@@ -54,11 +143,11 @@ export default function RequestsScreen() {
                         <Text
                             className={
                                 tab === "sent"
-                                    ? "text-primary-foreground font-semibold"
+                                    ? "font-semibold text-primary-foreground"
                                     : ""
                             }
                         >
-                            Sent ({SAMPLE_SENT_REQUESTS.length})
+                            Sent ({sentRequests.length})
                         </Text>
                     </Pressable>
 
@@ -71,6 +160,9 @@ export default function RequestsScreen() {
                             key={request.id}
                             request={request}
                             received={tab === "received"}
+                            onAccept={onAccept}
+                            onDecline={onDecline}
+                            onCancel={onCancel}
                         />
                     ))}
 
@@ -80,88 +172,3 @@ export default function RequestsScreen() {
         </AppScreen>
     );
 }
-
-import { ChatRequest } from "@/src/types/db";
-import ChatRequestCard from "../components/chat/ChatRequestCard";
-import Pressable from "../components/ui/Pressable";
-
-export const SAMPLE_RECEIVED_REQUESTS: ChatRequest[] = [
-    {
-        id: "1",
-        senderId: "1",
-        receiverId: "me",
-        status: "pending",
-        message: "Hi Ishant, I'd like to talk.",
-        sender: {
-            id: "1",
-            uid: "1",
-            displayName: "Priya Sharma",
-            age: 24,
-            bio: "",
-            interests: [],
-            lookingFor: [],
-            gender: "Female",
-            occupation: "Student",
-            profilePictureUrl:
-                "https://i.pravatar.cc/300?img=47",
-            email: "",
-            online: true,
-            accountStatus: "active",
-            emailVerified: true,
-            profileCompleted: true,
-        },
-    },
-    {
-        id: "2",
-        senderId: "2",
-        receiverId: "me",
-        status: "pending",
-        message: "Your profile seems interesting.",
-        sender: {
-            id: "2",
-            uid: "2",
-            displayName: "Aman Verma",
-            age: 27,
-            bio: "",
-            interests: [],
-            lookingFor: [],
-            gender: "Male",
-            occupation: "Engineer",
-            profilePictureUrl:
-                "https://i.pravatar.cc/300?img=13",
-            email: "",
-            online: false,
-            accountStatus: "active",
-            emailVerified: true,
-            profileCompleted: true,
-        },
-    },
-];
-
-export const SAMPLE_SENT_REQUESTS: ChatRequest[] = [
-    {
-        id: "3",
-        senderId: "me",
-        receiverId: "3",
-        status: "pending",
-        message: "Hi Sarah, I'd like to talk.",
-        receiver: {
-            id: "3",
-            uid: "3",
-            displayName: "Sarah Khan",
-            age: 25,
-            bio: "",
-            interests: [],
-            lookingFor: [],
-            gender: "Female",
-            occupation: "Student",
-            profilePictureUrl:
-                "https://i.pravatar.cc/300?img=32",
-            email: "",
-            online: true,
-            accountStatus: "active",
-            emailVerified: true,
-            profileCompleted: true,
-        },
-    },
-];
