@@ -3,6 +3,7 @@ import { PropsWithChildren, useEffect } from "react";
 
 import { useAuthStore } from "@/src/store/auth";
 import { authRepository, userRepository } from "../repository";
+import { locationService } from "../services";
 import { useUserStore } from "../store/user";
 
 export function AuthProvider({ children }: PropsWithChildren) {
@@ -27,6 +28,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
               router.replace("/create-profile");
             }
           } else {
+            setUser(null);
+            setAuthUser(null);
             router.replace("/login");
           }
         } catch (error) {
@@ -34,6 +37,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
           setAuthUser(null);
           setUser(null);
+          locationService.stopLocationWatcher();
           router.replace("/login");
         } finally {
           setLoading(false);

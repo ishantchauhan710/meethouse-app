@@ -32,9 +32,10 @@ export type UserLocation = {
     userId: string;
     latitude: number;
     longitude: number;
-    latitudeDelta?: number;
-    longitudeDelta?: number;
     geohash: string;
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
+    
+    // Local only (populated after joining with users collection)
+    user?: User;
 };

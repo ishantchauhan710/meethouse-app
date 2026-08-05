@@ -1,4 +1,4 @@
-import { LocatedUser } from "@/src/types/app";
+import { UserLocation } from "@/src/types/db";
 import { Image, StyleSheet, Text, View } from "react-native";
 import MapView, {
     Marker,
@@ -8,15 +8,64 @@ import MapView, {
 
 interface MapProps {
     region: Region;
-    currentUser?: LocatedUser | null;
-    users: LocatedUser[];
+    currentUserLocation?: UserLocation | null;
+    nearbyUsers: UserLocation[];
     onRegionChangeComplete: (region: Region) => void;
+}
+
+interface UserMarkerProps {
+    userLocation: UserLocation;
+    label: string;
+    size: number;
+    borderWidth: number;
+}
+
+function UserMarker({
+    userLocation,
+    label,
+    size,
+    borderWidth,
+}: UserMarkerProps) {
+    const imageUri =
+        userLocation.user?.profilePictureUrl ||
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(
+            userLocation.user?.displayName || ""
+        )}`;
+
+    return (
+        <Marker
+            coordinate={{
+                latitude: userLocation.latitude,
+                longitude: userLocation.longitude,
+            }}
+            anchor={{ x: 0.5, y: 0.5 }}
+        >
+            <View className="items-center pb-8">
+                <Image
+                    source={{ uri: imageUri }}
+                    style={{
+                        width: size,
+                        height: size,
+                        borderRadius: size / 2,
+                        borderWidth,
+                    }}
+                    className="border-white bg-gray-200"
+                />
+
+                <View className="mt-1 rounded-full bg-black/80 px-3 py-1">
+                    <Text className="text-xs font-semibold text-white">
+                        {label}
+                    </Text>
+                </View>
+            </View>
+        </Marker>
+    );
 }
 
 export default function Map({
     region,
-    currentUser,
-    users,
+    currentUserLocation,
+    nearbyUsers,
     onRegionChangeComplete,
 }: MapProps) {
     return (
@@ -34,69 +83,23 @@ export default function Map({
             toolbarEnabled={false}
             userInterfaceStyle="light"
         >
-            {/* Current User */}
-            {currentUser && (
-                <Marker
-                    coordinate={{
-                        latitude: currentUser.location.latitude,
-                        longitude: currentUser.location.longitude,
-                    }}
-                    anchor={{ x: 0.5, y: 1 }}
-                >
-                    <View className="items-center">
-                        <View className="mb-2 rounded-full bg-black/80 px-3 py-1">
-                            <Text className="text-xs font-semibold text-white">
-                                You
-                            </Text>
-                        </View>
-
-                        <Image
-                            source={{
-                                uri:
-                                    currentUser.user.profilePictureUrl ||
-                                    `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                                        currentUser.user.displayName
-                                    )}`,
-                            }}
-                            className="h-16 w-16 rounded-full border-[3px] border-white bg-gray-200"
-                        />
-
-                        <View className="-mt-1 h-3 w-3 rotate-45 border-r border-b border-gray-200 bg-white" />
-                    </View>
-                </Marker>
+            {currentUserLocation && (
+                <UserMarker
+                    userLocation={currentUserLocation}
+                    label="You"
+                    size={64}
+                    borderWidth={3}
+                />
             )}
 
-            {/* Nearby Users */}
-            {users.map((user) => (
-                <Marker
-                    key={user.user.id}
-                    coordinate={{
-                        latitude: user.location.latitude,
-                        longitude: user.location.longitude,
-                    }}
-                    anchor={{ x: 0.5, y: 1 }}
-                >
-                    <View className="items-center">
-                        <View className="mb-2 rounded-full bg-black/80 px-3 py-1">
-                            <Text className="text-xs font-semibold text-white">
-                                {user.user.displayName}
-                            </Text>
-                        </View>
-
-                        <Image
-                            source={{
-                                uri:
-                                    user.user.profilePictureUrl ||
-                                    `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                                        user.user.displayName
-                                    )}`,
-                            }}
-                            className="h-14 w-14 rounded-full border-[2px] border-white bg-gray-200"
-                        />
-
-                        <View className="-mt-1 h-3 w-3 rotate-45 border-r border-b border-gray-200 bg-white" />
-                    </View>
-                </Marker>
+            {nearbyUsers.map((user) => (
+                <UserMarker
+                    key={user?.user?.id}
+                    userLocation={user}
+                    label={user?.user?.displayName || ""}
+                    size={56}
+                    borderWidth={2}
+                />
             ))}
         </MapView>
     );
