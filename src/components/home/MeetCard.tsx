@@ -1,5 +1,5 @@
 import { useAuthStore } from "@/src/store/auth";
-import { UserLocation } from "@/src/types/db";
+import { User, UserLocation } from "@/src/types/db";
 import { Ionicons } from "@expo/vector-icons";
 import { useRef } from "react";
 import { Image, View } from "react-native";
@@ -14,7 +14,7 @@ interface ChatCardProps {
     user: UserLocation;
     distance: string;
     onClose?: () => void;
-    onChatRequest?: () => void;
+    onChatRequest?: (user: User, message: string) => void;
 }
 
 export default function ChatCard({
@@ -134,7 +134,7 @@ export default function ChatCard({
                     Show Profile
                 </Button>
 
-              {!isMe &&  <Button
+                {!isMe && <Button
                     className="ml-2 flex-1"
                     onPress={() => {
                         chatRequestSheetRef.current?.present();
@@ -157,9 +157,11 @@ export default function ChatCard({
             />
             <ChatRequestBottomSheet
                 ref={chatRequestSheetRef}
-                user={user}
+                user={user?.user}
                 onSend={(message) => {
-                    onChatRequest?.();
+                    if (user?.user && onChatRequest) {
+                        onChatRequest(user.user, message);
+                    }
                     chatRequestSheetRef.current?.dismiss();
                 }}
             />

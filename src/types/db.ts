@@ -40,19 +40,37 @@ export type UserLocation = {
     user?: User;
 };
 
-export type ChatState =
-    | "request"
-    | "active";
+export type ChatRequestStatus =
+    | "pending"
+    | "accepted"
+    | "declined"
+    | "cancelled";
+
+export interface ChatRequest {
+    id: string;
+
+    senderId: string;
+    receiverId: string;
+
+    message: string;
+
+    status: ChatRequestStatus;
+
+    chatId?: string;
+
+    createdAt?: Timestamp;
+    updatedAt?: Timestamp;
+
+    // Local only
+    sender?: User;
+    receiver?: User;
+}
 
 export interface Chat {
     id: string;
 
-    members: string[];
-
-    state: ChatState;
-
-    // Who needs to accept the request
-    requestReceiverId?: string;
+    user1Id: string;
+    user2Id: string;
 
     lastMessage: string;
     lastMessageSenderId: string;
@@ -62,20 +80,16 @@ export interface Chat {
 
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
-}
 
-export type MessageType =
-    | "text"
-    | "image";
+    // Local only
+    otherUser?: User;
+}
 
 export interface Message {
     id: string;
-    chatId: string;
     senderId: string;
-    type: MessageType;
     text?: string;
-    imageUrl?: string;
-    seenBy: string[];
+    seen: boolean;
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }

@@ -1,4 +1,4 @@
-import { initializeFirebase } from "./firebase";
+import { initializeFirebase } from "./db/firebase";
 
 export function initializeServices() {
     initializeFirebase();

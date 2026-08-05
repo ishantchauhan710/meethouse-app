@@ -9,7 +9,7 @@ import {
     GoogleSignin,
     isSuccessResponse,
 } from "@react-native-google-signin/google-signin";
-import { AuthUser } from "../types/db";
+import { AuthUser } from "../../types/db";
 
 export async function loginWithGoogle(): Promise<AuthUser> {
     await GoogleSignin.hasPlayServices();

@@ -6,7 +6,7 @@ import {
   setDoc,
   updateDoc,
 } from "@react-native-firebase/firestore";
-import { User } from "../types/db";
+import { User } from "../../types/db";
 
 const USERS_COLLECTION = "users";
 

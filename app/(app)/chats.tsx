@@ -1,10 +1,5 @@
-import AppScreen from "@/src/components/ui/AppScreen";
-import Text from "@/src/components/ui/Text";
+import ChatScreen from "@/src/screens/ChatScreen";
 
 export default function Chats() {
-    return (
-        <AppScreen>
-            <Text>Chats</Text>
-        </AppScreen>
-    );
+    return <ChatScreen />
 }

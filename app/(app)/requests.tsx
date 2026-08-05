@@ -1,10 +1,5 @@
-import AppScreen from "@/src/components/ui/AppScreen";
-import Text from "@/src/components/ui/Text";
+import RequestScreen from "@/src/screens/RequestScreen";
 
 export default function Requests() {
-    return (
-        <AppScreen>
-            <Text>Requests</Text>
-        </AppScreen>
-    );
+    return <RequestScreen />
 }

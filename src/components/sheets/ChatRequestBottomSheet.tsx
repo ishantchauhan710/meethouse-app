@@ -1,5 +1,5 @@
 import { useTheme } from "@/src/providers/ThemeProvider";
-import { User } from "@/src/types/user";
+import { User } from "@/src/types/db";
 import { Ionicons } from "@expo/vector-icons";
 import React, {
   forwardRef,
@@ -20,11 +20,6 @@ interface Props {
   onSend: (message: string) => void;
 }
 
-const DEFAULT_MESSAGE = (name: string) =>
-  `Hey ${name}! I'm also a big coffee lover ☕️
-
-Would love to grab a coffee sometime and connect!`;
-
 const ChatRequestBottomSheet = forwardRef<AppBottomSheetRef, Props>(
   ({ user, onSend }, ref) => {
     const sheetRef = useRef<AppBottomSheetRef>(null);
@@ -34,7 +29,7 @@ const ChatRequestBottomSheet = forwardRef<AppBottomSheetRef, Props>(
     useImperativeHandle(ref, () => ({
       present: () => {
         if (user) {
-        //   setMessage(DEFAULT_MESSAGE(user.displayName));
+          setMessage(`Hi ${user.displayName}! I'd love to connect and get to know you.`);
         }
 
         sheetRef.current?.present();
@@ -66,7 +61,7 @@ const ChatRequestBottomSheet = forwardRef<AppBottomSheetRef, Props>(
           </VStack>
 
           <TextField
-            label="Include a note (optional)"
+            label="Include a note"
             value={message}
             onChangeText={setMessage}
             multiline
@@ -101,7 +96,7 @@ const ChatRequestBottomSheet = forwardRef<AppBottomSheetRef, Props>(
             </HStack>
           </VStack>
 
-          <Button onPress={handleSend}>
+          <Button disabled={!message || message.trim().length === 0} onPress={handleSend}>
             Send Request
           </Button>
         </VStack>

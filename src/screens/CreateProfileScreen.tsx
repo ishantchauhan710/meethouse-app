@@ -10,7 +10,7 @@ import Button from "../components/ui/Button";
 import Text from "../components/ui/Text";
 import { showError } from "../lib/toast";
 import { authRepository, userRepository } from "../repository";
-import { uploadProfilePhoto } from "../services/storage";
+import { uploadProfilePhoto } from "../services/db/storage";
 import { useAuthStore } from "../store/auth";
 import { useUserStore } from "../store/user";
 import { Gender, Interest, LookingFor, Occupation } from "../types/app";

@@ -6,7 +6,9 @@ import LocationPermissionSheet from "../components/sheets/LocationPermissionShee
 import Map from "../components/ui/Map";
 import { useMapRegion } from "../hooks/useMapRegion";
 import { useUserLocation } from "../hooks/useUserLocation";
-import { UserLocation } from "../types/db";
+import { showError, showSuccess } from "../lib/toast";
+import { chatRequestRepository } from "../repository";
+import { User, UserLocation } from "../types/db";
 
 export default function HomeScreen() {
     const {
@@ -20,6 +22,19 @@ export default function HomeScreen() {
     const { region, setRegion } = useMapRegion(location);
 
     const [selectedUserLocation, setSelectedUserLocation] = useState<UserLocation | null>(null);
+
+
+    async function sendChatRequest(user: User, message: string) {
+        try {
+            console.log("sendChatRequest", user, message);
+            await chatRequestRepository.createChatRequest(user.id, message);
+            showSuccess("Chat request sent");
+        } catch (error: any) {
+            console.error(error);
+            showError("An unknown error occurred");
+        }
+    }
+
 
     return (
         <View className="flex-1">
@@ -38,7 +53,7 @@ export default function HomeScreen() {
 
 
             {selectedUserLocation && (<View className="absolute bottom-0 left-0 right-0 z-10">
-                <MeetCard user={selectedUserLocation} onClose={() => setSelectedUserLocation(null)} distance="33m" />
+                <MeetCard onChatRequest={sendChatRequest} user={selectedUserLocation} onClose={() => setSelectedUserLocation(null)} distance="33m" />
             </View>)}
 
         </View>

@@ -64,7 +64,7 @@ export default function AppScreen({
 
   return (
     <View className="flex-1 bg-background">
-      {showHeader ?  (
+      {showHeader ? (
         <View className="py-2">
           <AppBar
             title={title}
@@ -82,6 +82,11 @@ export default function AppScreen({
 
       <Content
         className={`flex-1 ${contentClassName}`}
+        style={{
+          paddingHorizontal: scrollable ? 0 : 24,
+          paddingTop: scrollable ? 0 : 20,
+          paddingBottom: scrollable ? 0 : 120,
+        }}
         {...(scrollable && {
           showsVerticalScrollIndicator: false,
           contentContainerStyle: {
