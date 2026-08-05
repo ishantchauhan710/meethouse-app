@@ -2,13 +2,13 @@ import { useTheme } from "@/src/providers/ThemeProvider";
 import { User } from "@/src/types/user";
 import { Ionicons } from "@expo/vector-icons";
 import React, {
-    forwardRef,
-    useImperativeHandle,
-    useRef,
-    useState,
+  forwardRef,
+  useImperativeHandle,
+  useRef,
+  useState,
 } from "react";
 import AppBottomSheet, {
-    AppBottomSheetRef,
+  AppBottomSheetRef,
 } from "../ui/AppBottomSheet";
 import Button from "../ui/Button";
 import { HStack, VStack } from "../ui/Stack";
@@ -25,7 +25,7 @@ const DEFAULT_MESSAGE = (name: string) =>
 
 Would love to grab a coffee sometime and connect!`;
 
-const MeetRequestBottomSheet = forwardRef<AppBottomSheetRef, Props>(
+const ChatRequestBottomSheet = forwardRef<AppBottomSheetRef, Props>(
   ({ user, onSend }, ref) => {
     const sheetRef = useRef<AppBottomSheetRef>(null);
 
@@ -55,7 +55,7 @@ const MeetRequestBottomSheet = forwardRef<AppBottomSheetRef, Props>(
         <VStack gap="lg">
           <VStack>
             <Text className="text-3xl font-semibold">
-              Send Meet Request
+              Send Chat Request
             </Text>
 
             {!!user && (
@@ -110,6 +110,6 @@ const MeetRequestBottomSheet = forwardRef<AppBottomSheetRef, Props>(
   }
 );
 
-MeetRequestBottomSheet.displayName = "MeetRequestBottomSheet";
+ChatRequestBottomSheet.displayName = "ChatRequestBottomSheet";
 
-export default MeetRequestBottomSheet;
+export default ChatRequestBottomSheet;

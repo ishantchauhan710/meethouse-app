@@ -1,5 +1,5 @@
 import { useTheme } from "@/src/providers/ThemeProvider";
-import { User } from "@/src/types/user";
+import { User } from "@/src/types/db";
 import { Ionicons } from "@expo/vector-icons";
 import React, { forwardRef } from "react";
 import { Image, ScrollView, View } from "react-native";
@@ -14,12 +14,13 @@ import Text from "../ui/Text";
 interface Props {
     user?: User | null;
     distance: string;
-    onMeet?: () => void;
+    disableChat: boolean;
+    onChat?: () => void;
     onClose?: () => void;
 }
 
 const UserProfileBottomSheet = forwardRef<AppBottomSheetRef, Props>(
-    ({ user, distance, onMeet, onClose }, ref) => {
+    ({ user, distance, disableChat = false, onChat = () => { }, onClose = () => { } }, ref) => {
         const theme = useTheme();
         return (
             <AppBottomSheet ref={ref} minHeight={720}>
@@ -120,18 +121,20 @@ const UserProfileBottomSheet = forwardRef<AppBottomSheetRef, Props>(
                             )}
 
                             {/* Bottom Actions */}
-                            <View className="flex-row items-center mt-6">
+                            {<View className="flex-row items-center mt-6">
                                 <Pressable onPress={() => onClose()}>
                                     <View className="mr-4 h-10 w-10 items-center justify-center rounded-full border border-neutral-300 bg-transparent">
                                         <Ionicons name="close" size={20} color="#666" />
                                     </View>
                                 </Pressable>
-                                <View className="flex-1">
-                                    <Button onPress={onMeet}>
-                                        Send Meet Request
-                                    </Button>
-                                </View>
-                            </View>
+                                {!disableChat && (
+                                    <View className="flex-1">
+                                        <Button onPress={onChat}>
+                                            Send Chat Request
+                                        </Button>
+                                    </View>
+                                )}
+                            </View>}
                         </VStack>
                     </ScrollView>
                 )}

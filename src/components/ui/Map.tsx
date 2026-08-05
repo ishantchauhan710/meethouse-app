@@ -11,6 +11,7 @@ interface MapProps {
     currentUserLocation?: UserLocation | null;
     nearbyUsers: UserLocation[];
     onRegionChangeComplete: (region: Region) => void;
+    onItemSelected: (userLocation: UserLocation) => void;
 }
 
 interface UserMarkerProps {
@@ -18,6 +19,7 @@ interface UserMarkerProps {
     label: string;
     size: number;
     borderWidth: number;
+    onItemSelected: (userLocation: UserLocation) => void;
 }
 
 function UserMarker({
@@ -25,6 +27,7 @@ function UserMarker({
     label,
     size,
     borderWidth,
+    onItemSelected
 }: UserMarkerProps) {
     const imageUri =
         userLocation.user?.profilePictureUrl ||
@@ -39,6 +42,10 @@ function UserMarker({
                 longitude: userLocation.longitude,
             }}
             anchor={{ x: 0.5, y: 0.5 }}
+            onPress={() => {
+                console.log("onItemSelected", userLocation);
+                onItemSelected(userLocation)
+            }}
         >
             <View className="items-center pb-8">
                 <Image
@@ -67,6 +74,7 @@ export default function Map({
     currentUserLocation,
     nearbyUsers,
     onRegionChangeComplete,
+    onItemSelected
 }: MapProps) {
     return (
         <MapView
@@ -89,6 +97,7 @@ export default function Map({
                     label="You"
                     size={64}
                     borderWidth={3}
+                    onItemSelected={onItemSelected}
                 />
             )}
 
@@ -99,6 +108,7 @@ export default function Map({
                     label={user?.user?.displayName || ""}
                     size={56}
                     borderWidth={2}
+                    onItemSelected={onItemSelected}
                 />
             ))}
         </MapView>

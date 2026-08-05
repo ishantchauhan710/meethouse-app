@@ -35,7 +35,47 @@ export type UserLocation = {
     geohash: string;
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
-    
+
     // Local only (populated after joining with users collection)
     user?: User;
 };
+
+export type ChatState =
+    | "request"
+    | "active";
+
+export interface Chat {
+    id: string;
+
+    members: string[];
+
+    state: ChatState;
+
+    // Who needs to accept the request
+    requestReceiverId?: string;
+
+    lastMessage: string;
+    lastMessageSenderId: string;
+    lastMessageAt?: Timestamp;
+
+    unreadCounts: Record<string, number>;
+
+    createdAt?: Timestamp;
+    updatedAt?: Timestamp;
+}
+
+export type MessageType =
+    | "text"
+    | "image";
+
+export interface Message {
+    id: string;
+    chatId: string;
+    senderId: string;
+    type: MessageType;
+    text?: string;
+    imageUrl?: string;
+    seenBy: string[];
+    createdAt?: Timestamp;
+    updatedAt?: Timestamp;
+}
