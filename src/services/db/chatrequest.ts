@@ -170,13 +170,17 @@ export async function acceptChatRequest(
             request.id
         );
 
-        const requestSnap = await transaction.get(requestRef);
+        const requestSnap =
+            await transaction.get(requestRef);
 
         if (!requestSnap.exists()) {
-            throw new Error("Chat request not found.");
+            throw new Error(
+                "Chat request not found."
+            );
         }
 
-        const requestData = requestSnap.data() as ChatRequest;
+        const requestData =
+            requestSnap.data() as ChatRequest;
 
         if (requestData.status !== "pending") {
             throw new Error(
@@ -195,7 +199,11 @@ export async function acceptChatRequest(
             chatId
         );
 
-        const chatSnap = await transaction.get(chatRef);
+        const chatSnap =
+            await transaction.get(chatRef);
+
+
+        const uid = getAuth().currentUser!.uid;
 
         if (!chatSnap.exists()) {
             transaction.set(chatRef, {
@@ -204,39 +212,51 @@ export async function acceptChatRequest(
                     request.senderId,
                     request.receiverId,
                 ],
-                lastMessage: request.message,
-                lastMessageSenderId: request.senderId,
+                lastMessage:
+                    request.message,
+                lastMessageSenderId:
+                    request.senderId,
                 unreadCounts: {
-                    [request.senderId]: 0,
-                    [request.receiverId]: 1,
+                    [request.senderId]:
+                        1,
+                    [request.receiverId]:
+                        1,
                 },
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp(),
-                lastMessageAt: serverTimestamp(),
+                createdAt:
+                    serverTimestamp(),
+                updatedAt:
+                    serverTimestamp(),
+                lastMessageAt:
+                    serverTimestamp(),
             });
 
+            // First message
             const messageRef = doc(
                 collection(
                     db,
-                    MESSAGES_SUBCOLLECTION,
+                    CHATS_COLLECTION,
                     chatId,
-                    "messages"
+                    MESSAGES_SUBCOLLECTION
                 )
             );
 
             transaction.set(messageRef, {
                 id: messageRef.id,
-                senderId: request.senderId,
+                senderId:
+                    request.senderId,
                 text: request.message,
-                seen: false,
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp(),
+                seenBy: [],
+                createdAt:
+                    serverTimestamp(),
+                updatedAt:
+                    serverTimestamp(),
             });
         }
 
         transaction.update(requestRef, {
             status: "accepted",
-            updatedAt: serverTimestamp(),
+            updatedAt:
+                serverTimestamp(),
         });
     });
 }

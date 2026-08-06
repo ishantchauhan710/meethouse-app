@@ -128,6 +128,20 @@ export default function MessageScreen() {
             ]
         );
 
+    useEffect(() => {
+        if (!authUser || messages.length === 0) {
+            return;
+        }
+
+        messageRepository
+            .markAllMessagesSeen(chatId)
+            .catch(console.error);
+    }, [
+        authUser,
+        chatId,
+        messages.length,
+    ]);
+
     const didInitialScroll = useRef(false);
     const isNearBottom = useRef(true);
 
