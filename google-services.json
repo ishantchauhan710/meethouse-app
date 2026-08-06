@@ -1,6 +1,7 @@
 {
   "project_info": {
     "project_number": "455260022925",
+    "firebase_url": "https://meethouse-app-default-rtdb.firebaseio.com",
     "project_id": "meethouse-app",
     "storage_bucket": "meethouse-app.firebasestorage.app"
   },
@@ -19,6 +20,22 @@
           "android_info": {
             "package_name": "com.meethouse.app",
             "certificate_hash": "de863f58b33223455eb6cd0163dd7a46aad72f99"
+          }
+        },
+        {
+          "client_id": "455260022925-98ac8d722h2i1tukqk2bo8shaulqo2c8.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.meethouse.app",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "455260022925-fdel22bjbinuap8b89dd8n1v1ntsah3q.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.meethouse.app",
+            "certificate_hash": "b313fb454e2425683fd33c9ccd07e00be86dce87"
           }
         },
         {
