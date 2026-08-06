@@ -1,4 +1,4 @@
-import { useFocusEffect } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { FlatList } from "react-native";
 
@@ -74,6 +74,14 @@ export default function ChatScreen() {
                                     ] ?? 0
                                 }
                                 online={user.online}
+                                onPress={() =>
+                                    router.push({
+                                        pathname: "/messages/[chatId]",
+                                        params: {
+                                            chatId: item.id,
+                                        },
+                                    })
+                                }
                             />
                         );
                     }}

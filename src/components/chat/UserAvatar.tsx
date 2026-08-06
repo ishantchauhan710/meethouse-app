@@ -1,7 +1,7 @@
 import { Image, View } from "react-native";
 
 type Props = {
-    image: string;
+    image: string | undefined;
     online?: boolean;
     size?: number;
 };

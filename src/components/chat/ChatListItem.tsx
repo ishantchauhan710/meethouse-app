@@ -11,7 +11,7 @@ type Props = {
     image: string;
     name: string;
     subtitle: string;
-    time: Timestamp;
+    time: Timestamp | undefined;
     unread?: number;
     online?: boolean;
     onPress?: () => void;

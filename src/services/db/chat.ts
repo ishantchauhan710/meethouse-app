@@ -10,7 +10,7 @@ import {
     serverTimestamp,
     setDoc,
     updateDoc,
-    where
+    where,
 } from "@react-native-firebase/firestore";
 
 import { userRepository } from "@/src/repository";
@@ -20,14 +20,20 @@ const db = getFirestore();
 
 export const CHATS_COLLECTION = "chats";
 
-export function getChatId(user1Id: string, user2Id: string): string {
+export function getChatId(
+    user1Id: string,
+    user2Id: string
+): string {
     return [user1Id, user2Id].sort().join("_");
 }
 
 export async function createChat(
     chat: Omit<Chat, "id" | "createdAt" | "updatedAt">
 ): Promise<Chat> {
-    const id = [...chat.members].sort().join("_");
+    const id = getChatId(
+        chat.members[0],
+        chat.members[1]
+    );
 
     const newChat: Chat = {
         ...chat,
@@ -47,8 +53,6 @@ export async function createChat(
 export async function getChats(): Promise<Chat[]> {
     const uid = getAuth().currentUser!.uid;
 
-    console.log("uid", uid);
-
     const snapshot = await getDocs(
         query(
             collection(db, CHATS_COLLECTION),
@@ -57,37 +61,31 @@ export async function getChats(): Promise<Chat[]> {
         )
     );
 
-    console.log("docs", snapshot.size);
-
-    snapshot.forEach((doc) => {
-        console.log(doc.id, doc.data());
-    });
-
     const chats = snapshot.docs.map(
-        (doc) => doc.data() as Chat
+        doc => doc.data() as Chat
     );
 
     const otherUserIds = chats.map(
-        (chat) => chat.members.find((id) => id !== uid)!
+        chat => chat.members.find(id => id !== uid)!
     );
 
-    const users = await userRepository.getUsersByIds(
-        otherUserIds
-    );
+    const users =
+        await userRepository.getUsersByIds(
+            otherUserIds
+        );
 
-    const chatsWihUsers = chats.map((chat) => {
-        const otherUserId = chat.members.find(
-            (id) => id !== uid
-        )!;
+    return chats.map(chat => {
+        const otherUserId =
+            chat.members.find(
+                id => id !== uid
+            )!;
 
         return {
             ...chat,
-            otherUser: users.get(otherUserId),
+            otherUser:
+                users.get(otherUserId),
         };
     });
-
-    console.log("chats", chatsWihUsers);
-    return chatsWihUsers;
 }
 
 export async function updateChat(
@@ -96,22 +94,30 @@ export async function updateChat(
         Omit<
             Chat,
             | "id"
-            | "user1Id"
-            | "user2Id"
             | "createdAt"
             | "updatedAt"
         >
     >
 ): Promise<void> {
-    await updateDoc(doc(db, CHATS_COLLECTION, id), {
-        ...data,
-        updatedAt: serverTimestamp(),
-    });
+    const payload = Object.fromEntries(
+        Object.entries(data).filter(
+            ([, value]) => value !== undefined
+        )
+    );
+
+    await updateDoc(
+        doc(db, CHATS_COLLECTION, id),
+        {
+            ...payload,
+            updatedAt: serverTimestamp(),
+        }
+    );
 }
 
 export async function deleteChat(
     id: string
 ): Promise<void> {
-    await deleteDoc(doc(db, CHATS_COLLECTION, id));
+    await deleteDoc(
+        doc(db, CHATS_COLLECTION, id)
+    );
 }
-

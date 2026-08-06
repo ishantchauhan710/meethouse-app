@@ -1,4 +1,3 @@
-import { AppIcon } from "@/src/constants/types";
 import { useTheme } from "@/src/providers/ThemeProvider";
 import React from "react";
 import {
@@ -6,6 +5,8 @@ import {
   ScrollView,
   View,
 } from "react-native";
+
+import { AppIcon } from "@/src/types/app";
 import AppBar from "./AppBar";
 import Fab from "./Fab";
 
@@ -19,6 +20,8 @@ interface AppScreenProps {
   loading?: boolean;
 
   showHeader?: boolean;
+
+  noPadding?: boolean;
 
   headerRightIcon?: AppIcon;
   onHeaderRightPress?: () => void;
@@ -46,6 +49,8 @@ export default function AppScreen({
   loading = false,
 
   showHeader = false,
+
+  noPadding = false,
 
   headerRightIcon,
   onHeaderRightPress,
@@ -77,22 +82,27 @@ export default function AppScreen({
           />
         </View>
       ) : (
-        <View className="h-10"></View>
+        <View className="h-10" />
       )}
 
       <Content
         className={`flex-1 ${contentClassName}`}
-        style={{
-          paddingHorizontal: scrollable ? 0 : 24,
-          paddingTop: scrollable ? 0 : 20,
-          paddingBottom: scrollable ? 0 : 120,
-        }}
+        style={
+          scrollable
+            ? undefined
+            : {
+              paddingHorizontal: noPadding ? 0 : 24,
+              paddingTop: noPadding ? 0 : 20,
+              paddingBottom: noPadding ? 0 : 120,
+            }
+        }
         {...(scrollable && {
           showsVerticalScrollIndicator: false,
           contentContainerStyle: {
-            paddingHorizontal: 24,
-            paddingTop: 4,
-            paddingBottom: 120,
+            paddingHorizontal: noPadding ? 0 : 24,
+            paddingTop: noPadding ? 0 : 4,
+            paddingBottom: noPadding ? 0 : 120,
+            flexGrow: 1,
           },
         })}
       >

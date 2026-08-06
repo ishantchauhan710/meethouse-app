@@ -16,10 +16,29 @@ import { Message } from "../../types/db";
 
 const db = getFirestore();
 
-export const MESSAGES_COLLECTION = "messages";
+const CHATS_COLLECTION = "chats";
+const MESSAGES_SUBCOLLECTION = "messages";
 
 function getMessagesCollection(chatId: string) {
-    return collection(db, MESSAGES_COLLECTION, chatId, "messages");
+    return collection(
+        db,
+        CHATS_COLLECTION,
+        chatId,
+        MESSAGES_SUBCOLLECTION
+    );
+}
+
+function getMessageDocument(
+    chatId: string,
+    messageId: string
+) {
+    return doc(
+        db,
+        CHATS_COLLECTION,
+        chatId,
+        MESSAGES_SUBCOLLECTION,
+        messageId
+    );
 }
 
 export async function createMessage(
@@ -27,7 +46,7 @@ export async function createMessage(
     message: Omit<Message, "id" | "createdAt" | "updatedAt">
 ): Promise<Message> {
     const messageRef = doc(
-        collection(db, MESSAGES_COLLECTION, chatId, "messages")
+        getMessagesCollection(chatId)
     );
 
     const newMessage: Message = {
@@ -35,11 +54,26 @@ export async function createMessage(
         id: messageRef.id,
     };
 
-    await setDoc(messageRef, {
-        ...newMessage,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-    });
+    await Promise.all([
+        setDoc(messageRef, {
+            ...newMessage,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+        }),
+
+        updateDoc(
+            doc(db, CHATS_COLLECTION, chatId),
+            {
+                lastMessage: message.text ?? "",
+                lastMessageSenderId:
+                    message.senderId,
+                lastMessageAt:
+                    serverTimestamp(),
+                updatedAt:
+                    serverTimestamp(),
+            }
+        ),
+    ]);
 
     return newMessage;
 }
@@ -55,7 +89,7 @@ export async function getMessages(
     );
 
     return snapshot.docs.map(
-        (doc) => doc.data() as Message
+        doc => doc.data() as Message
     );
 }
 
@@ -72,9 +106,9 @@ export async function getUnreadMessages(
     );
 
     return snapshot.docs
-        .map((doc) => doc.data() as Message)
+        .map(doc => doc.data() as Message)
         .filter(
-            (message) =>
+            message =>
                 !message.seen &&
                 message.senderId !== uid
         );
@@ -86,20 +120,23 @@ export async function updateMessage(
     data: Partial<
         Omit<
             Message,
-            "id" | "senderId" | "createdAt" | "updatedAt"
+            | "id"
+            | "senderId"
+            | "createdAt"
+            | "updatedAt"
         >
     >
 ): Promise<void> {
+    const payload = Object.fromEntries(
+        Object.entries(data).filter(
+            ([, value]) => value !== undefined
+        )
+    );
+
     await updateDoc(
-        doc(
-            db,
-            MESSAGES_COLLECTION,
-            chatId,
-            "messages",
-            id
-        ),
+        getMessageDocument(chatId, id),
         {
-            ...data,
+            ...payload,
             updatedAt: serverTimestamp(),
         }
     );
@@ -110,13 +147,7 @@ export async function markMessageSeen(
     id: string
 ): Promise<void> {
     await updateDoc(
-        doc(
-            db,
-            MESSAGES_COLLECTION,
-            chatId,
-            "messages",
-            id
-        ),
+        getMessageDocument(chatId, id),
         {
             seen: true,
             updatedAt: serverTimestamp(),
@@ -129,12 +160,6 @@ export async function deleteMessage(
     id: string
 ): Promise<void> {
     await deleteDoc(
-        doc(
-            db,
-            MESSAGES_COLLECTION,
-            chatId,
-            "messages",
-            id
-        )
+        getMessageDocument(chatId, id)
     );
 }
