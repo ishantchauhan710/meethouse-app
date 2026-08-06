@@ -86,9 +86,12 @@ export interface Chat {
 
 export interface Message {
     id: string;
+
     senderId: string;
+
     text?: string;
-    seen: boolean;
+
+    seenBy: string[];
 
     createdAt?: Timestamp;
     updatedAt?: Timestamp;

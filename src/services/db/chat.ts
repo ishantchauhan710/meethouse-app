@@ -30,22 +30,39 @@ export function getChatId(
 export async function createChat(
     chat: Omit<Chat, "id" | "createdAt" | "updatedAt">
 ): Promise<Chat> {
+    const members = [...chat.members].sort();
+
     const id = getChatId(
-        chat.members[0],
-        chat.members[1]
+        members[0],
+        members[1]
     );
 
     const newChat: Chat = {
         ...chat,
         id,
+
+        // Ensure every member starts with 0 unread
+        unreadCounts: members.reduce(
+            (acc, memberId) => {
+                acc[memberId] = 0;
+                return acc;
+            },
+            {} as Record<string, number>
+        ),
+
+        // No messages yet
+        lastMessage: "",
+        lastMessageSenderId: "",
     };
 
-    await setDoc(doc(db, CHATS_COLLECTION, id), {
-        ...newChat,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-        lastMessageAt: serverTimestamp(),
-    });
+    await setDoc(
+        doc(db, CHATS_COLLECTION, id),
+        {
+            ...newChat,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+        }
+    );
 
     return newChat;
 }
@@ -57,7 +74,7 @@ export async function getChats(): Promise<Chat[]> {
         query(
             collection(db, CHATS_COLLECTION),
             where("members", "array-contains", uid),
-            orderBy("lastMessageAt", "desc")
+            orderBy("updatedAt", "desc")
         )
     );
 
@@ -66,7 +83,10 @@ export async function getChats(): Promise<Chat[]> {
     );
 
     const otherUserIds = chats.map(
-        chat => chat.members.find(id => id !== uid)!
+        chat =>
+            chat.members.find(
+                id => id !== uid
+            )!
     );
 
     const users =
@@ -101,7 +121,8 @@ export async function updateChat(
 ): Promise<void> {
     const payload = Object.fromEntries(
         Object.entries(data).filter(
-            ([, value]) => value !== undefined
+            ([, value]) =>
+                value !== undefined
         )
     );
 

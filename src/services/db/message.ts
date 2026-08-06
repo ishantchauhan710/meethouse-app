@@ -1,10 +1,13 @@
 import { getAuth } from "@react-native-firebase/auth";
 import {
+    arrayUnion,
     collection,
     deleteDoc,
     doc,
+    getDoc,
     getDocs,
     getFirestore,
+    increment,
     orderBy,
     query,
     serverTimestamp,
@@ -49,9 +52,30 @@ export async function createMessage(
         getMessagesCollection(chatId)
     );
 
+    const chatRef = doc(
+        db,
+        CHATS_COLLECTION,
+        chatId
+    );
+
+    const chatSnap = await getDoc(chatRef);
+
+    if (!chatSnap.exists()) {
+        throw new Error("Chat not found.");
+    }
+
+    const chat = chatSnap.data();
+
+    const senderId = message.senderId;
+
+    const receiverId = chat.members.find(
+        (id: string) => id !== senderId
+    );
+
     const newMessage: Message = {
         ...message,
         id: messageRef.id,
+        seenBy: [senderId],
     };
 
     await Promise.all([
@@ -61,18 +85,17 @@ export async function createMessage(
             updatedAt: serverTimestamp(),
         }),
 
-        updateDoc(
-            doc(db, CHATS_COLLECTION, chatId),
-            {
-                lastMessage: message.text ?? "",
-                lastMessageSenderId:
-                    message.senderId,
-                lastMessageAt:
-                    serverTimestamp(),
-                updatedAt:
-                    serverTimestamp(),
-            }
-        ),
+        updateDoc(chatRef, {
+            lastMessage: message.text ?? "",
+            lastMessageSenderId: senderId,
+            lastMessageAt: serverTimestamp(),
+            [`unreadCounts.${senderId}`]: 0,
+            ...(receiverId && {
+                [`unreadCounts.${receiverId}`]:
+                    increment(1),
+            }),
+            updatedAt: serverTimestamp(),
+        }),
     ]);
 
     return newMessage;
@@ -109,8 +132,8 @@ export async function getUnreadMessages(
         .map(doc => doc.data() as Message)
         .filter(
             message =>
-                !message.seen &&
-                message.senderId !== uid
+                message.senderId !== uid &&
+                !message.seenBy.includes(uid)
         );
 }
 
@@ -146,13 +169,58 @@ export async function markMessageSeen(
     chatId: string,
     id: string
 ): Promise<void> {
-    await updateDoc(
-        getMessageDocument(chatId, id),
-        {
-            seen: true,
-            updatedAt: serverTimestamp(),
-        }
-    );
+    const uid = getAuth().currentUser!.uid;
+
+    await Promise.all([
+        updateDoc(
+            getMessageDocument(chatId, id),
+            {
+                seenBy: arrayUnion(uid),
+                updatedAt: serverTimestamp(),
+            }
+        ),
+
+        updateDoc(
+            doc(db, CHATS_COLLECTION, chatId),
+            {
+                [`unreadCounts.${uid}`]: 0,
+                updatedAt: serverTimestamp(),
+            }
+        ),
+    ]);
+}
+
+export async function markAllMessagesSeen(
+    chatId: string
+): Promise<void> {
+    const uid = getAuth().currentUser!.uid;
+
+    const unread =
+        await getUnreadMessages(chatId);
+
+    await Promise.all([
+        ...unread.map(message =>
+            updateDoc(
+                getMessageDocument(
+                    chatId,
+                    message.id
+                ),
+                {
+                    seenBy: arrayUnion(uid),
+                    updatedAt:
+                        serverTimestamp(),
+                }
+            )
+        ),
+
+        updateDoc(
+            doc(db, CHATS_COLLECTION, chatId),
+            {
+                [`unreadCounts.${uid}`]: 0,
+                updatedAt: serverTimestamp(),
+            }
+        ),
+    ]);
 }
 
 export async function deleteMessage(

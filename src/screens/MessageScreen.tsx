@@ -86,6 +86,10 @@ export default function MessageScreen() {
 
             setMessages(msgs);
 
+            await messageRepository.markAllMessagesSeen(
+                chatId
+            );
+
             requestAnimationFrame(() => {
                 listRef.current?.scrollToEnd({
                     animated: false,
@@ -98,11 +102,9 @@ export default function MessageScreen() {
 
     const send = useCallback(
         async (text: string) => {
-            if (
-                !text.trim() ||
-                sending
-            )
+            if (!text.trim() || sending) {
                 return;
+            }
 
             try {
                 setSending(true);
@@ -111,10 +113,9 @@ export default function MessageScreen() {
                     await messageRepository.createMessage(
                         chatId,
                         {
-                            senderId:
-                                authUser!.uid,
+                            senderId: authUser!.uid,
                             text: text.trim(),
-                            seen: false,
+                            seenBy: [authUser!.uid],
                         }
                     );
 
@@ -122,16 +123,16 @@ export default function MessageScreen() {
                     ...prev,
                     {
                         ...message,
-                        createdAt: Timestamp.fromDate(new Date()),
+                        seenBy: [authUser!.uid],
+                        createdAt:
+                            Timestamp.now(),
                     },
                 ]);
 
                 requestAnimationFrame(() => {
-                    listRef.current?.scrollToEnd(
-                        {
-                            animated: true,
-                        }
-                    );
+                    listRef.current?.scrollToEnd({
+                        animated: true,
+                    });
                 });
             } finally {
                 setSending(false);
@@ -139,7 +140,6 @@ export default function MessageScreen() {
         },
         [authUser, chatId, sending]
     );
-
     return (
         <AppScreen
             loading={loading}

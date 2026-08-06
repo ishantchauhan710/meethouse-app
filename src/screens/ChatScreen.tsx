@@ -7,34 +7,55 @@ import AppScreen from "../components/ui/AppScreen";
 import EmptyState from "../components/ui/EmptyState";
 import { VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
+
 import { chatRepository } from "../repository";
 import { useAuthStore } from "../store/auth";
 import { Chat } from "../types/db";
 
 export default function ChatScreen() {
-    const authUser = useAuthStore((state) => state.authUser);
+    const authUser = useAuthStore(
+        state => state.authUser
+    );
 
-    const [loading, setLoading] = useState(true);
-    const [chats, setChats] = useState<Chat[]>([]);
+    const [loading, setLoading] =
+        useState(true);
+
+    const [refreshing, setRefreshing] =
+        useState(false);
+
+    const [chats, setChats] =
+        useState<Chat[]>([]);
+
+    const loadChats = useCallback(
+        async (
+            showLoader = true
+        ) => {
+            try {
+                if (showLoader) {
+                    setLoading(true);
+                } else {
+                    setRefreshing(true);
+                }
+
+                const data =
+                    await chatRepository.getChats();
+
+                setChats(data);
+            } finally {
+                setLoading(false);
+                setRefreshing(false);
+            }
+        },
+        []
+    );
 
     useFocusEffect(
         useCallback(() => {
             loadChats();
-        }, [])
+
+            return () => {};
+        }, [loadChats])
     );
-
-    async function loadChats() {
-        try {
-            setLoading(true);
-
-            const chats =
-                await chatRepository.getChats();
-
-            setChats(chats);
-        } finally {
-            setLoading(false);
-        }
-    }
 
     return (
         <AppScreen
@@ -42,14 +63,25 @@ export default function ChatScreen() {
             scrollable={false}
             loading={loading}
         >
-            <VStack>
-                <Text className="text-4xl font-bold">
+            <VStack className="flex-1">
+                <Text className="mb-4 text-4xl font-bold">
                     Messages
                 </Text>
 
                 <FlatList
                     data={chats}
-                    keyExtractor={(item) => item.id}
+                    keyExtractor={item => item.id}
+                    showsVerticalScrollIndicator={
+                        false
+                    }
+                    refreshing={refreshing}
+                    onRefresh={() =>
+                        loadChats(false)
+                    }
+                    contentContainerStyle={{
+                        flexGrow: 1,
+                        paddingBottom: 24,
+                    }}
                     renderItem={({ item }) => {
                         const user =
                             item.otherUser;
@@ -61,24 +93,35 @@ export default function ChatScreen() {
                                 image={
                                     user.profilePictureUrl
                                 }
-                                name={user.displayName}
+                                name={
+                                    user.displayName
+                                }
                                 subtitle={
-                                    item.lastMessage
+                                    item.lastMessage ||
+                                    "Say hi 👋"
                                 }
                                 time={
                                     item.lastMessageAt
                                 }
                                 unread={
-                                    item.unreadCounts?.[
-                                    authUser!.uid
-                                    ] ?? 0
+                                    authUser
+                                        ? item
+                                              .unreadCounts?.[
+                                              authUser
+                                                  .uid
+                                          ] ?? 0
+                                        : 0
                                 }
-                                online={user.online}
+                                online={
+                                    user.online
+                                }
                                 onPress={() =>
                                     router.push({
-                                        pathname: "/messages/[chatId]",
+                                        pathname:
+                                            "/messages/[chatId]",
                                         params: {
-                                            chatId: item.id,
+                                            chatId:
+                                                item.id,
                                         },
                                     })
                                 }

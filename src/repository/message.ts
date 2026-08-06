@@ -57,3 +57,9 @@ export async function deleteMessage(
     );
 }
 
+
+export async function markAllMessagesSeen(
+    chatId: string
+): Promise<void> {
+    return messageService.markAllMessagesSeen(chatId);
+}
