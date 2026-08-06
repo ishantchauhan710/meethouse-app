@@ -1,20 +1,26 @@
 import { Image, View } from "react-native";
 
+import { usePresenceStore } from "@/src/store/presence";
+
 type Props = {
-    image: string | undefined;
-    online?: boolean;
+    userId?: string;
+    image?: string;
     size?: number;
 };
 
 export default function UserAvatar({
+    userId,
     image,
-    online = false,
     size = 58,
 }: Props) {
+    const online = usePresenceStore(
+        (state) => (userId ? state.users[userId]?.online : false) ?? false
+    );
+
     return (
         <View>
             <Image
-                source={{ uri: image }}
+                source={image ? { uri: image } : undefined}
                 style={{
                     width: size,
                     height: size,

@@ -47,6 +47,9 @@ export default function ChatScreen() {
 
                         return (
                             <ChatListItem
+                                id={
+                                    user.id
+                                }
                                 image={
                                     user.profilePictureUrl
                                 }

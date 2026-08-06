@@ -8,6 +8,7 @@ import { Timestamp } from "@react-native-firebase/firestore";
 import UserAvatar from "./UserAvatar";
 
 type Props = {
+    id: string;
     image: string;
     name: string;
     subtitle: string;
@@ -23,7 +24,7 @@ export default function ChatListItem({
     subtitle,
     time,
     unread = 0,
-    online = false,
+    id,
     onPress,
 }: Props) {
     return (
@@ -33,7 +34,7 @@ export default function ChatListItem({
         >
             <UserAvatar
                 image={image}
-                online={online}
+                userId={id}
             />
 
             <View className="ml-3 flex-1">

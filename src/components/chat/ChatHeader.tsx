@@ -6,6 +6,8 @@ import { HStack, VStack } from "../ui/Stack";
 import Text from "../ui/Text";
 import UserAvatar from "./UserAvatar";
 
+import { formatLastSeen } from "@/src/lib/date";
+import { usePresenceStore } from "@/src/store/presence";
 import { User } from "@/src/types/db";
 
 type Props = {
@@ -15,6 +17,14 @@ type Props = {
 
 export default function ChatHeader({ user, typing }: Props) {
     const router = useRouter();
+
+    const online = usePresenceStore(
+        (state) => (user?.id ? state.users[user.id]?.online : false) ?? false
+    );
+
+    const lastSeen = usePresenceStore(
+        (state) => (user?.id ? state.users[user.id]?.lastSeen : 0) ?? 0
+    );
 
     return (
         <HStack className="items-center border-b border-neutral-200 px-4 py-4 dark:border-border">
@@ -32,7 +42,7 @@ export default function ChatHeader({ user, typing }: Props) {
             <UserAvatar
                 image={user?.profilePictureUrl}
                 size={42}
-                online={user?.online}
+                userId={user?.id}
             />
 
             <VStack gap="sm" className="flex justify-center">
@@ -41,7 +51,7 @@ export default function ChatHeader({ user, typing }: Props) {
                 </Text>
 
                 <Text className="text-xs text-neutral-500">
-                    {typing ? "Typing..." : user?.online ? "Online" : "Offline"}
+                    {typing ? "Typing..." : online ? "Online" : lastSeen ? formatLastSeen(lastSeen) : "Offline"}
                 </Text>
             </VStack>
         </HStack>
