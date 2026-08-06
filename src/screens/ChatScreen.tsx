@@ -1,5 +1,4 @@
-import { router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { router } from "expo-router";
 import { FlatList } from "react-native";
 
 import ChatListItem from "../components/chat/ChatListItem";
@@ -8,60 +7,22 @@ import EmptyState from "../components/ui/EmptyState";
 import { VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 
-import { chatRepository } from "../repository";
 import { useAuthStore } from "../store/auth";
-import { Chat } from "../types/db";
+import { useChatStore } from "../store/chat";
 
 export default function ChatScreen() {
     const authUser = useAuthStore(
         state => state.authUser
     );
 
-    const [loading, setLoading] =
-        useState(true);
-
-    const [refreshing, setRefreshing] =
-        useState(false);
-
-    const [chats, setChats] =
-        useState<Chat[]>([]);
-
-    const loadChats = useCallback(
-        async (
-            showLoader = true
-        ) => {
-            try {
-                if (showLoader) {
-                    setLoading(true);
-                } else {
-                    setRefreshing(true);
-                }
-
-                const data =
-                    await chatRepository.getChats();
-
-                setChats(data);
-            } finally {
-                setLoading(false);
-                setRefreshing(false);
-            }
-        },
-        []
-    );
-
-    useFocusEffect(
-        useCallback(() => {
-            loadChats();
-
-            return () => {};
-        }, [loadChats])
+    const chats = useChatStore(
+        state => state.chats
     );
 
     return (
         <AppScreen
             searchable
             scrollable={false}
-            loading={loading}
         >
             <VStack className="flex-1">
                 <Text className="mb-4 text-4xl font-bold">
@@ -73,10 +34,6 @@ export default function ChatScreen() {
                     keyExtractor={item => item.id}
                     showsVerticalScrollIndicator={
                         false
-                    }
-                    refreshing={refreshing}
-                    onRefresh={() =>
-                        loadChats(false)
                     }
                     contentContainerStyle={{
                         flexGrow: 1,
@@ -106,10 +63,10 @@ export default function ChatScreen() {
                                 unread={
                                     authUser
                                         ? item
-                                              .unreadCounts?.[
-                                              authUser
-                                                  .uid
-                                          ] ?? 0
+                                            .unreadCounts?.[
+                                        authUser
+                                            .uid
+                                        ] ?? 0
                                         : 0
                                 }
                                 online={

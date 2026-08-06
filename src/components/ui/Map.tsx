@@ -103,7 +103,7 @@ export default function Map({
 
             {nearbyUsers.map((user) => (
                 <UserMarker
-                    key={user?.user?.id}
+                    key={user?.user?.id || new Date().toString()}
                     userLocation={user}
                     label={user?.user?.displayName || ""}
                     size={56}

@@ -1,43 +1,44 @@
-import { useFocusEffect } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { getAuth } from "@react-native-firebase/auth";
+import { useMemo, useState } from "react";
+
 import ChatRequestCard from "../components/chat/ChatRequestCard";
 import AppScreen from "../components/ui/AppScreen";
 import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
+
 import { chatRequestRepository } from "../repository";
+import { useChatRequestStore } from "../store/chatRequest";
 import { ChatRequest } from "../types/db";
 
 export default function RequestsScreen() {
+    const uid = getAuth().currentUser!.uid;
+
     const [tab, setTab] = useState<"received" | "sent">("received");
 
-    const [loading, setLoading] = useState(true);
-
-    const [receivedRequests, setReceivedRequests] = useState<ChatRequest[]>([]);
-    const [sentRequests, setSentRequests] = useState<ChatRequest[]>([]);
-
-
-    useFocusEffect(
-        useCallback(() => {
-            loadRequests();
-        }, [])
+    const allRequests = useChatRequestStore(
+        (state) => state.requests
     );
 
-    async function loadRequests() {
-        try {
-            setLoading(true);
+    const receivedRequests = useMemo(
+        () =>
+            allRequests.filter(
+                (r) =>
+                    r.receiverId === uid &&
+                    r.status === "pending"
+            ),
+        [allRequests, uid]
+    );
 
-            const [received, sent] = await Promise.all([
-                chatRequestRepository.getReceivedChatRequests(),
-                chatRequestRepository.getSentChatRequests(),
-            ]);
-
-            setReceivedRequests(received);
-            setSentRequests(sent);
-        } finally {
-            setLoading(false);
-        }
-    }
+    const sentRequests = useMemo(
+        () =>
+            allRequests.filter(
+                (r) =>
+                    r.senderId === uid &&
+                    r.status === "pending"
+            ),
+        [allRequests, uid]
+    );
 
     const requests = useMemo(
         () =>
@@ -55,10 +56,8 @@ export default function RequestsScreen() {
         try {
             setActionLoadingId(request.id);
 
-            await chatRequestRepository.acceptChatRequest(request);
-
-            setReceivedRequests((prev) =>
-                prev.filter((r) => r.id !== request.id)
+            await chatRequestRepository.acceptChatRequest(
+                request
             );
         } catch (error) {
             console.error(error);
@@ -77,10 +76,8 @@ export default function RequestsScreen() {
                     status: "declined",
                 }
             );
-
-            setReceivedRequests((prev) =>
-                prev.filter((r) => r.id !== request.id)
-            );
+        } catch (error) {
+            console.error(error);
         } finally {
             setActionLoadingId(null);
         }
@@ -93,10 +90,8 @@ export default function RequestsScreen() {
             await chatRequestRepository.deleteChatRequest(
                 request.id
             );
-
-            setSentRequests((prev) =>
-                prev.filter((r) => r.id !== request.id)
-            );
+        } catch (error) {
+            console.error(error);
         } finally {
             setActionLoadingId(null);
         }
@@ -106,20 +101,21 @@ export default function RequestsScreen() {
         <AppScreen
             searchable
             scrollable={false}
-            loading={loading}
         >
             <VStack gap="lg">
-
                 <Text className="text-4xl font-bold">
                     Requests
                 </Text>
 
                 <HStack className="overflow-hidden rounded-lg border border-border">
-
                     <Pressable
-                        className={`flex-1 h-12 items-center justify-center ${tab === "received" && "bg-primary"
+                        className={`flex-1 h-12 items-center justify-center ${tab === "received"
+                                ? "bg-primary"
+                                : ""
                             }`}
-                        onPress={() => setTab("received")}
+                        onPress={() =>
+                            setTab("received")
+                        }
                     >
                         <Text
                             className={
@@ -128,14 +124,19 @@ export default function RequestsScreen() {
                                     : ""
                             }
                         >
-                            Received ({receivedRequests.length})
+                            Received (
+                            {receivedRequests.length})
                         </Text>
                     </Pressable>
 
                     <Pressable
-                        className={`flex-1 h-12 items-center justify-center ${tab === "sent" && "bg-primary"
+                        className={`flex-1 h-12 items-center justify-center ${tab === "sent"
+                                ? "bg-primary"
+                                : ""
                             }`}
-                        onPress={() => setTab("sent")}
+                        onPress={() =>
+                            setTab("sent")
+                        }
                     >
                         <Text
                             className={
@@ -147,24 +148,22 @@ export default function RequestsScreen() {
                             Sent ({sentRequests.length})
                         </Text>
                     </Pressable>
-
                 </HStack>
 
                 <VStack gap="md">
-
                     {requests.map((request) => (
                         <ChatRequestCard
                             key={request.id}
                             request={request}
-                            received={tab === "received"}
+                            received={
+                                tab === "received"
+                            }
                             onAccept={onAccept}
                             onDecline={onDecline}
                             onCancel={onCancel}
                         />
                     ))}
-
                 </VStack>
-
             </VStack>
         </AppScreen>
     );

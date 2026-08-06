@@ -1,3 +1,7 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
+
+import Pressable from "../ui/Pressable";
 import { HStack, VStack } from "../ui/Stack";
 import Text from "../ui/Text";
 import UserAvatar from "./UserAvatar";
@@ -8,26 +12,35 @@ type Props = {
     user?: User;
 };
 
-export default function ChatHeader({
-    user,
-}: Props) {
+export default function ChatHeader({ user }: Props) {
+    const router = useRouter();
+
     return (
-        <HStack className="items-center  border-b border-neutral-200 px-6 py-4 dark:border-border">
+        <HStack className="items-center border-b border-neutral-200 px-4 py-4 dark:border-border">
+            <Pressable
+                onPress={() => router.back()}
+                className="h-10 w-10 items-center justify-center rounded-full"
+            >
+                <Ionicons
+                    name="arrow-back"
+                    size={22}
+                    color="#525252"
+                />
+            </Pressable>
+
             <UserAvatar
                 image={user?.profilePictureUrl}
                 size={42}
                 online={user?.online}
             />
 
-            <VStack gap="sm" className="flex  justify-center">
+            <VStack gap="sm" className="flex justify-center">
                 <Text className="font-semibold">
                     {user?.displayName}
                 </Text>
 
                 <Text className="text-xs text-neutral-500">
-                    {user?.online
-                        ? "Online"
-                        : "Offline"}
+                    {user?.online ? "Online" : "Offline"}
                 </Text>
             </VStack>
         </HStack>

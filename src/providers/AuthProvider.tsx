@@ -3,7 +3,7 @@ import { PropsWithChildren, useEffect } from "react";
 
 import { useAuthStore } from "@/src/store/auth";
 import { authRepository, userRepository } from "../repository";
-import { locationService } from "../services";
+import { locationService, realtimeService } from "../services";
 import { useUserStore } from "../store/user";
 
 export function AuthProvider({ children }: PropsWithChildren) {
@@ -23,6 +23,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
             if (userExists?.id) {
               setUser(userExists);
+              realtimeService.start();
               router.replace("/home");
             } else {
               router.replace("/create-profile");

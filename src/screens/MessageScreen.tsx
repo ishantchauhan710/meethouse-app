@@ -19,127 +19,118 @@ import MessageInput from "../components/chat/MessageInput";
 import AppScreen from "../components/ui/AppScreen";
 
 import { useKeyboardOffset } from "@/src/hooks/useKeyboardOffset";
+
 import {
-    chatRepository,
     messageRepository,
 } from "@/src/repository";
+
 import { useAuthStore } from "@/src/store/auth";
-import { Chat, Message } from "@/src/types/db";
-import { Timestamp } from "@react-native-firebase/firestore";
+import { useChatStore } from "@/src/store/chat";
+import { useMessageStore } from "@/src/store/message";
+
+import { Message } from "@/src/types/db";
+import { realtimeService } from "../services";
+
+const EMPTY_MESSAGES: Message[] = [];
 
 export default function MessageScreen() {
-    const { chatId } = useLocalSearchParams<{
-        chatId: string;
-    }>();
+    const { chatId } =
+        useLocalSearchParams<{
+            chatId: string;
+        }>();
 
-    const navigation = useNavigation();
+    const navigation =
+        useNavigation();
 
-    const authUser = useAuthStore(
-        state => state.authUser
-    );
+    const authUser =
+        useAuthStore(
+            state => state.authUser
+        );
 
     const keyboardOffset =
         useKeyboardOffset();
 
-    const [loading, setLoading] =
-        useState(true);
+    const [loading] =
+        useState(false);
 
     const [sending, setSending] =
         useState(false);
 
-    const [chat, setChat] =
-        useState<Chat | null>(null);
+    const chats = useChatStore(
+        state => state.chats
+    );
 
-    const [messages, setMessages] =
-        useState<Message[]>([]);
+    const messages =
+        useMessageStore(
+            state =>
+                state.messages[
+                chatId
+                ] ?? EMPTY_MESSAGES
+        );
+
+    const chat =
+        chats.find(
+            c => c.id === chatId
+        ) ?? null;
 
     const listRef =
-        useRef<FlatList<Message>>(null);
+        useRef<FlatList<Message>>(
+            null
+        );
 
     useEffect(() => {
-        load();
-    }, []);
+        realtimeService.listenMessages(chatId);
 
-    async function load() {
-        try {
-            setLoading(true);
+        return () => {
+            realtimeService.stopListeningMessages(chatId);
+        };
+    }, [chatId]);
 
-            const chats =
-                await chatRepository.getChats();
+    const initialScrollDone = useRef(false);
 
-            const current = chats.find(
-                c => c.id === chatId
-            );
+    const send =
+        useCallback(
+            async (
+                text: string
+            ) => {
+                if (
+                    !text.trim() ||
+                    sending
+                ) {
+                    return;
+                }
 
-            if (current) {
-                setChat(current);
+                try {
+                    setSending(true);
 
-                navigation.setOptions({
-                    headerShown: false,
-                });
-            }
-
-            const msgs =
-                await messageRepository.getMessages(
-                    chatId
-                );
-
-            setMessages(msgs);
-
-            await messageRepository.markAllMessagesSeen(
-                chatId
-            );
-
-            requestAnimationFrame(() => {
-                listRef.current?.scrollToEnd({
-                    animated: false,
-                });
-            });
-        } finally {
-            setLoading(false);
-        }
-    }
-
-    const send = useCallback(
-        async (text: string) => {
-            if (!text.trim() || sending) {
-                return;
-            }
-
-            try {
-                setSending(true);
-
-                const message =
                     await messageRepository.createMessage(
                         chatId,
                         {
-                            senderId: authUser!.uid,
+                            senderId:
+                                authUser!.uid,
                             text: text.trim(),
-                            seenBy: [authUser!.uid],
+                            seenBy: [
+                                authUser!
+                                    .uid,
+                            ],
                         }
                     );
+                } finally {
+                    setSending(
+                        false
+                    );
+                }
+            },
+            [
+                authUser,
+                chatId,
+                sending,
+            ]
+        );
 
-                setMessages(prev => [
-                    ...prev,
-                    {
-                        ...message,
-                        seenBy: [authUser!.uid],
-                        createdAt:
-                            Timestamp.now(),
-                    },
-                ]);
+    const didInitialScroll = useRef(false);
+    const isNearBottom = useRef(true);
 
-                requestAnimationFrame(() => {
-                    listRef.current?.scrollToEnd({
-                        animated: true,
-                    });
-                });
-            } finally {
-                setSending(false);
-            }
-        },
-        [authUser, chatId, sending]
-    );
     return (
         <AppScreen
             loading={loading}
@@ -147,7 +138,9 @@ export default function MessageScreen() {
             noPadding
         >
             <ChatHeader
-                user={chat?.otherUser}
+                user={
+                    chat?.otherUser
+                }
             />
 
             <FlatList
@@ -157,10 +150,7 @@ export default function MessageScreen() {
                 renderItem={({ item }) => (
                     <MessageBubble
                         message={item}
-                        mine={
-                            item.senderId ===
-                            authUser?.uid
-                        }
+                        mine={item.senderId === authUser?.uid}
                     />
                 )}
                 contentContainerStyle={{
@@ -169,16 +159,37 @@ export default function MessageScreen() {
                     paddingBottom: 90,
                     flexGrow: 1,
                 }}
-                showsVerticalScrollIndicator={
-                    false
-                }
-                onContentSizeChange={() =>
-                    listRef.current?.scrollToEnd(
-                        {
-                            animated: true,
-                        }
-                    )
-                }
+                showsVerticalScrollIndicator={false}
+                onScroll={({ nativeEvent }) => {
+                    const {
+                        contentOffset,
+                        contentSize,
+                        layoutMeasurement,
+                    } = nativeEvent;
+
+                    const distanceFromBottom =
+                        contentSize.height -
+                        layoutMeasurement.height -
+                        contentOffset.y;
+
+                    isNearBottom.current =
+                        distanceFromBottom < 100;
+                }}
+                scrollEventThrottle={16}
+                onContentSizeChange={() => {
+                    if (
+                        !didInitialScroll.current ||
+                        isNearBottom.current
+                    ) {
+                        requestAnimationFrame(() => {
+                            listRef.current?.scrollToEnd({
+                                animated: didInitialScroll.current,
+                            });
+
+                            didInitialScroll.current = true;
+                        });
+                    }
+                }}
             />
 
             <Animated.View

@@ -16,11 +16,11 @@ import {
 } from "@react-native-firebase/firestore";
 
 import { Message } from "../../types/db";
+import { CHATS_COLLECTION } from "./chat";
 
 const db = getFirestore();
 
-const CHATS_COLLECTION = "chats";
-const MESSAGES_SUBCOLLECTION = "messages";
+export const MESSAGES_SUBCOLLECTION = "messages";
 
 function getMessagesCollection(chatId: string) {
     return collection(

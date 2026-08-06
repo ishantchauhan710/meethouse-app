@@ -16,11 +16,11 @@ import {
 import { userRepository } from "@/src/repository";
 import { ChatRequest } from "../../types/db";
 import { CHATS_COLLECTION, getChatId } from "./chat";
-import { MESSAGES_COLLECTION } from "./message";
+import { MESSAGES_SUBCOLLECTION } from "./message";
 
 const db = getFirestore();
 
-const CHAT_REQUESTS_COLLECTION = "chat_requests";
+export const CHAT_REQUESTS_COLLECTION = "chat_requests";
 
 export async function createChatRequest(
     receiverId: string,
@@ -218,7 +218,7 @@ export async function acceptChatRequest(
             const messageRef = doc(
                 collection(
                     db,
-                    MESSAGES_COLLECTION,
+                    MESSAGES_SUBCOLLECTION,
                     chatId,
                     "messages"
                 )
