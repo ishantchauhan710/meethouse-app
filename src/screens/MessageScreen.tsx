@@ -21,6 +21,7 @@ import AppScreen from "../components/ui/AppScreen";
 import { useKeyboardOffset } from "@/src/hooks/useKeyboardOffset";
 
 import {
+    chatRepository,
     messageRepository,
 } from "@/src/repository";
 
@@ -155,6 +156,12 @@ export default function MessageScreen() {
                 user={
                     chat?.otherUser
                 }
+                typing={
+                    !!(
+                        chat?.otherUser &&
+                        chat.typing?.[chat.otherUser.id]
+                    )
+                }
             />
 
             <FlatList
@@ -221,6 +228,10 @@ export default function MessageScreen() {
             >
                 <MessageInput
                     onSend={send}
+                    onTypingChange={(typing) => {
+                        console.log("typing", typing)
+                        chatRepository.setTyping(chatId, typing)
+                    }}
                 />
             </Animated.View>
         </AppScreen>

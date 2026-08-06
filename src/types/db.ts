@@ -80,6 +80,10 @@ export interface Chat {
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 
+    typing?: {
+        [userId: string]: boolean;
+    }
+
     // Local only
     otherUser?: User;
 }

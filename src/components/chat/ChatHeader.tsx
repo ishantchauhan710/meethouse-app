@@ -10,9 +10,10 @@ import { User } from "@/src/types/db";
 
 type Props = {
     user?: User;
+    typing?: boolean;
 };
 
-export default function ChatHeader({ user }: Props) {
+export default function ChatHeader({ user, typing }: Props) {
     const router = useRouter();
 
     return (
@@ -40,7 +41,7 @@ export default function ChatHeader({ user }: Props) {
                 </Text>
 
                 <Text className="text-xs text-neutral-500">
-                    {user?.online ? "Online" : "Offline"}
+                    {typing ? "Typing..." : user?.online ? "Online" : "Offline"}
                 </Text>
             </VStack>
         </HStack>

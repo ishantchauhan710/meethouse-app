@@ -142,3 +142,17 @@ export async function deleteChat(
         doc(db, CHATS_COLLECTION, id)
     );
 }
+
+export async function setTyping(
+    chatId: string,
+    typing: boolean
+) {
+    const uid = getAuth().currentUser!.uid;
+
+    await updateDoc(
+        doc(db, CHATS_COLLECTION, chatId),
+        {
+            [`typing.${uid}`]: typing,
+        }
+    );
+}

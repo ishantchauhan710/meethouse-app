@@ -30,3 +30,7 @@ export async function updateChat(
 export async function deleteChat(id: string) {
     return chatService.deleteChat(id);
 }
+
+export async function setTyping(chatId: string, typing: boolean) {
+    return chatService.setTyping(chatId, typing);
+}
