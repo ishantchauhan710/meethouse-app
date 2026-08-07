@@ -1,7 +1,7 @@
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { setGlobalOptions } from "firebase-functions/v2";
-import { onDocumentCreated } from "firebase-functions/v2/firestore";
+import { onDocumentCreated, onDocumentUpdated } from "firebase-functions/v2/firestore";
 
 import { sendNotification } from "./service/notification";
 
@@ -133,6 +133,149 @@ export const onMessageCreated = onDocumentCreated(
       console.error(
         "Notification failed"
       );
+      console.error(error);
+    }
+
+    console.log("--------------------------------");
+  }
+);
+
+export const onChatRequestCreated = onDocumentCreated(
+  "chat_requests/{requestId}",
+  async (event) => {
+    console.log("--------------------------------");
+    console.log("onChatRequestCreated triggered");
+
+    const request = event.data?.data();
+
+    if (!request) {
+      console.log("Request is undefined");
+      return;
+    }
+
+    try {
+      const receiverSnap = await db
+        .collection("users")
+        .doc(request.receiverId)
+        .get();
+
+      if (!receiverSnap.exists) {
+        console.log("Receiver not found");
+        return;
+      }
+
+      const receiver = receiverSnap.data() as User;
+
+      if (!receiver.fcmToken) {
+        console.log("Receiver has no FCM token");
+        return;
+      }
+
+      const senderSnap = await db
+        .collection("users")
+        .doc(request.senderId)
+        .get();
+
+      if (!senderSnap.exists) {
+        console.log("Sender not found");
+        return;
+      }
+
+      const sender = senderSnap.data() as User;
+
+      const response = await sendNotification({
+        token: receiver.fcmToken,
+        title: "New Chat Request",
+        body: `${sender.displayName} wants to chat with you`,
+        data: {
+          type: "chat_request",
+          requestId: request.id ?? "",
+          senderId: sender.uid ?? "",
+          senderName: sender.displayName ?? "",
+          senderPhoto: sender.profilePictureUrl ?? "",
+        },
+      });
+
+      console.log("Notification sent");
+      console.log(response);
+    } catch (error) {
+      console.error(error);
+    }
+
+    console.log("--------------------------------");
+  }
+);
+
+export const onChatRequestAccepted = onDocumentUpdated(
+  "chat_requests/{requestId}",
+  async (event) => {
+    console.log("--------------------------------");
+    console.log("onChatRequestAccepted triggered");
+
+    const before = event.data?.before.data();
+    const after = event.data?.after.data();
+
+    if (!before || !after) return;
+
+    // only notify when pending -> accepted
+    if (
+      before.status !== "pending" ||
+      after.status !== "accepted"
+    ) {
+      return;
+    }
+
+    try {
+      const senderSnap = await db
+        .collection("users")
+        .doc(after.senderId)
+        .get();
+
+      if (!senderSnap.exists) {
+        console.log("Sender not found");
+        return;
+      }
+
+      const sender = senderSnap.data() as User;
+
+      if (!sender.fcmToken) {
+        console.log("Sender has no FCM token");
+        return;
+      }
+
+      const receiverSnap = await db
+        .collection("users")
+        .doc(after.receiverId)
+        .get();
+
+      if (!receiverSnap.exists) {
+        console.log("Receiver not found");
+        return;
+      }
+
+      const receiver = receiverSnap.data() as User;
+
+      const chatId = [after.senderId, after.receiverId]
+        .sort()
+        .join("_");
+
+      const response = await sendNotification({
+        token: sender.fcmToken,
+        title: "Chat Request Accepted",
+        body: `${receiver.displayName} accepted your chat request`,
+        data: {
+          type: "chat_accepted",
+          chatId: chatId ?? "",
+          receiverId: receiver.uid ?? "",
+          receiverName: receiver.displayName ?? "",
+          receiverPhoto:
+            receiver.profilePictureUrl ?? "",
+        },
+      });
+
+      console.log("Notification sent");
+      console.log(response);
+    } catch (error) {
       console.error(error);
     }
 
