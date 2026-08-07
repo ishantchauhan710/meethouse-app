@@ -45,6 +45,7 @@ export default function MessageScreen() {
             noPadding
         >
             <ChatHeader
+                chatId={chatId}
                 user={chat?.otherUser}
                 typing={
                     !!(

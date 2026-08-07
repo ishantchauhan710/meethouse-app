@@ -22,7 +22,7 @@ interface UserMarkerProps {
     onItemSelected: (userLocation: UserLocation) => void;
 }
 
-function UserMarker({
+export function UserMarker({
     userLocation,
     label,
     size,
