@@ -1,0 +1,79 @@
+import { useCallback, useEffect, useState } from "react";
+
+import { chatRepository, messageRepository } from "@/src/repository";
+import { useAuthStore } from "@/src/store/auth";
+import { useMessageStore } from "@/src/store/message";
+import { realtimeService } from "../services";
+import { Message } from "../types/db";
+
+export function useChatMessages(chatId: string) {
+
+    const EMPTY_MESSAGES: Message[] = [];
+    const authUser = useAuthStore(state => state.authUser);
+
+    const messages =
+        useMessageStore(
+            state =>
+                state.messages[
+                chatId
+                ] ?? EMPTY_MESSAGES
+        );
+
+
+    const [sending, setSending] = useState(false);
+
+    useEffect(() => {
+        realtimeService.listenMessages(chatId);
+
+        return () => {
+            realtimeService.stopListeningMessages(chatId);
+        };
+    }, [chatId]);
+
+    useEffect(() => {
+        if (!authUser || messages.length === 0) return;
+
+        messageRepository
+            .markAllMessagesSeen(chatId)
+            .catch(console.error);
+    }, [authUser, chatId, messages.length]);
+
+    const send = useCallback(
+        async (text: string) => {
+            if (!text.trim() || sending) return;
+
+            try {
+                setSending(true);
+
+                await messageRepository.createMessage(chatId, {
+                    senderId: authUser!.uid,
+                    text: text.trim(),
+                    seenBy: [authUser!.uid],
+                });
+            } finally {
+                setSending(false);
+            }
+        },
+        [authUser, chatId, sending]
+    );
+
+    const setTyping = useCallback(
+        (typing: boolean) => {
+            chatRepository.setTyping(chatId, typing);
+        },
+        [chatId]
+    );
+
+    const lastMyMessageId =
+        [...messages]
+            .reverse()
+            .find(m => m.senderId === authUser?.uid)?.id;
+
+    return {
+        authUser,
+        messages,
+        send,
+        setTyping,
+        lastMyMessageId,
+    };
+}

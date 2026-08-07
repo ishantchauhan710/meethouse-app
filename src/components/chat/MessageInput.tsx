@@ -85,7 +85,7 @@ export default function MessageInput({
                 <Pressable
                     onPress={send}
                     disabled={!canSend}
-                    className={`ml-2 h-10 w-10 items-center justify-center ${canSend
+                    className={`ml-2 h-10 w-10 items-center justify-center rounded-full ${canSend
                             ? "bg-primary"
                             : "bg-muted"
                         }`}
