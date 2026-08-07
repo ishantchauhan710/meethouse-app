@@ -2,12 +2,14 @@ import { geohashForLocation } from "geofire-common";
 import { useEffect, useState } from "react";
 
 import { userLocationRepository } from "../repository";
+import {
+  getLocationRefreshInterval,
+  getNearbyRadius,
+} from "../services/remoteConfig";
 import { useUserStore } from "../store/user";
 import { LocationData } from "../types/app";
 import { UserLocation } from "../types/db";
 import { useCurrentLocation } from "./useCurrentLocation";
-
-const INTERVAL = 5;
 
 export function useUserLocation() {
   const {
@@ -17,10 +19,13 @@ export function useUserLocation() {
     refreshLocation,
     watchByTime,
     stopWatching,
-    requestPermission
+    requestPermission,
   } = useCurrentLocation();
 
   const { user } = useUserStore();
+
+  const interval = getLocationRefreshInterval();
+  const nearbyRadius = getNearbyRadius(); // In Km
 
   const [currentUserLocation, setCurrentUserLocation] =
     useState<UserLocation | null>(null);
@@ -74,7 +79,7 @@ export function useUserLocation() {
     let cancelled = false;
 
     void watchByTime(
-      INTERVAL,
+      interval,
       async (location) => {
         if (cancelled) {
           return;
@@ -88,7 +93,7 @@ export function useUserLocation() {
       cancelled = true;
       stopWatching();
     };
-  }, [user, permissionGranted]);
+  }, [user, permissionGranted, interval]);
 
   // Nearby users
   useEffect(() => {
@@ -101,7 +106,7 @@ export function useUserLocation() {
         latitude: currentUserLocation.latitude,
         longitude: currentUserLocation.longitude,
       },
-      500,
+      nearbyRadius * 1000,
       (users) => {
         setNearbyUsers(
           users.filter(
@@ -112,7 +117,7 @@ export function useUserLocation() {
         );
       }
     );
-  }, [currentUserLocation]);
+  }, [currentUserLocation, nearbyRadius]);
 
   return {
     location,
@@ -121,6 +126,6 @@ export function useUserLocation() {
     refreshLocation,
     currentUserLocation,
     nearbyUsers,
-    requestPermission
+    requestPermission,
   };
 }
