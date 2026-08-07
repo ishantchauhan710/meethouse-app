@@ -146,6 +146,15 @@ export default function MessageScreen() {
     const didInitialScroll = useRef(false);
     const isNearBottom = useRef(true);
 
+    const lastMyMessageId =
+        [...messages]
+            .reverse()
+            .find(
+                m =>
+                    m.senderId ===
+                    authUser?.uid
+            )?.id;
+
     return (
         <AppScreen
             loading={loading}
@@ -171,7 +180,20 @@ export default function MessageScreen() {
                 renderItem={({ item }) => (
                     <MessageBubble
                         message={item}
-                        mine={item.senderId === authUser?.uid}
+                        mine={
+                            item.senderId ===
+                            authUser?.uid
+                        }
+                        showSeen={
+                            item.id ===
+                            lastMyMessageId
+                        }
+                        seen={
+                            !!chat?.otherUser &&
+                            item.seenBy.includes(
+                                chat.otherUser.id
+                            )
+                        }
                     />
                 )}
                 contentContainerStyle={{
