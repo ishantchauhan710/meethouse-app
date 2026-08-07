@@ -3,123 +3,124 @@ import { useEffect, useState } from "react";
 
 import { userLocationRepository } from "../repository";
 import { useUserStore } from "../store/user";
+import { LocationData } from "../types/app";
 import { UserLocation } from "../types/db";
 import { useCurrentLocation } from "./useCurrentLocation";
 
 const INTERVAL = 5;
 
 export function useUserLocation() {
-    const {
-        location,
-        loading,
-        refreshLocation,
-        watchByTime,
-        stopWatching,
-    } = useCurrentLocation();
+  const {
+    location,
+    loading,
+    permissionGranted,
+    refreshLocation,
+    watchByTime,
+    stopWatching,
+    requestPermission
+  } = useCurrentLocation();
 
-    const { user } = useUserStore();
+  const { user } = useUserStore();
 
-    const [currentUserLocation, setCurrentUserLocation] =
-        useState<UserLocation | null>(null);
+  const [currentUserLocation, setCurrentUserLocation] =
+    useState<UserLocation | null>(null);
 
-    const [nearbyUsers, setNearbyUsers] = useState<UserLocation[]>([]);
+  const [nearbyUsers, setNearbyUsers] = useState<UserLocation[]>([]);
 
-    // Initial upload
-    useEffect(() => {
-        if (!location || !user) return;
+  async function updateLocation(
+    uid: string,
+    location: LocationData
+  ) {
+    const currentUser = useUserStore.getState().user;
 
-        const current: UserLocation = {
-            id: user.id,
-            userId: user.id,
-            latitude: location.latitude,
-            longitude: location.longitude,
-            geohash: geohashForLocation([
-                location.latitude,
-                location.longitude,
-            ]),
-            user,
-        };
+    if (!currentUser || currentUser.id !== uid) {
+      return;
+    }
 
-        setCurrentUserLocation(current);
+    await userLocationRepository.updateUserLocation(
+      uid,
+      location
+    );
 
-        void userLocationRepository.updateUserLocation(
-            user.id,
-            location
-        );
-    }, [location, user]);
+    setCurrentUserLocation({
+      id: uid,
+      userId: uid,
+      latitude: location.latitude,
+      longitude: location.longitude,
+      geohash: geohashForLocation([
+        location.latitude,
+        location.longitude,
+      ]),
+      user: currentUser,
+    });
+  }
 
-    // Start watcher
-    useEffect(() => {
-        if (!user) {
-            stopWatching();
-            return;
+  // Initial upload
+  useEffect(() => {
+    if (!user || !location) {
+      return;
+    }
+
+    void updateLocation(user.id, location);
+  }, [user, location]);
+
+  // Background updates
+  useEffect(() => {
+    if (!user || !permissionGranted) {
+      stopWatching();
+      return;
+    }
+
+    let cancelled = false;
+
+    void watchByTime(
+      INTERVAL,
+      async (location) => {
+        if (cancelled) {
+          return;
         }
 
-        let cancelled = false;
+        await updateLocation(user.id, location);
+      }
+    );
 
-        const start = async () => {
-            await watchByTime(INTERVAL, async (location) => {
-                if (cancelled) return;
-
-                const uid = useUserStore.getState().user?.id;
-
-                if (!uid || uid !== user.id) return;
-
-                await userLocationRepository.updateUserLocation(
-                    uid,
-                    location
-                );
-
-                if (cancelled) return;
-
-                setCurrentUserLocation({
-                    id: uid,
-                    userId: uid,
-                    latitude: location.latitude,
-                    longitude: location.longitude,
-                    geohash: geohashForLocation([
-                        location.latitude,
-                        location.longitude,
-                    ]),
-                    user: useUserStore.getState().user!,
-                });
-            });
-        };
-
-        void start();
-
-        return () => {
-            cancelled = true;
-            stopWatching();
-        };
-    }, [user]);
-
-    // Nearby users
-    useEffect(() => {
-        if (!currentUserLocation) return;
-
-        return userLocationRepository.watchNearbyUsers(
-            {
-                latitude: currentUserLocation.latitude,
-                longitude: currentUserLocation.longitude,
-            },
-            500,
-            (users) => {
-                setNearbyUsers(
-                    users.filter(
-                        (u) =>
-                            u.userId !== currentUserLocation.userId
-                    )
-                );
-            }
-        );
-    }, [currentUserLocation]);
-
-    return {
-        location,
-        loading,
-        refreshLocation,
-        currentUserLocation,
-        nearbyUsers,
+    return () => {
+      cancelled = true;
+      stopWatching();
     };
+  }, [user, permissionGranted]);
+
+  // Nearby users
+  useEffect(() => {
+    if (!currentUserLocation) {
+      return;
+    }
+
+    return userLocationRepository.watchNearbyUsers(
+      {
+        latitude: currentUserLocation.latitude,
+        longitude: currentUserLocation.longitude,
+      },
+      500,
+      (users) => {
+        setNearbyUsers(
+          users.filter(
+            (u) =>
+              u.userId !==
+              currentUserLocation.userId
+          )
+        );
+      }
+    );
+  }, [currentUserLocation]);
+
+  return {
+    location,
+    loading,
+    permissionGranted,
+    refreshLocation,
+    currentUserLocation,
+    nearbyUsers,
+    requestPermission
+  };
 }

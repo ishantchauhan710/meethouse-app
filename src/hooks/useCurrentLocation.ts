@@ -9,39 +9,75 @@ type LocationCallback = (
 ) => void | Promise<void>;
 
 export function useCurrentLocation() {
-  const [location, setLocation] = useState<LocationData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [location, setLocation] =
+    useState<LocationData | null>(null);
 
-  const subscription = useRef<LocationWatcher | null>(null);
+  const [loading, setLoading] =
+    useState(true);
 
-  async function refreshLocation(callback?: LocationCallback) {
+  const [permissionGranted, setPermissionGranted] =
+    useState<boolean | null>(null);
 
+  const subscription =
+    useRef<LocationWatcher | null>(null);
+
+  async function refreshLocation(
+    callback?: LocationCallback
+  ) {
     setLoading(true);
 
-    const current = await locationService.getCurrentLocation();
+    try {
+      const status =
+        await locationService.getLocationStatus();
 
-    setLocation(current);
+      setPermissionGranted(
+        status.permissionGranted
+      );
 
-    if (current) {
-      await callback?.(current);
+      if (
+        !status.permissionGranted ||
+        !status.servicesEnabled
+      ) {
+        setLocation(null);
+        return;
+      }
+
+      const current =
+        await locationService.getCurrentLocation();
+
+      setLocation(current);
+
+      if (current) {
+        await callback?.(current);
+      }
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   }
 
   async function watchByDistance(
     distance: number,
     callback?: LocationCallback
   ) {
+    const status =
+      await locationService.getLocationStatus();
+
+    setPermissionGranted(
+      status.permissionGranted
+    );
+
+    if (
+      !status.permissionGranted ||
+      !status.servicesEnabled
+    ) {
+      return;
+    }
 
     subscription.current =
       await locationService.watchLocationByDistance(
         distance,
         async (location) => {
-  
-
           setLocation(location);
-
           await callback?.(location);
         }
       );
@@ -51,14 +87,25 @@ export function useCurrentLocation() {
     seconds: number,
     callback?: LocationCallback
   ) {
+    const status =
+      await locationService.getLocationStatus();
+
+    setPermissionGranted(
+      status.permissionGranted
+    );
+
+    if (
+      !status.permissionGranted ||
+      !status.servicesEnabled
+    ) {
+      return;
+    }
 
     subscription.current =
       await locationService.watchLocationByTime(
         seconds,
         async (location) => {
-
           setLocation(location);
-
           await callback?.(location);
         }
       );
@@ -70,22 +117,36 @@ export function useCurrentLocation() {
     }
 
     locationService.stopLocationWatcher();
+    subscription.current = null;
   }
 
   useEffect(() => {
-    refreshLocation();
+    void refreshLocation();
 
     return () => {
       stopWatching();
     };
   }, []);
 
+  async function requestPermission() {
+    const status =
+      await locationService.requestLocationPermission();
+
+    setPermissionGranted(status.permissionGranted);
+
+    if (status.permissionGranted) {
+      await refreshLocation();
+    }
+  }
+
   return {
     loading,
     location,
+    permissionGranted,
     refreshLocation,
     watchByDistance,
     watchByTime,
     stopWatching,
+    requestPermission
   };
 }

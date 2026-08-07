@@ -2,19 +2,29 @@ import * as Location from "expo-location";
 
 import { LocationData } from "../types/app";
 
-async function ensureLocationAccess(): Promise<boolean> {
-  let { status } = await Location.getForegroundPermissionsAsync();
+export type LocationStatus = {
+  status: Location.PermissionStatus;
+  permissionGranted: boolean;
+  servicesEnabled: boolean;
+};
 
-  if (status !== "granted") {
-    const result = await Location.requestForegroundPermissionsAsync();
-    status = result.status;
-  }
 
-  if (status !== "granted") {
-    return false;
-  }
+export async function getLocationStatus(): Promise<LocationStatus> {
+  const { status } =
+    await Location.getForegroundPermissionsAsync();
 
-  return await Location.hasServicesEnabledAsync();
+  const permissionGranted =
+    status === "granted";
+
+  const servicesEnabled =
+    permissionGranted &&
+    (await Location.hasServicesEnabledAsync());
+
+  return {
+    status,
+    permissionGranted,
+    servicesEnabled,
+  };
 }
 
 function toLocationData(
@@ -27,29 +37,45 @@ function toLocationData(
 }
 
 export async function getCurrentLocation(): Promise<LocationData | null> {
-  if (!(await ensureLocationAccess())) {
+  const status =
+    await getLocationStatus();
+
+  if (
+    !status.permissionGranted ||
+    !status.servicesEnabled
+  ) {
     return null;
   }
 
-  const location = await Location.getCurrentPositionAsync({
-    accuracy: Location.Accuracy.Balanced,
-  });
+  try {
+    const location =
+      await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
 
-  return toLocationData(location);
+    return toLocationData(location);
+  } catch (error) {
+    console.error(
+      "[Location] Failed to get current location:",
+      error
+    );
+
+    return null;
+  }
 }
 
 export type LocationWatcher = {
   remove: () => void;
 };
 
-// -------------------------
-// Global watcher
-// -------------------------
-
-let activeWatcher: LocationWatcher | null = null;
+let activeWatcher: LocationWatcher | null =
+  null;
 
 export function stopLocationWatcher() {
-  console.log("[Location] Stopping location watcher");
+  console.log(
+    "[Location] Stopping location watcher"
+  );
+
   if (!activeWatcher) {
     return;
   }
@@ -58,45 +84,54 @@ export function stopLocationWatcher() {
   activeWatcher = null;
 }
 
-// -------------------------
-// Distance watcher
-// -------------------------
-
 export async function watchLocationByDistance(
   distance: number,
   callback: (location: LocationData) => void
 ): Promise<LocationWatcher | null> {
   stopLocationWatcher();
 
-  if (!(await ensureLocationAccess())) {
+  const status =
+    await getLocationStatus();
+
+  if (
+    !status.permissionGranted ||
+    !status.servicesEnabled
+  ) {
     return null;
   }
 
-  const watcher = await Location.watchPositionAsync(
-    {
-      accuracy: Location.Accuracy.Balanced,
-      distanceInterval: distance,
-    },
-    (location) => callback(toLocationData(location))
-  );
+  const watcher =
+    await Location.watchPositionAsync(
+      {
+        accuracy: Location.Accuracy.Balanced,
+        distanceInterval: distance,
+      },
+      (location) =>
+        callback(toLocationData(location))
+    );
 
   activeWatcher = watcher;
 
   return watcher;
 }
 
-// -------------------------
-// Time watcher
-// -------------------------
-
 export async function watchLocationByTime(
   seconds: number,
   callback: (location: LocationData) => void
 ): Promise<LocationWatcher | null> {
   stopLocationWatcher();
-  console.log("[Location] Starting location watcher");
 
-  if (!(await ensureLocationAccess())) {
+  console.log(
+    "[Location] Starting location watcher"
+  );
+
+  const status =
+    await getLocationStatus();
+
+  if (
+    !status.permissionGranted ||
+    !status.servicesEnabled
+  ) {
     return null;
   }
 
@@ -118,7 +153,10 @@ export async function watchLocationByTime(
 
   await update();
 
-  const interval = setInterval(update, seconds * 1000);
+  const interval = setInterval(
+    update,
+    seconds * 1000
+  );
 
   const watcher: LocationWatcher = {
     remove() {
@@ -129,4 +167,22 @@ export async function watchLocationByTime(
   activeWatcher = watcher;
 
   return watcher;
+}
+
+export async function requestLocationPermission(): Promise<LocationStatus> {
+  const { status } =
+    await Location.requestForegroundPermissionsAsync();
+
+  const permissionGranted =
+    status === "granted";
+
+  const servicesEnabled =
+    permissionGranted &&
+    (await Location.hasServicesEnabledAsync());
+
+  return {
+    status,
+    permissionGranted,
+    servicesEnabled,
+  };
 }

@@ -1,6 +1,8 @@
 import { View } from "react-native";
 
+import * as Location from "expo-location";
 import { useState } from "react";
+import { Linking } from "react-native";
 import MeetCard from "../components/home/MeetCard";
 import LocationPermissionSheet from "../components/sheets/LocationPermissionSheet";
 import Map from "../components/ui/Map";
@@ -14,9 +16,10 @@ export default function HomeScreen() {
     const {
         location,
         loading,
-        refreshLocation,
         currentUserLocation,
         nearbyUsers,
+        permissionGranted,
+        requestPermission
     } = useUserLocation();
 
     const { region, setRegion } = useMapRegion(location);
@@ -35,6 +38,17 @@ export default function HomeScreen() {
         }
     }
 
+    async function handleLocationPermission() {
+        const { status } =
+            await Location.getForegroundPermissionsAsync();
+
+        if (status === "denied") {
+            await Linking.openSettings();
+            return;
+        }
+
+        await requestPermission();
+    }
 
     return (
         <View className="flex-1">
@@ -47,8 +61,8 @@ export default function HomeScreen() {
             />
 
             <LocationPermissionSheet
-                alwaysOpen={!loading && !location}
-                onAllow={refreshLocation}
+                alwaysOpen={!loading && permissionGranted === false}
+                onAllow={handleLocationPermission}
             />
 
 
