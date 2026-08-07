@@ -19,7 +19,7 @@ export interface User {
     profilePictureUrl: string;
     email: string;
     phoneNumber?: string;
-    online: boolean;
+    fcmToken?: string;
     accountStatus: AccountStatus;
     emailVerified: boolean;
     profileCompleted: boolean;

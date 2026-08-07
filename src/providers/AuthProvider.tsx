@@ -3,79 +3,186 @@ import { PropsWithChildren, useEffect } from "react";
 
 import { useAuthStore } from "@/src/store/auth";
 import { usePresenceStore } from "@/src/store/presence";
-import { authRepository, userRepository } from "../repository";
-import { locationService, realtimeService } from "../services";
+import { useUserStore } from "@/src/store/user";
+
+import {
+  authRepository,
+  userRepository,
+} from "../repository";
+
+import {
+  locationService,
+  realtimeService,
+} from "../services";
+
+import {
+  initializePushNotifications,
+} from "../services/push";
+
+import {
+  listenForTokenRefresh,
+  registerForPushNotifications,
+} from "../services/notification";
+
 import {
   setupPresence,
   subscribeToAllPresence,
 } from "../services/realtimedb/presence";
-import { useUserStore } from "../store/user";
 
-export function AuthProvider({ children }: PropsWithChildren) {
-  const { setAuthUser, setLoading } = useAuthStore();
+export function AuthProvider({
+  children,
+}: PropsWithChildren) {
+  const { setAuthUser, setLoading } =
+    useAuthStore();
+
   const { setUser } = useUserStore();
-  const { setAllPresence } = usePresenceStore();
+
+  const { setAllPresence } =
+    usePresenceStore();
 
   useEffect(() => {
-    let unsubscribePresence: (() => void) | undefined;
-    let unsubscribePresenceListener: (() => void) | undefined;
+    let unsubscribePresence:
+      | (() => void)
+      | undefined;
 
-    const unsubscribeAuth = authRepository.subscribe((user) => {
-      void (async () => {
-        try {
-          setAuthUser(user);
+    let unsubscribePresenceListener:
+      | (() => void)
+      | undefined;
 
-          if (user) {
-            const userExists = await userRepository.getUser(user.uid);
+    let unsubscribeTokenRefresh:
+      | (() => void)
+      | undefined;
 
-            if (userExists?.id) {
-              setUser(userExists);
+    let unsubscribePush:
+      | (() => void)
+      | undefined;
 
+    const unsubscribeAuth =
+      authRepository.subscribe(user => {
+        void (async () => {
+          try {
+            setAuthUser(user);
+
+            if (user) {
+              const userExists =
+                await userRepository.getUser(
+                  user.uid
+                );
+
+              if (userExists?.id) {
+                setUser(userExists);
+
+                // Register push notifications
+                try {
+                  const token =
+                    await registerForPushNotifications();
+
+                  if (
+                    token &&
+                    token !== userExists.fcmToken
+                  ) {
+                    await userRepository.updateUser(
+                      user.uid,
+                      {
+                        fcmToken: token,
+                      }
+                    );
+                  }
+
+                  unsubscribeTokenRefresh?.();
+
+                  unsubscribeTokenRefresh =
+                    listenForTokenRefresh(
+                      async token => {
+                        await userRepository.updateUser(
+                          user.uid,
+                          {
+                            fcmToken: token,
+                          }
+                        );
+                      }
+                    );
+
+                  unsubscribePush?.();
+
+                  // Notifications when app is killed
+                  unsubscribePush =
+                    initializePushNotifications();
+                } catch (error) {
+                  console.error(
+                    "Push initialization failed",
+                    error
+                  );
+                }
+
+                unsubscribePresence?.();
+                unsubscribePresenceListener?.();
+
+                unsubscribePresence =
+                  setupPresence(user.uid);
+
+                unsubscribePresenceListener =
+                  subscribeToAllPresence(
+                    presence => {
+                      setAllPresence(
+                        presence
+                      );
+                    }
+                  );
+
+                realtimeService.start();
+
+                router.replace("/home");
+              } else {
+                router.replace(
+                  "/create-profile"
+                );
+              }
+            } else {
               unsubscribePresence?.();
               unsubscribePresenceListener?.();
+              unsubscribeTokenRefresh?.();
+              unsubscribePush?.();
 
-              unsubscribePresence = setupPresence(user.uid);
+              unsubscribePresence =
+                undefined;
 
-              unsubscribePresenceListener = subscribeToAllPresence(
-                (presence) => {
-                  setAllPresence(presence);
-                }
-              );
+              unsubscribePresenceListener =
+                undefined;
 
-              realtimeService.start();
-              router.replace("/home");
-            } else {
-              router.replace("/create-profile");
+              unsubscribeTokenRefresh =
+                undefined;
+
+              unsubscribePush =
+                undefined;
+
+              setUser(null);
+              setAuthUser(null);
+
+              router.replace("/login");
             }
-          } else {
+          } catch (error) {
+            console.error(error);
+
             unsubscribePresence?.();
             unsubscribePresenceListener?.();
+            unsubscribeTokenRefresh?.();
+            unsubscribePush?.();
 
-            unsubscribePresence = undefined;
-            unsubscribePresenceListener = undefined;
-
-            setUser(null);
-            setAuthUser(null);
+            locationService.stopLocationWatcher();
 
             router.replace("/login");
+          } finally {
+            setLoading(false);
           }
-        } catch (error) {
-          console.error(error);
-
-          unsubscribePresence?.();
-          unsubscribePresenceListener?.();
-
-          locationService.stopLocationWatcher();
-          router.replace("/login");
-        } finally {
-          setLoading(false);
-        }
-      })();
-    });
+        })();
+      });
 
     return () => {
       unsubscribePresence?.();
       unsubscribePresenceListener?.();
+      unsubscribeTokenRefresh?.();
+      unsubscribePush?.();
       unsubscribeAuth();
     };
   }, []);
