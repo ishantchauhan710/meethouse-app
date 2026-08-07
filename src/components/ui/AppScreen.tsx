@@ -1,4 +1,3 @@
-import { useTheme } from "@/src/providers/ThemeProvider";
 import React from "react";
 import {
   ActivityIndicator,
@@ -6,7 +5,9 @@ import {
   View,
 } from "react-native";
 
+import { useTheme } from "@/src/providers/ThemeProvider";
 import { AppIcon } from "@/src/types/app";
+
 import AppBar from "./AppBar";
 import Fab from "./Fab";
 
@@ -68,21 +69,22 @@ export default function AppScreen({
   const Content = scrollable ? ScrollView : View;
 
   return (
-    <View className="flex-1 bg-background">
+    <View
+      className="flex-1 relative"
+      style={{ backgroundColor: theme.background }}
+    >
       {showHeader ? (
-        <View className="py-2">
-          <AppBar
-            title={title}
-            subtitle={subtitle}
-            searchable={searchable}
-            searchValue={searchValue}
-            onSearchChange={onSearchChange}
-            actionIcon={headerRightIcon}
-            onActionClick={onHeaderRightPress}
-          />
-        </View>
+        <AppBar
+          title={title}
+          subtitle={subtitle}
+          rightIcon={headerRightIcon}
+          onRightPress={onHeaderRightPress}
+          searchable={searchable}
+          searchValue={searchValue}
+          onSearchChange={onSearchChange}
+        />
       ) : (
-        <View className="h-10" />
+        <View className="h-5" />
       )}
 
       <Content
@@ -106,17 +108,22 @@ export default function AppScreen({
           },
         })}
       >
-        {loading ? (
-          <View className="flex-1 items-center justify-center py-24">
-            <ActivityIndicator
-              size="large"
-              color={theme.primary}
-            />
-          </View>
-        ) : (
-          children
-        )}
+        {children}
       </Content>
+
+      {loading && (
+        <View
+          className="absolute inset-0 items-center justify-center"
+          style={{
+            backgroundColor: "rgba(0,0,0,0.25)",
+          }}
+        >
+          <ActivityIndicator
+            size="large"
+            color={theme.primary}
+          />
+        </View>
+      )}
 
       {!!fab && !loading && (
         <Fab
