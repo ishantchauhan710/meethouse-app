@@ -28,7 +28,7 @@ export function useAutoScroll<T>() {
         ) {
             requestAnimationFrame(() => {
                 listRef.current?.scrollToEnd({
-                    animated: didInitialScroll.current,
+                    animated: false, //didInitialScroll.current,
                 });
 
                 didInitialScroll.current = true;

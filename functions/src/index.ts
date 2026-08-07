@@ -2,7 +2,10 @@ import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { setGlobalOptions } from "firebase-functions/v2";
 import { onDocumentCreated } from "firebase-functions/v2/firestore";
+
 import { sendNotification } from "./service/notification";
+
+import { Chat, Message, User } from "./types/db";
 
 initializeApp();
 
@@ -20,21 +23,22 @@ export const onMessageCreated = onDocumentCreated(
     console.log("--------------------------------");
     console.log("onMessageCreated triggered");
 
-    const message = event.data?.data();
+    const message =
+      event.data?.data() as Message | undefined;
 
     if (!message) {
       console.log("Message is undefined");
       return;
     }
 
-    console.log("Message:", JSON.stringify(message));
+    console.log("Message:", message);
 
     const { chatId } = event.params;
 
     console.log("Chat ID:", chatId);
 
     try {
-      console.log("Loading chat document...");
+      console.log("Loading chat...");
 
       const chatSnap = await db
         .collection("chats")
@@ -42,18 +46,17 @@ export const onMessageCreated = onDocumentCreated(
         .get();
 
       if (!chatSnap.exists) {
-        console.log("Chat does not exist");
+        console.log("Chat not found");
         return;
       }
 
-      console.log("Chat loaded");
-
-      const chat = chatSnap.data()!;
+      const chat =
+        chatSnap.data() as Chat;
 
       console.log("Members:", chat.members);
 
       const receiverId = chat.members.find(
-        (id: string) => id !== message.senderId
+        id => id !== message.senderId
       );
 
       if (!receiverId) {
@@ -61,9 +64,7 @@ export const onMessageCreated = onDocumentCreated(
         return;
       }
 
-      console.log("Receiver ID:", receiverId);
-
-      console.log("Loading receiver...");
+      console.log("Receiver:", receiverId);
 
       const receiverSnap = await db
         .collection("users")
@@ -75,51 +76,63 @@ export const onMessageCreated = onDocumentCreated(
         return;
       }
 
-      const receiver = receiverSnap.data();
+      const receiver =
+        receiverSnap.data() as User;
 
-      console.log(
-        "Receiver token:",
-        receiver?.fcmToken ?? "null"
-      );
-
-      if (!receiver?.fcmToken) {
+      if (!receiver.fcmToken) {
         console.log("Receiver has no FCM token");
         return;
       }
 
-      console.log("Loading sender...");
+      console.log("Receiver token found");
 
       const senderSnap = await db
         .collection("users")
         .doc(message.senderId)
         .get();
 
-      const sender = senderSnap.exists
-        ? senderSnap.data()
-        : null;
+      if (!senderSnap.exists) {
+        console.log("Sender not found");
+        return;
+      }
+
+      const sender =
+        senderSnap.data() as User;
 
       console.log(
         "Sender:",
-        sender?.name ?? "Unknown"
+        sender.displayName
       );
 
-      console.log("Calling sendNotification...");
+      const response =
+        await sendNotification({
+          token: receiver.fcmToken,
+          title: sender.displayName,
+          body:
+            message.text ??
+            "Sent you a message",
+          // imageUrl:
+          //   sender.profilePictureUrl,
+          data: {
+            type: "chat",
+            chatId: chatId || "",
+            senderId: sender.uid || "",
+            senderName: sender.displayName || "",
+            senderPhoto: sender.profilePictureUrl || "",
+          },
+        });
 
-      const response = await sendNotification({
-        token: receiver.fcmToken,
-        title: sender?.name ?? "New message",
-        body: message.text || "Sent you a message",
-        data: {
-          type: "chat",
-          chatId,
-          senderId: message.senderId,
-        },
-      });
-
-      console.log("Notification sent successfully");
-      console.log("FCM response:", response);
+      console.log(
+        "Notification sent"
+      );
+      console.log(
+        "FCM Response:",
+        response
+      );
     } catch (error) {
-      console.error("Notification failed");
+      console.error(
+        "Notification failed"
+      );
       console.error(error);
     }
 
