@@ -1,7 +1,9 @@
 import { toastConfig } from "@/src/components/ui/AppToast";
+import Text from "@/src/components/ui/Text";
 import { AuthProvider } from "@/src/providers/AuthProvider";
 import { ThemeProvider, useTheme } from "@/src/providers/ThemeProvider";
 import { initializeServices } from "@/src/services/init";
+import { initializeRemoteConfig } from "@/src/services/remoteConfig";
 import { Stack } from "expo-router";
 import { useEffect } from "react";
 import { StatusBar } from "react-native";
@@ -15,6 +17,11 @@ import "../global.css";
 
 function AppContent() {
   const theme = useTheme();
+
+  useEffect(() => {
+    void initializeRemoteConfig();
+  }, []);
+
 
   return (
     <>
@@ -30,6 +37,7 @@ function AppContent() {
             className="bg-background"
             edges={["bottom"]}
           >
+            <Text>dd</Text>
             <Stack screenOptions={{ headerShown: false }} />
             <Toast config={toastConfig} position="bottom" />
           </SafeAreaView>
