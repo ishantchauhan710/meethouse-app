@@ -4,8 +4,7 @@ import { Tabs } from "expo-router";
 import { View } from "react-native";
 
 export default function AppLayout() {
-
-    const theme = useTheme()
+    const theme = useTheme();
 
     const tabIcon = (
         icon: keyof typeof Ionicons.glyphMap,
@@ -14,20 +13,21 @@ export default function AppLayout() {
         return ({ focused }: { color: string; focused: boolean }) => (
             <View
                 style={{
-                    width: 46,
+                    width: 48,
                     height: 42,
                     borderRadius: 15,
                     alignItems: "center",
                     justifyContent: "center",
+
                     backgroundColor: focused
-                        ? "rgba(255,255,255,0.10)"
+                        ? "rgba(255, 92, 122, 0.14)"
                         : "transparent",
                 }}
             >
                 <Ionicons
                     name={focused ? focusedIcon : icon}
-                    size={23}
-                    color={focused ? theme.primary : "#737373"}
+                    size={27}
+                    color={focused ? "#FF5C7A" : "#777783"}
                 />
             </View>
         );
@@ -42,26 +42,22 @@ export default function AppLayout() {
                 tabBarStyle: {
                     height: 68,
 
-                    // Deep premium black
-                    backgroundColor: "#0B0B0D",
+                    backgroundColor: "#111116",
 
-                    // Very subtle separation
                     borderTopWidth: 1,
-                    borderTopColor: "#1C1C20",
+                    borderTopColor: "#24242B",
 
                     paddingTop: 8,
                     paddingBottom: 8,
 
-                    // iOS
                     shadowColor: "#000",
                     shadowOffset: {
                         width: 0,
                         height: -4,
                     },
-                    shadowOpacity: 0.35,
+                    shadowOpacity: 0.3,
                     shadowRadius: 16,
 
-                    // Android
                     elevation: 12,
                 },
 
@@ -73,13 +69,13 @@ export default function AppLayout() {
                 },
 
                 tabBarIconStyle: {
-                    width: 46,
-                    height: 38,
+                    width: 48,
+                    height: 42,
                     alignSelf: "center",
                 },
 
-                tabBarActiveTintColor: "#FFFFFF",
-                tabBarInactiveTintColor: "#737373",
+                tabBarActiveTintColor: "#FF5C7A",
+                tabBarInactiveTintColor: "#777783",
 
                 tabBarHideOnKeyboard: true,
             }}
