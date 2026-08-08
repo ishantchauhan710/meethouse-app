@@ -12,120 +12,126 @@ import { UserLocation } from "../types/db";
 import { useCurrentLocation } from "./useCurrentLocation";
 
 export function useUserLocation() {
-  const {
-    location,
-    loading,
-    permissionGranted,
-    refreshLocation,
-    watchByTime,
-    stopWatching,
-    requestPermission,
-  } = useCurrentLocation();
+    const {
+        location,
+        loading,
+        permissionGranted,
+        refreshLocation,
+        watchByTime,
+        stopWatching,
+        requestPermission,
+    } = useCurrentLocation();
 
-  const { user } = useUserStore();
+    const { user } = useUserStore();
 
-  const interval = getLocationRefreshInterval();
-  const nearbyRadius = getNearbyRadius(); // In Km
+    const interval = getLocationRefreshInterval();
+    const nearbyRadius = getNearbyRadius();
 
-  const [currentUserLocation, setCurrentUserLocation] =
-    useState<UserLocation | null>(null);
+    const [currentUserLocation, setCurrentUserLocation] =
+        useState<UserLocation | null>(null);
 
-  const [nearbyUsers, setNearbyUsers] = useState<UserLocation[]>([]);
+    const [nearbyUsers, setNearbyUsers] = useState<UserLocation[]>([]);
 
-  async function updateLocation(
-    uid: string,
-    location: LocationData
-  ) {
-    const currentUser = useUserStore.getState().user;
+    const [lastFetched, setLastFetched] = useState<Date | undefined>(undefined);
 
-    if (!currentUser || currentUser.id !== uid) {
-      return;
-    }
+    async function updateLocation(
+        uid: string,
+        location: LocationData
+    ) {
+        const currentUser = useUserStore.getState().user;
 
-    await userLocationRepository.updateUserLocation(
-      uid,
-      location
-    );
-
-    setCurrentUserLocation({
-      id: uid,
-      userId: uid,
-      latitude: location.latitude,
-      longitude: location.longitude,
-      geohash: geohashForLocation([
-        location.latitude,
-        location.longitude,
-      ]),
-      user: currentUser,
-    });
-  }
-
-  // Initial upload
-  useEffect(() => {
-    if (!user || !location) {
-      return;
-    }
-
-    void updateLocation(user.id, location);
-  }, [user, location]);
-
-  // Background updates
-  useEffect(() => {
-    if (!user || !permissionGranted) {
-      stopWatching();
-      return;
-    }
-
-    let cancelled = false;
-
-    void watchByTime(
-      interval,
-      async (location) => {
-        if (cancelled) {
-          return;
+        if (!currentUser || currentUser.id !== uid) {
+            return;
         }
 
-        await updateLocation(user.id, location);
-      }
-    );
+        await userLocationRepository.updateUserLocation(
+            uid,
+            location
+        );
 
-    return () => {
-      cancelled = true;
-      stopWatching();
-    };
-  }, [user, permissionGranted, interval]);
+        setCurrentUserLocation({
+            id: uid,
+            userId: uid,
+            latitude: location.latitude,
+            longitude: location.longitude,
+            geohash: geohashForLocation([
+                location.latitude,
+                location.longitude,
+            ]),
+            user: currentUser,
+        });
 
-  // Nearby users
-  useEffect(() => {
-    if (!currentUserLocation) {
-      return;
+        // Location was successfully uploaded/fetched
+        setLastFetched(new Date());
     }
 
-    return userLocationRepository.watchNearbyUsers(
-      {
-        latitude: currentUserLocation.latitude,
-        longitude: currentUserLocation.longitude,
-      },
-      nearbyRadius * 1000,
-      (users) => {
-        setNearbyUsers(
-          users.filter(
-            (u) =>
-              u.userId !==
-              currentUserLocation.userId
-          )
-        );
-      }
-    );
-  }, [currentUserLocation, nearbyRadius]);
+    // Initial upload
+    useEffect(() => {
+        if (!user || !location) {
+            return;
+        }
 
-  return {
-    location,
-    loading,
-    permissionGranted,
-    refreshLocation,
-    currentUserLocation,
-    nearbyUsers,
-    requestPermission,
-  };
+        void updateLocation(user.id, location);
+    }, [user, location]);
+
+    // Background updates
+    useEffect(() => {
+        if (!user || !permissionGranted) {
+            stopWatching();
+            return;
+        }
+
+        let cancelled = false;
+
+        void watchByTime(
+            interval,
+            async (location) => {
+                if (cancelled) {
+                    return;
+                }
+
+                await updateLocation(user.id, location);
+            }
+        );
+
+        return () => {
+            cancelled = true;
+            stopWatching();
+        };
+    }, [user, permissionGranted, interval]);
+
+    // Nearby users
+    useEffect(() => {
+        if (!currentUserLocation) {
+            return;
+        }
+
+        return userLocationRepository.watchNearbyUsers(
+            {
+                latitude: currentUserLocation.latitude,
+                longitude: currentUserLocation.longitude,
+            },
+            nearbyRadius * 1000,
+            (users) => {
+                setNearbyUsers(
+                    users.filter(
+                        (u) =>
+                            u.userId !==
+                            currentUserLocation.userId
+                    )
+                );
+            }
+        );
+    }, [currentUserLocation, nearbyRadius]);
+
+    return {
+        location,
+        loading,
+        permissionGranted,
+        refreshLocation,
+        currentUserLocation,
+        nearbyUsers,
+        lastFetched,
+        requestPermission,
+    };
 }

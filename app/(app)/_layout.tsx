@@ -4,7 +4,8 @@ import { Tabs } from "expo-router";
 import { View } from "react-native";
 
 export default function AppLayout() {
-    const theme = useTheme();
+
+    const theme = useTheme()
 
     const tabIcon = (
         icon: keyof typeof Ionicons.glyphMap,
@@ -13,22 +14,20 @@ export default function AppLayout() {
         return ({ focused }: { color: string; focused: boolean }) => (
             <View
                 style={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: 16,
-
+                    width: 46,
+                    height: 42,
+                    borderRadius: 15,
                     alignItems: "center",
                     justifyContent: "center",
-
                     backgroundColor: focused
-                        ? "rgba(255, 59, 127, 0.10)"
+                        ? "rgba(255,255,255,0.10)"
                         : "transparent",
                 }}
             >
                 <Ionicons
                     name={focused ? focusedIcon : icon}
-                    size={24}
-                    color={focused ? theme.primary : "#A1A1AA"}
+                    size={23}
+                    color={focused ? theme.primary : "#737373"}
                 />
             </View>
         );
@@ -40,81 +39,67 @@ export default function AppLayout() {
                 headerShown: false,
                 tabBarShowLabel: false,
 
-                tabBarActiveTintColor: theme.primary,
-                tabBarInactiveTintColor: "#A1A1AA",
-
                 tabBarStyle: {
-                    height: 64,
-                    backgroundColor: "#FFFFFF",
+                    height: 68,
 
+                    // Deep premium black
+                    backgroundColor: "#0B0B0D",
+
+                    // Very subtle separation
                     borderTopWidth: 1,
-                    borderTopColor: "#F0F0F4",
+                    borderTopColor: "#1C1C20",
 
-                    paddingTop: 0,
-                    paddingBottom: 0,
+                    paddingTop: 8,
+                    paddingBottom: 8,
 
+                    // iOS
                     shadowColor: "#000",
                     shadowOffset: {
                         width: 0,
-                        height: -2,
+                        height: -4,
                     },
-                    shadowOpacity: 0.06,
-                    shadowRadius: 12,
+                    shadowOpacity: 0.35,
+                    shadowRadius: 16,
 
-                    elevation: 8,
+                    // Android
+                    elevation: 12,
                 },
 
                 tabBarItemStyle: {
                     flex: 1,
-                    height: 64,
-
+                    height: 52,
                     alignItems: "center",
                     justifyContent: "center",
-
-                    paddingTop: 0,
-                    paddingBottom: 0,
-                    marginTop: 0,
-                    marginBottom: 0,
                 },
 
                 tabBarIconStyle: {
-                    width: 44,
-                    height: 44,
-
-                    margin: 0,
-                    padding: 0,
-
+                    width: 46,
+                    height: 38,
                     alignSelf: "center",
                 },
+
+                tabBarActiveTintColor: "#FFFFFF",
+                tabBarInactiveTintColor: "#737373",
 
                 tabBarHideOnKeyboard: true,
             }}
         >
-            {/* Discover */}
             <Tabs.Screen
                 name="home"
                 options={{
                     title: "Discover",
-                    tabBarIcon: tabIcon(
-                        "map-outline",
-                        "map",
-                    ),
+                    tabBarIcon: tabIcon("map-outline", "map"),
                 }}
             />
 
-            {/* Likes */}
             <Tabs.Screen
                 name="requests"
                 options={{
                     title: "Likes",
-                    tabBarIcon: tabIcon(
-                        "heart-outline",
-                        "heart",
-                    ),
+                    tabBarIcon: tabIcon("heart-outline", "heart"),
                 }}
             />
 
-            {/* Messages */}
             <Tabs.Screen
                 name="chats"
                 options={{
@@ -126,15 +111,11 @@ export default function AppLayout() {
                 }}
             />
 
-            {/* Profile */}
             <Tabs.Screen
                 name="profile"
                 options={{
                     title: "Profile",
-                    tabBarIcon: tabIcon(
-                        "person-outline",
-                        "person",
-                    ),
+                    tabBarIcon: tabIcon("person-outline", "person"),
                 }}
             />
         </Tabs>
