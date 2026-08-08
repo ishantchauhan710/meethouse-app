@@ -31,8 +31,7 @@ export default function AppScreen({
 }: AppScreenProps) {
   const theme = useTheme();
 
-  const contentClassName = `flex-1 ${padding ? "px-4" : ""
-    }`;
+  const horizontalPadding = padding ? "px-6" : "";
 
   function handleBackPress() {
     if (goBackPress) {
@@ -42,47 +41,45 @@ export default function AppScreen({
     }
   }
 
+  const content = scrollable ? (
+    <ScrollView
+      className={`flex-1 ${horizontalPadding}`}
+      contentContainerStyle={{ flexGrow: 1 }}
+      showsVerticalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+    >
+      {children}
+    </ScrollView>
+  ) : (
+    <View className={`flex-1 ${horizontalPadding}`}>
+      {children}
+    </View>
+  );
+
   return (
     <View
       className="flex-1"
       style={{ backgroundColor: theme.background }}
     >
-      <View className={`flex-1 ${padding ? "px-4 py-4" : ""}`}>
-        {/* Header */}
-        {showHeader && (<View className="min-h-11">
-          {showBackButton && (
-            <Pressable
-              onPress={handleBackPress}
-              className="mt-8 h-11 w-11 items-center justify-center rounded-full"
-            >
-              <Ionicons
-                name="arrow-back"
-                size={24}
-                color={theme.foreground}
-              />
-            </Pressable>
-          )}
-        </View>)}
-
-        {scrollable ? (
-          <ScrollView
-            className={contentClassName}
-            contentContainerStyle={{
-              flexGrow: 1,
-            }}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
+      {/* App Bar */}
+      <View className="h-14 flex-row items-center px-4">
+        {showHeader && showBackButton && (
+          <Pressable
+            onPress={handleBackPress}
+            className="h-10 w-10 items-center justify-center rounded-full"
           >
-            {children}
-          </ScrollView>
-        ) : (
-          <View className={contentClassName}>
-            {children}
-          </View>
+            <Ionicons
+              name="chevron-back"
+              size={22}
+              color={theme.text}
+            />
+          </Pressable>
         )}
       </View>
 
-      {/* Loading overlay */}
+      {content}
+
+      {/* Loading Overlay */}
       {loading && (
         <View
           className="absolute inset-0 items-center justify-center"

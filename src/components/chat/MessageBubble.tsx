@@ -1,71 +1,136 @@
+import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { View } from "react-native";
 
-import { formatChatTime } from "@/src/lib/date";
-import { Message } from "@/src/types/db";
+import { Message, User } from "@/src/types/db";
 
-import { HStack } from "../ui/Stack";
 import Text from "../ui/Text";
 
 type Props = {
     message: Message;
     mine: boolean;
-    seen?: boolean;
     showSeen?: boolean;
+    seen?: boolean;
+    user?: User | null;
+    showAvatar?: boolean;
 };
 
 export default function MessageBubble({
     message,
     mine,
-    seen = false,
-    showSeen = false,
+    showSeen,
+    seen,
+    user,
+    showAvatar = true,
 }: Props) {
+
+    const time = (() => {
+        if (!message.createdAt) return "";
+
+        const date =
+            message.createdAt instanceof Date
+                ? message.createdAt
+                : message.createdAt.toDate();
+
+        return date.toLocaleTimeString([], {
+            hour: "numeric",
+            minute: "2-digit",
+        });
+    })();
     return (
         <View
-            className={`max-w-[80%] ${mine
-                    ? "self-end items-end"
-                    : "self-start items-start"
+            className={`w-full px-4 ${mine ? "items-end" : "items-start"
                 }`}
         >
             <View
-                className={`rounded-md px-4 py-3 ${mine
-                        ? "bg-primary"
-                        : "bg-neutral-200"
+                className={`max-w-[82%] flex-row ${mine ? "flex-row-reverse" : "flex-row"
                     }`}
             >
-                <Text
-                    className={
-                        mine
-                            ? "text-white"
-                            : ""
-                    }
-                >
-                    {message.text}
-                </Text>
-
-                <HStack
-                    className={`mt-1 ${mine
-                            ? "justify-end"
-                            : "justify-start"
-                        }`}
-                >
-                    <Text
-                        className={`text-[11px] ${mine
-                                ? "text-white/70"
-                                : "text-neutral-500"
+                {/* Avatar */}
+                {!mine && (
+                    <View
+                        className={`mr-2.5 w-8 justify-end ${showAvatar ? "" : "opacity-0"
                             }`}
                     >
-                        {formatChatTime(
-                            message.createdAt
-                        )}
-                    </Text>
-                </HStack>
-            </View>
+                        {showAvatar && user?.profilePictureUrl ? (
+                            <Image
+                                source={{
+                                    uri: user.profilePictureUrl,
+                                }}
+                                style={{
+                                    width: 30,
+                                    height: 30,
+                                    borderRadius: 15,
+                                }}
+                                contentFit="cover"
+                            />
+                        ) : showAvatar ? (
+                            <View className="h-[30px] w-[30px] items-center justify-center rounded-full bg-neutral-200">
+                                <Ionicons
+                                    name="person"
+                                    size={15}
+                                    color="#737373"
+                                />
+                            </View>
+                        ) : null}
+                    </View>
+                )}
 
-            {mine && showSeen && seen && (
-                <Text className="mt-1 mr-2 text-[11px] text-neutral-500">
-                    Seen
-                </Text>
-            )}
+                {/* Message */}
+                <View
+                    className={`${mine
+                            ? "rounded-[22px] rounded-br-[7px] bg-primary"
+                            : "rounded-[22px] rounded-bl-[7px] bg-neutral-100"
+                        } px-4 py-3`}
+                >
+                    <Text
+                        selectable
+                        className={`text-[15px] leading-[21px] ${mine
+                                ? "text-white"
+                                : "text-neutral-900"
+                            }`}
+                    >
+                        {message.text ?? ""}
+                    </Text>
+
+                    {/* Time + Seen */}
+                    {time ? (
+                        <View
+                            className={`mt-1 flex-row items-center ${mine
+                                    ? "justify-end"
+                                    : "justify-start"
+                                }`}
+                        >
+                            <Text
+                                className={`text-[10px] ${mine
+                                        ? "text-white/60"
+                                        : "text-neutral-400"
+                                    }`}
+                            >
+                                {time}
+                            </Text>
+
+                            {mine && showSeen && (
+                                <View className="ml-1">
+                                    <Ionicons
+                                        name={
+                                            seen
+                                                ? "checkmark-done"
+                                                : "checkmark"
+                                        }
+                                        size={13}
+                                        color={
+                                            seen
+                                                ? "#ffffff"
+                                                : "rgba(255,255,255,0.55)"
+                                        }
+                                    />
+                                </View>
+                            )}
+                        </View>
+                    ) : null}
+                </View>
+            </View>
         </View>
     );
 }

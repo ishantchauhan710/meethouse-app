@@ -1,9 +1,8 @@
 import { router } from "expo-router";
-import { FlatList } from "react-native";
+import { FlatList, View } from "react-native";
 
 import ChatListItem from "../components/chat/ChatListItem";
-import AppScreen from "../components/ui/AppScreenOld";
-import EmptyState from "../components/ui/EmptyState";
+import AppScreen from "../components/ui/AppScreen";
 import { VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 
@@ -21,35 +20,46 @@ export default function ChatScreen() {
 
     return (
         <AppScreen
-            searchable
             scrollable={false}
         >
             <VStack className="flex-1">
-                <Text className="mb-4 text-4xl font-bold">
-                    Messages
-                </Text>
+                {/* Header */}
+                <View>
+                    <Text className="text-4xl font-bold text-foreground">
+                        Messages
+                    </Text>
 
+                    {chats.length > 0 && (
+                        <Text className="mt-1 text-base text-muted-foreground">
+                            Your conversations
+                        </Text>
+                    )}
+                </View>
+
+                {/* Conversations */}
                 <FlatList
                     data={chats}
                     keyExtractor={item => item.id}
-                    showsVerticalScrollIndicator={
-                        false
-                    }
+                    showsVerticalScrollIndicator={false}
                     contentContainerStyle={{
                         flexGrow: 1,
                         paddingBottom: 24,
                     }}
-                    renderItem={({ item }) => {
-                        const user =
-                            item.otherUser;
+                    renderItem={({ item, index }) => {
+                        const user = item.otherUser;
 
                         if (!user) return null;
 
+                        const unread =
+                            authUser
+                                ? item.unreadCounts?.[
+                                authUser.uid
+                                ] ?? 0
+                                : 0;
+
                         return (
                             <ChatListItem
-                                id={
-                                    user.id
-                                }
+                                id={user.id}
                                 image={
                                     user.profilePictureUrl
                                 }
@@ -63,18 +73,8 @@ export default function ChatScreen() {
                                 time={
                                     item.lastMessageAt
                                 }
-                                unread={
-                                    authUser
-                                        ? item
-                                            .unreadCounts?.[
-                                        authUser
-                                            .uid
-                                        ] ?? 0
-                                        : 0
-                                }
-                                online={
-                                    user.online
-                                }
+                                unread={unread}
+                                online={user.online}
                                 onPress={() =>
                                     router.push({
                                         pathname:
@@ -89,11 +89,21 @@ export default function ChatScreen() {
                         );
                     }}
                     ListEmptyComponent={
-                        <EmptyState
-                            icon="chatbubble-ellipses-outline"
-                            title="No conversations yet"
-                            description="Start a conversation by sending a message to someone nearby."
-                        />
+                        <VStack
+                            align="center"
+                            justify="center"
+                            className="flex-1 px-10 pb-20"
+                        >
+                            <Text className="text-center text-[16px] font-medium text-foreground">
+                                No conversations yet
+                            </Text>
+
+                            <Text className="mt-2 max-w-[260px] text-center text-[13px] leading-[19px] text-muted-foreground">
+                                Start a conversation with
+                                someone nearby and your
+                                messages will appear here.
+                            </Text>
+                        </VStack>
                     }
                 />
             </VStack>

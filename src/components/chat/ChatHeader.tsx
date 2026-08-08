@@ -1,20 +1,19 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useRef } from "react";
-
-import UserAvatar from "./UserAvatar";
-
-import {
-    AppBottomSheetRef,
-} from "../ui/AppBottomSheet";
-import Pressable from "../ui/Pressable";
-import { HStack, VStack } from "../ui/Stack";
-import Text from "../ui/Text";
+import { View } from "react-native";
 
 import { formatLastSeen } from "@/src/lib/date";
 import { usePresenceStore } from "@/src/store/presence";
 import { User } from "@/src/types/db";
+
 import LiveLocationSheet from "../sheets/LiveLocationSheet";
+import {
+    AppBottomSheetRef,
+} from "../ui/AppBottomSheet";
+import Pressable from "../ui/Pressable";
+import Text from "../ui/Text";
+import UserAvatar from "./UserAvatar";
 
 type Props = {
     user?: User;
@@ -22,73 +21,112 @@ type Props = {
     chatId?: string;
 };
 
-export default function ChatHeader({ user, typing, chatId }: Props) {
+export default function ChatHeader({
+    user,
+    typing,
+    chatId,
+}: Props) {
     const router = useRouter();
-
     const locationSheetRef = useRef<AppBottomSheetRef>(null);
 
-    const online = usePresenceStore(
-        (state) => (user?.id ? state.users[user.id]?.online : false) ?? false
+    const presence = usePresenceStore(
+        (state) => (user?.id ? state.users[user.id] : undefined)
     );
 
-    const lastSeen = usePresenceStore(
-        (state) => (user?.id ? state.users[user.id]?.lastSeen : 0) ?? 0
-    );
+    const online = presence?.online ?? false;
+    const lastSeen = presence?.lastSeen ?? 0;
+
+    const status = typing
+        ? "Typing..."
+        : online
+          ? "Active now"
+          : lastSeen
+            ? formatLastSeen(lastSeen)
+            : "Offline";
 
     return (
         <>
-            <HStack className="items-center border-b border-neutral-200 px-4 py-4 dark:border-border">
-                <Pressable
-                    onPress={() => router.back()}
-                    className="h-10 w-10 items-center justify-center rounded-full"
-                >
-                    <Ionicons
-                        name="arrow-back"
-                        size={22}
-                        color="#525252"
-                    />
-                </Pressable>
-
-                <UserAvatar
-                    image={user?.profilePictureUrl}
-                    size={42}
-                    userId={user?.id}
-                />
-
-                <VStack gap="sm" className="justify-center">
-                    <Text className="font-semibold">
-                        {user?.displayName}
-                    </Text>
-
-                    <Text className="text-xs text-neutral-500">
-                        {typing
-                            ? "Typing..."
-                            : online
-                                ? "Online"
-                                : lastSeen
-                                    ? formatLastSeen(lastSeen)
-                                    : "Offline"}
-                    </Text>
-                </VStack>
-
-                <HStack className="flex-1 justify-end">
+            <View className="border-b border-border">
+                <View className="flex-row items-center px-4 pb-3">
+                    {/* Back */}
                     <Pressable
-                        onPress={() => locationSheetRef.current?.present()}
-                        className="h-10 w-10 items-center justify-center rounded-full"
+                        onPress={() => router.back()}
+                        className="mr-2 h-10 w-10 items-center justify-center rounded-full active:bg-neutral-100"
+                    >
+                        <Ionicons
+                            name="arrow-back"
+                            size={24}
+                            color="#171717"
+                        />
+                    </Pressable>
+
+                    {/* Profile */}
+                    <View className="relative">
+                        <UserAvatar
+                            image={user?.profilePictureUrl}
+                            size={46}
+                            userId={user?.id}
+                        />
+
+                        {online && (
+                            <View className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-background bg-green-500" />
+                        )}
+                    </View>
+
+                    {/* User info */}
+                    <View className="ml-3 flex-1">
+                        <Text
+                            numberOfLines={1}
+                            className="text-[16px] font-semibold leading-5"
+                        >
+                            {user?.displayName || "Unknown"}
+                        </Text>
+
+                        <View className="mt-0.5 flex-row items-center">
+                            {typing ? (
+                                <>
+                                    <View className="mr-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
+                                    <Text className="text-[12px] font-medium text-primary">
+                                        Typing...
+                                    </Text>
+                                </>
+                            ) : online ? (
+                                <>
+                                    <View className="mr-1.5 h-1.5 w-1.5 rounded-full bg-green-500" />
+                                    <Text className="text-[12px] font-medium text-green-600">
+                                        Active now
+                                    </Text>
+                                </>
+                            ) : (
+                                <Text className="text-[12px] text-neutral-500">
+                                    {status}
+                                </Text>
+                            )}
+                        </View>
+                    </View>
+
+                    {/* Location */}
+                    <Pressable
+                        onPress={() =>
+                            locationSheetRef.current?.present()
+                        }
+                        className="ml-2 h-10 w-10 items-center justify-center rounded-full"
                     >
                         <Ionicons
                             name="location-outline"
                             size={22}
-                            color="#525252"
+                            color="#262626"
                         />
                     </Pressable>
-                </HStack>
-            </HStack>
+                </View>
+            </View>
 
             <LiveLocationSheet
                 ref={locationSheetRef}
                 onOpen={() => {
-                    router.push(`/live-location/${chatId}`);
+                    if (chatId) {
+                        router.push(`/live-location/${chatId}`);
+                    }
                 }}
             />
         </>

@@ -16,39 +16,51 @@ export default function MessageInput({
     const [text, setText] = useState("");
 
     const typing = useRef(false);
-    const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+
+    const timeout = useRef<
+        ReturnType<typeof setTimeout> | undefined
+    >(undefined);
 
     const canSend = text.trim().length > 0;
 
     function onChangeText(value: string) {
         setText(value);
 
-        if (!typing.current && value.trim().length > 0) {
+        const hasText = value.trim().length > 0;
+
+        if (hasText && !typing.current) {
             typing.current = true;
             onTypingChange?.(true);
         }
 
+        if (!hasText && typing.current) {
+            typing.current = false;
+            onTypingChange?.(false);
+        }
+
         if (timeout.current) {
             clearTimeout(timeout.current);
         }
 
-        timeout.current = setTimeout(() => {
-            if (typing.current) {
+        if (hasText) {
+            timeout.current = setTimeout(() => {
                 typing.current = false;
                 onTypingChange?.(false);
-            }
-        }, 1500);
+            }, 1500);
+        }
     }
 
     function send() {
-        if (!canSend) return;
+        const value = text.trim();
 
-        onSend(text.trim());
+        if (!value) return;
 
+        onSend(value);
         setText("");
 
         if (timeout.current) {
             clearTimeout(timeout.current);
+            timeout.current = undefined;
         }
 
         if (typing.current) {
@@ -56,7 +68,7 @@ export default function MessageInput({
             onTypingChange?.(false);
         }
     }
-    
+
     useEffect(() => {
         return () => {
             if (timeout.current) {
@@ -70,33 +82,66 @@ export default function MessageInput({
     }, []);
 
     return (
-        <View className="bg-background px-4 pb-4 pt-3">
-            <View className="flex-row items-end rounded-full border border-border bg-card px-2 py-1">
+        <View className="bg-background px-4 pb-4 pt-2">
+            <View
+                className="
+                    min-h-[54px]
+                    flex-row
+                    items-end
+                    rounded-[28px]
+                    border
+                    border-border
+                    bg-card
+                    px-2
+                    py-1.5
+                "
+            >
                 <TextInput
                     value={text}
                     onChangeText={onChangeText}
-                    placeholder="Type a message..."
+                    onSubmitEditing={send}
+                    placeholder="Message..."
                     placeholderTextColor="#A1A1AA"
                     multiline
-                    textAlignVertical="top"
-                    className="max-h-32 flex-1 px-4 py-2 text-base text-foreground"
+                    textAlignVertical="center"
+                    returnKeyType="send"
+                    blurOnSubmit={false}
+                    className="
+                        max-h-32
+                        min-h-[42px]
+                        flex-1
+                        px-3
+                        py-2
+                        text-[16px]
+                        leading-[22px]
+                        text-foreground
+                    "
                 />
 
                 <Pressable
                     onPress={send}
                     disabled={!canSend}
-                    className={`ml-2 h-10 w-10 items-center justify-center rounded-full ${canSend
-                            ? "bg-primary"
-                            : "bg-muted"
-                        }`}
+                    className={`
+                        mb-0.5
+                        h-11
+                        w-11
+                        items-center
+                        justify-center
+                        rounded-full
+                        ${
+                            canSend
+                                ? "bg-primary"
+                                : "bg-muted"
+                        }
+                    `}
                 >
                     <Ionicons
-                        name="paper-plane"
-                        size={20}
+                        name="arrow-up"
+                        size={21}
                         color={
                             canSend
-                                ? "white"
-                                : "#9CA3AF"
+                                ? "#FFFFFF"
+                                : "#A1A1AA"
                         }
                     />
                 </Pressable>
