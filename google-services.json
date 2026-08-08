@@ -23,6 +23,14 @@
           }
         },
         {
+          "client_id": "455260022925-3g1j56h1lq5qfdmcrdmkprmgr7p4eg7i.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.meethouse.app",
+            "certificate_hash": "6ee5297a86263bb0985c1ffed77db5c3606fe6c0"
+          }
+        },
+        {
           "client_id": "455260022925-7m4tt24bu6q9rqborf4vf14uem11o3fb.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
