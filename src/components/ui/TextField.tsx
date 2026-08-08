@@ -14,12 +14,13 @@ import Text from "./Text";
 
 type TextFieldProps = {
   label?: string;
+
   value: string;
   onChangeText: (text: string) => void;
 
   placeholder?: string;
-
   maxLength?: number;
+  showMaxLength?: boolean;
 
   multiline?: boolean;
   numberOfLines?: number;
@@ -33,6 +34,14 @@ type TextFieldProps = {
     | "url"
     | "number-pad"
     | "name-phone-pad";
+
+  textAlign?: "left" | "center" | "right";
+
+  secureTextEntry?: boolean;
+  autoFocus?: boolean;
+
+  startContent?: React.ReactNode;
+  endContent?: React.ReactNode;
 
   showClearButton?: boolean;
   readOnly?: boolean;
@@ -51,15 +60,22 @@ export default function TextField({
   onChangeText,
 
   placeholder,
-
   maxLength,
+  showMaxLength = false,
 
   multiline = false,
   numberOfLines = 5,
 
   keyboardType = "default",
+  textAlign = "left",
 
-  showClearButton = true,
+  secureTextEntry = false,
+  autoFocus = false,
+
+  startContent,
+  endContent,
+
+  showClearButton = false,
   readOnly = false,
 
   className = "",
@@ -72,20 +88,41 @@ export default function TextField({
 
   const [focused, setFocused] = useState(false);
 
+  const showClear =
+    !readOnly &&
+    showClearButton &&
+    !multiline &&
+    value.length > 0 &&
+    !endContent;
+
   return (
-    <View className={clsx("gap-2", className)} style={style}>
-      {!!label && (
-        <Text className="text-base font-semibold text-foreground">
+    <View
+      className={clsx("gap-2", className)}
+      style={style}
+    >
+      {/* Label */}
+      {label && (
+        <Text className="text-sm font-medium text-foreground">
           {label}
         </Text>
       )}
 
+      {/* Input container */}
       <View
         className={clsx(
-          "rounded-sm bg-card border border-border",
-          focused && "border border-primary"
+          "flex-row items-center rounded-2xl border bg-card",
+          focused ? "border-primary" : "border-border",
+          multiline ? "items-start" : "h-16"
         )}
       >
+        {/* Start content */}
+        {startContent && (
+          <View className="ml-4 shrink-0">
+            {startContent}
+          </View>
+        )}
+
+        {/* Input */}
         <RNTextInput
           value={value}
           onChangeText={onChangeText}
@@ -96,37 +133,46 @@ export default function TextField({
           multiline={multiline}
           numberOfLines={numberOfLines}
           maxLength={maxLength}
+          secureTextEntry={secureTextEntry}
+          autoFocus={autoFocus}
+          textAlign={textAlign}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           textAlignVertical={multiline ? "top" : "center"}
           className={clsx(
-            "text-lg text-foreground",
+            "flex-1 text-base text-foreground",
             multiline
               ? "min-h-[140px] px-5 py-4"
-              : "h-14 px-5 pr-14",
+              : "h-full px-4",
             inputClassName
           )}
           style={inputStyle}
         />
 
-        {!readOnly &&
-          showClearButton &&
-          !multiline &&
-          value.length > 0 && (
-            <Pressable
-              onPress={() => onChangeText("")}
-              className="absolute right-4 top-0 bottom-0 justify-center"
-            >
-              <Ionicons
-                name="close-circle"
-                size={22}
-                color={theme.mutedForeground}
-              />
-            </Pressable>
-          )}
+        {/* Custom end content */}
+        {endContent && (
+          <View className="mr-4 shrink-0">
+            {endContent}
+          </View>
+        )}
+
+        {/* Clear button */}
+        {showClear && (
+          <Pressable
+            onPress={() => onChangeText("")}
+            className="mr-4 items-center justify-center"
+          >
+            <Ionicons
+              name="close-circle"
+              size={22}
+              color={theme.mutedForeground}
+            />
+          </Pressable>
+        )}
       </View>
 
-      {maxLength && (
+      {/* Character count */}
+      {showMaxLength && maxLength && (
         <Text className="self-end text-xs text-muted-foreground">
           {value.length}/{maxLength}
         </Text>
