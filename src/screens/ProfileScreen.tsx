@@ -8,6 +8,7 @@ import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 import { useTheme } from "../providers/ThemeProvider";
+import { authRepository } from "../repository";
 import { useUserStore } from "../store/user";
 
 type MenuItemProps = {
@@ -33,8 +34,9 @@ function MenuItem({
             className="flex-row items-center py-4"
         >
             <View
-                className={`h-11 w-11 items-center justify-center rounded-full ${danger ? "bg-red-500/10" : "bg-muted"
-                    }`}
+                className={`h-11 w-11 items-center justify-center rounded-full ${
+                    danger ? "bg-red-500/10" : "bg-muted"
+                }`}
             >
                 <Ionicons
                     name={icon}
@@ -45,10 +47,11 @@ function MenuItem({
 
             <View className="ml-4 flex-1">
                 <Text
-                    className={`text-[16px] font-semibold ${danger
+                    className={`text-[16px] font-semibold ${
+                        danger
                             ? "text-red-500"
                             : "text-foreground"
-                        }`}
+                    }`}
                 >
                     {title}
                 </Text>
@@ -73,6 +76,7 @@ function MenuItem({
 
 export default function ProfileScreen() {
     const { user } = useUserStore();
+    const theme = useTheme();
 
     const name = user?.displayName || "Your Profile";
     const age = user?.age ? `, ${user.age}` : "";
@@ -101,7 +105,13 @@ export default function ProfileScreen() {
         router.push("/profile/crisis-hotline");
     }
 
-    const theme = useTheme()
+    async function handleLogout() {
+        try {
+            await authRepository.logout();
+        } catch (error) {
+            console.error("Logout error:", error);
+        }
+    }
 
     return (
         <AppScreen
@@ -111,9 +121,8 @@ export default function ProfileScreen() {
         >
             <VStack
                 gap="none"
-                className="pb-10"
+                className="pb-12"
             >
-                {/* Profile */}
                 {/* Profile Hero */}
                 <VStack
                     align="center"
@@ -137,7 +146,6 @@ export default function ProfileScreen() {
                             />
                         </View>
 
-                        {/* Edit */}
                         <Pressable
                             onPress={openEditProfile}
                             className="absolute bottom-1 right-1 h-10 w-10 items-center justify-center rounded-full border-[3px] border-background bg-foreground"
@@ -161,7 +169,6 @@ export default function ProfileScreen() {
                             {age}
                         </Text>
 
-                        {/* Verification */}
                         {user?.isVerified && (
                             <View className="h-[22px] w-[22px] items-center justify-center rounded-full bg-blue-500">
                                 <Ionicons
@@ -173,7 +180,7 @@ export default function ProfileScreen() {
                         )}
                     </HStack>
 
-                    {/* Profile action */}
+                    {/* Edit profile */}
                     <Pressable
                         onPress={openEditProfile}
                         className="flex-row items-center rounded-full bg-muted px-4 py-2"
@@ -189,8 +196,6 @@ export default function ProfileScreen() {
                         </Text>
                     </Pressable>
                 </VStack>
-                ```
-
 
                 {/* Premium */}
                 <Pressable
@@ -214,7 +219,7 @@ export default function ProfileScreen() {
                                 Upgrade to Premium
                             </Text>
 
-                            <Text className="mt-1 text-[13px] text-background">
+                            <Text className="mt-1 text-sm text-background">
                                 Get more visibility and unlock premium features
                             </Text>
                         </View>
@@ -227,7 +232,7 @@ export default function ProfileScreen() {
                     </HStack>
                 </Pressable>
 
-                {/* Account */}
+                {/* Profile */}
                 <VStack
                     gap="none"
                     className="mt-9"
@@ -296,7 +301,32 @@ export default function ProfileScreen() {
                     />
                 </VStack>
 
-                {/* App version */}
+                {/* Account */}
+                <VStack
+                    gap="none"
+                    className="mt-8"
+                >
+                    <Text className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Account
+                    </Text>
+
+                    <MenuItem
+                        icon="log-out-outline"
+                        title="Log Out"
+                        subtitle="Sign out of your account"
+                        onPress={handleLogout}
+                        danger
+                        trailing={
+                            <MaterialCommunityIcons
+                                name="logout-variant"
+                                size={21}
+                                color="#ef4444"
+                            />
+                        }
+                    />
+                </VStack>
+
+                {/* Footer */}
                 <Text className="mt-10 text-center text-[12px] text-muted-foreground/60">
                     Your privacy and safety matter
                 </Text>
