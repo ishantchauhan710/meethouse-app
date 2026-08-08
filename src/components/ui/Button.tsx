@@ -1,4 +1,5 @@
 import { useTheme } from "@/src/providers/ThemeProvider";
+import { Ionicons } from "@expo/vector-icons";
 import clsx from "clsx";
 import React from "react";
 import { ActivityIndicator } from "react-native";
@@ -12,6 +13,8 @@ type ButtonVariant =
   | "ghost"
   | "custom";
 
+type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
+
 interface ButtonProps {
   children: React.ReactNode;
   onPress?: () => void;
@@ -20,6 +23,10 @@ interface ButtonProps {
   disabled?: boolean;
   className?: string;
   textClassName?: string;
+  startIcon?: IoniconName;
+  endIcon?: IoniconName;
+  iconSize?: number;
+  iconColor?: string;
 }
 
 export default function Button({
@@ -30,6 +37,10 @@ export default function Button({
   disabled = false,
   className = "",
   textClassName = "",
+  startIcon,
+  endIcon,
+  iconSize = 20,
+  iconColor,
 }: ButtonProps) {
   const theme = useTheme();
 
@@ -66,20 +77,24 @@ export default function Button({
   };
 
   const style = variants[variant];
+  const isCustom = variant === "custom";
+
+  const textColor = isCustom ? undefined : style.text;
+
+  const resolvedIconColor =
+    iconColor ?? (isCustom ? theme.foreground : style.text);
 
   const handlePress = () => {
     if (disabled || loading) return;
     onPress?.();
   };
 
-  const isCustom = variant === "custom";
-
   return (
     <Pressable
       onPress={handlePress}
       disabled={disabled || loading}
       className={clsx(
-        "h-14 w-full items-center justify-center rounded-full",
+        "h-14 w-full flex-row items-center justify-center rounded-full",
         className
       )}
       style={
@@ -98,25 +113,44 @@ export default function Button({
       {loading ? (
         <ActivityIndicator
           size="small"
-          color={isCustom ? theme.foreground : style.text}
+          color={resolvedIconColor}
         />
       ) : (
-        <Text
-          className={clsx(
-            "text-base font-semibold",
-            isCustom ? "" : "text-center",
-            textClassName
+        <>
+          {startIcon && (
+            <Ionicons
+              name={startIcon}
+              size={iconSize}
+              color={resolvedIconColor}
+              className="mr-2"
+            />
           )}
-          style={
-            isCustom
-              ? undefined
-              : {
-                  color: style.text,
-                }
-          }
-        >
-          {children}
-        </Text>
+
+          <Text
+            className={clsx(
+              "text-base font-semibold",
+              textClassName
+            )}
+            style={
+              isCustom
+                ? undefined
+                : {
+                    color: textColor,
+                  }
+            }
+          >
+            {children}
+          </Text>
+
+          {endIcon && (
+            <Ionicons
+              name={endIcon}
+              size={iconSize}
+              color={resolvedIconColor}
+              className="ml-2"
+            />
+          )}
+        </>
       )}
     </Pressable>
   );

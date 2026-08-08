@@ -1,7 +1,18 @@
 import { authService } from "../services";
 
-export function login() {
+export function loginWithGoogle() {
   return authService.loginWithGoogle();
+}
+
+export function loginWithPhone(phoneNumber: string) {
+  return authService.loginWithPhone(phoneNumber);
+}
+
+export function confirmPhoneOtp(
+  confirmation: Parameters<typeof authService.confirmPhoneOtp>[0],
+  code: string
+) {
+  return authService.confirmPhoneOtp(confirmation, code);
 }
 
 export function logout() {

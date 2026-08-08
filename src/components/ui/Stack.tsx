@@ -30,6 +30,7 @@ interface StackProps extends ViewProps {
   direction?: "vertical" | "horizontal";
   align?: StackAlign;
   justify?: StackJustify;
+  full?: boolean;
   className?: string;
 }
 
@@ -64,18 +65,18 @@ export function Stack({
   gap = "md",
   align = "stretch",
   justify = "start",
+  full = false,
   className,
   ...props
 }: StackProps) {
   return (
     <View
       className={clsx(
-        direction === "vertical"
-          ? "flex-col"
-          : "flex-row",
+        direction === "vertical" ? "flex-col" : "flex-row",
         gapClasses[gap],
         alignClasses[align],
         justifyClasses[justify],
+        full && "flex-1",
         className
       )}
       {...props}
