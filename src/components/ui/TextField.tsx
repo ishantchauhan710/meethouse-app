@@ -9,8 +9,11 @@ import {
   View,
   ViewStyle,
 } from "react-native";
+
 import Pressable from "./Pressable";
 import Text from "./Text";
+
+type IoniconName = React.ComponentProps<typeof Ionicons>["name"];
 
 type TextFieldProps = {
   label?: string;
@@ -26,19 +29,24 @@ type TextFieldProps = {
   numberOfLines?: number;
 
   keyboardType?:
-    | "default"
-    | "numeric"
-    | "email-address"
-    | "phone-pad"
-    | "decimal-pad"
-    | "url"
-    | "number-pad"
-    | "name-phone-pad";
+  | "default"
+  | "numeric"
+  | "email-address"
+  | "phone-pad"
+  | "decimal-pad"
+  | "url"
+  | "number-pad"
+  | "name-phone-pad";
 
   textAlign?: "left" | "center" | "right";
 
   secureTextEntry?: boolean;
   autoFocus?: boolean;
+
+  startIcon?: IoniconName;
+  endIcon?: IoniconName;
+  iconSize?: number;
+  iconColor?: string;
 
   startContent?: React.ReactNode;
   endContent?: React.ReactNode;
@@ -72,6 +80,11 @@ export default function TextField({
   secureTextEntry = false,
   autoFocus = false,
 
+  startIcon,
+  endIcon,
+  iconSize = 21,
+  iconColor,
+
   startContent,
   endContent,
 
@@ -88,12 +101,16 @@ export default function TextField({
 
   const [focused, setFocused] = useState(false);
 
+  const resolvedIconColor =
+    iconColor ?? theme.mutedForeground;
+
   const showClear =
     !readOnly &&
     showClearButton &&
     !multiline &&
     value.length > 0 &&
-    !endContent;
+    !endContent &&
+    !endIcon;
 
   return (
     <View
@@ -115,9 +132,30 @@ export default function TextField({
           multiline ? "items-start" : "h-16"
         )}
       >
-        {/* Start content */}
+        {/* Start icon */}
+        {startIcon && (
+          <View
+            className={clsx(
+              "ml-4 shrink-0",
+              multiline && ""
+            )}
+          >
+            <Ionicons
+              name={startIcon}
+              size={iconSize}
+              color={resolvedIconColor}
+            />
+          </View>
+        )}
+
+        {/* Custom start content */}
         {startContent && (
-          <View className="ml-4 shrink-0">
+          <View
+            className={clsx(
+              "ml-4 shrink-0",
+              multiline && "pt-4"
+            )}
+          >
             {startContent}
           </View>
         )}
@@ -142,7 +180,7 @@ export default function TextField({
           className={clsx(
             "flex-1 text-base text-foreground",
             multiline
-              ? "min-h-[140px] px-5 py-4"
+              ? "min-h-[140px] px-4 py-4"
               : "h-full px-4",
             inputClassName
           )}
@@ -151,8 +189,29 @@ export default function TextField({
 
         {/* Custom end content */}
         {endContent && (
-          <View className="mr-4 shrink-0">
+          <View
+            className={clsx(
+              "mr-4 shrink-0",
+              multiline && "pt-4"
+            )}
+          >
             {endContent}
+          </View>
+        )}
+
+        {/* End icon */}
+        {endIcon && (
+          <View
+            className={clsx(
+              "mr-4 shrink-0",
+              multiline && "pt-4"
+            )}
+          >
+            <Ionicons
+              name={endIcon}
+              size={iconSize}
+              color={resolvedIconColor}
+            />
           </View>
         )}
 
@@ -172,7 +231,7 @@ export default function TextField({
       </View>
 
       {/* Character count */}
-      {showMaxLength && maxLength && (
+      {showMaxLength && maxLength !== undefined && (
         <Text className="self-end text-xs text-muted-foreground">
           {value.length}/{maxLength}
         </Text>

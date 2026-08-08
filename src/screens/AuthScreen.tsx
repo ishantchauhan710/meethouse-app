@@ -14,7 +14,7 @@ export default function AuthScreen() {
   }
 
   return (
-    <AppScreen>
+    <AppScreen padding={false}>
       {/* Background */}
       <Image
         source={require("@/assets/images/app/auth.png")}

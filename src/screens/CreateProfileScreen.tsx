@@ -1,13 +1,11 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { BackHandler, View } from "react-native";
+import { BackHandler } from "react-native";
 import Step1 from "../components/create-profile/Step1";
 import Step2 from "../components/create-profile/Step2";
 import Step3 from "../components/create-profile/Step3";
 import Step4 from "../components/create-profile/Step4";
-import AppScreen from "../components/ui/AppScreenOld";
-import Button from "../components/ui/Button";
-import Text from "../components/ui/Text";
+import AppScreen from "../components/ui/AppScreen";
 import { showError } from "../lib/toast";
 import { authRepository, userRepository } from "../repository";
 import { uploadProfilePhoto } from "../services/db/storage";
@@ -27,6 +25,7 @@ export default function CreateProfileScreen() {
   const [step, setStep] = useState(1);
 
   const [name, setName] = useState("");
+  const [dob, setDob] = useState<Date | null>(null);
   const [age, setAge] = useState("");
   const [bio, setBio] = useState("");
   const [interests, setInterests] = useState<Interest[]>([]);
@@ -57,7 +56,14 @@ export default function CreateProfileScreen() {
     }, [step])
   );
 
-  const TOTAL_STEPS = 4;
+  function handleGoBack() {
+    if (step > 1) {
+      setStep((prev) => prev - 1);
+      return;
+    }
+
+    router.back();
+  }
 
   function handleStepChange(nextStep: number) {
     let errMsg = "";
@@ -153,31 +159,10 @@ export default function CreateProfileScreen() {
   }
 
   return (
-    <AppScreen scrollable loading={loading}>
-
-      <View className="mb-8 gap-2">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-sm font-medium text-muted-foreground">
-            Step {step} of {TOTAL_STEPS}
-          </Text>
-
-          {/* <Text className="text-sm font-medium text-primary">
-                        {Math.round((step / TOTAL_STEPS) * 100)}%
-                    </Text> */}
-        </View>
-
-        <View className="h-1.5 overflow-hidden rounded-full bg-muted">
-          <View
-            className="h-full rounded-full bg-primary"
-            style={{
-              width: `${(step / TOTAL_STEPS) * 100}%`,
-            }}
-          />
-        </View>
-      </View>
+    <AppScreen showBackButton={step !== 1} loading={loading} scrollable={true} goBackPress={handleGoBack}>
 
       {step === 1 && (
-        <Step1 name={name} setName={setName} age={age} setAge={setAge} bio={bio} setBio={setBio} onSuccess={() => handleStepChange(2)} />
+        <Step1 name={name} setName={setName} age={age} setAge={setAge} dob={dob} setDob={setDob} bio={bio} setBio={setBio} onSuccess={() => handleStepChange(2)} />
       )}
 
       {step === 2 && (
@@ -191,7 +176,8 @@ export default function CreateProfileScreen() {
       {step === 4 && (
         <Step4 photo={photo} setPhoto={setPhoto} onSuccess={() => handleStepChange(5)} />
       )}
-      <View>
+
+      {/* <View>
         <Button
           loading={loading}
           onPress={handleLogout}
@@ -200,7 +186,7 @@ export default function CreateProfileScreen() {
         >
           Logout
         </Button>
-      </View>
+      </View> */}
     </AppScreen>
   );
 }

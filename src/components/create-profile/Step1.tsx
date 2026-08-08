@@ -1,57 +1,119 @@
-import Button from "../ui/Button";
+import DatePicker from "../ui/DatePicker";
 import SectionHeader from "../ui/SectionHeader";
 import { VStack } from "../ui/Stack";
+import Text from "../ui/Text";
 import TextField from "../ui/TextField";
+import OnboardingFooter from "./OnboardingFooter";
 
 interface Step1Props {
     name: string;
     setName: (name: string) => void;
+
+    dob: Date | null;
+    setDob: (dob: Date | null) => void;
+
     age: string;
     setAge: (age: string) => void;
+
     bio: string;
     setBio: (bio: string) => void;
+
     onSuccess: () => void;
 }
 
-export default function Step1({ name, setName, age, setAge, bio, setBio, onSuccess }: Step1Props) {
-    return <VStack gap="xl">
-        {/* Header */}
-        <SectionHeader
-            align="center"
-            title="Tell us about you"
-            description="Let people know the real you."
-        />
+export default function Step1({
+    name,
+    setName,
+    dob,
+    setDob,
+    age,
+    setAge,
+    bio,
+    setBio,
+    onSuccess,
+}: Step1Props) {
+    function calculateAge(date: Date) {
+        const today = new Date();
 
-        {/* Form */}
-        <VStack gap="lg">
-            <TextField
-                label="Name"
-                value={name}
-                onChangeText={setName}
-                placeholder="Your name"
+        let calculatedAge =
+            today.getFullYear() - date.getFullYear();
+
+        const monthDifference =
+            today.getMonth() - date.getMonth();
+
+        if (
+            monthDifference < 0 ||
+            (monthDifference === 0 &&
+                today.getDate() < date.getDate())
+        ) {
+            calculatedAge--;
+        }
+
+        return calculatedAge;
+    }
+
+    function handleDobChange(date: Date) {
+        setDob(date);
+        setAge(String(calculateAge(date)));
+    }
+
+    const isValidAge =
+        dob !== null &&
+        Number(age) >= 13 &&
+        Number(age) <= 100;
+
+    return (
+        <VStack
+            gap="xl"
+            className="flex-1"
+        >
+            {/* Header */}
+            <SectionHeader
+                title="Let's get to know you"
+                description="Tell us a little about yourself. This is what people will see when they discover you."
             />
 
-            <TextField
-                label="Age"
-                value={age}
-                onChangeText={setAge}
-                keyboardType="number-pad"
-                placeholder="Age"
-            />
+            {/* Form */}
+            <VStack gap="lg">
+                {/* Name */}
+                <TextField
+                    label="Your name"
+                    value={name}
+                    onChangeText={setName}
+                    placeholder="What should we call you?"
+                    startIcon="person-outline"
+                />
 
-            <TextField
-                label="Bio"
-                value={bio}
-                onChangeText={setBio}
-                placeholder="Tell people about yourself..."
-                multiline
-                maxLength={150}
+                {/* Date of birth */}
+                <DatePicker
+                    value={dob}
+                    onChange={handleDobChange}
+                />
+
+                {/* Bio */}
+                <VStack gap="sm">
+                    <TextField
+                        label="About you"
+                        value={bio}
+                        onChangeText={setBio}
+                        placeholder="What are you into? What brings you here?"
+                        multiline
+                        maxLength={150}
+                        inputClassName="min-h-32"
+                    />
+
+                    <Text className="px-1 text-sm leading-5 text-muted-foreground">
+                        Keep it natural. A few genuine words are better than a perfect
+                        introduction.
+                    </Text>
+                </VStack>
+            </VStack>
+
+            {/* Footer */}
+            <OnboardingFooter
+                onPress={onSuccess}
+                disabled={!name.trim() || !bio.trim() || !isValidAge}
             />
         </VStack>
-
-        {/* Footer */}
-        <Button onPress={() => onSuccess()}>
-            Continue
-        </Button>
-    </VStack>
+    );
 }

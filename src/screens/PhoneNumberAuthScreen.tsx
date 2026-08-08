@@ -91,7 +91,7 @@ export default function PhoneNumberAuthScreen() {
             showBackButton
             loading={loading}
         >
-            <View className="flex-1 px-6">
+            <View className="flex-1">
                 {/* Main content */}
                 <VStack
                     gap="xl"

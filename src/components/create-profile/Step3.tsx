@@ -1,15 +1,22 @@
-import { Gender, GENDER_OPTIONS, Occupation, OCCUPATION_OPTIONS } from "@/src/constants/data";
-import Button from "../ui/Button";
+import {
+  GENDER_OPTIONS,
+  OCCUPATION_OPTIONS,
+} from "@/src/constants/data";
+
+import { Gender, Occupation } from "@/src/types/app";
 import ChipGroup from "../ui/ChipGroup";
 import SectionHeader from "../ui/SectionHeader";
 import { VStack } from "../ui/Stack";
+import OnboardingFooter from "./OnboardingFooter";
 
 interface Step3Props {
-  gender: Gender | undefined,
-  setGender: (gender: Gender | undefined) => void,
-  occupation: Occupation | undefined,
-  setOccupation: (occupation: Occupation) => void,
-  onSuccess: () => void
+  gender: Gender | undefined;
+  setGender: (gender: Gender | undefined) => void;
+
+  occupation: Occupation | undefined;
+  setOccupation: (occupation: Occupation) => void;
+
+  onSuccess: () => void;
 }
 
 export default function Step3({
@@ -19,16 +26,23 @@ export default function Step3({
   setOccupation,
   onSuccess,
 }: Step3Props) {
+  const isValid =
+    gender !== undefined &&
+    occupation !== undefined;
 
   return (
-    <VStack gap="2xl">
+    <VStack
+      gap="xl"
+      className="flex-1"
+    >
+      {/* Header */}
+      <SectionHeader
+        title="A little more about you"
+        description="These details help people get a better sense of who you are."
+      />
 
-      <VStack gap="lg">
-        <SectionHeader
-          align="start"
-          title="Almost done"
-        />
-
+      {/* Gender */}
+      <VStack gap="md">
         <ChipGroup
           label="Gender"
           options={GENDER_OPTIONS}
@@ -37,14 +51,16 @@ export default function Step3({
           multiple={false}
         />
       </VStack>
-      <VStack gap="lg">
+
+      {/* Occupation */}
+      <VStack gap="md">
         <ChipGroup
-          label="Occupation"
+          label="What do you do?"
           options={OCCUPATION_OPTIONS}
           value={occupation}
-          onChange={(val) => {
-            if (val) {
-              setOccupation(val)
+          onChange={(value) => {
+            if (value !== undefined) {
+              setOccupation(value);
             }
           }}
           multiple={false}
@@ -52,9 +68,10 @@ export default function Step3({
       </VStack>
 
       {/* Footer */}
-      <Button onPress={onSuccess}>
-        Continue
-      </Button>
+      <OnboardingFooter
+        onPress={onSuccess}
+        disabled={!isValid}
+      />
     </VStack>
   );
 }

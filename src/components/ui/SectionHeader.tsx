@@ -1,41 +1,27 @@
-import { ReactNode } from "react";
+import { VStack } from "../ui/Stack";
+import Text from "../ui/Text";
 
-import { StackAlign, VStack } from "./Stack";
-import Text from "./Text";
+interface SectionHeaderProps {
+  title: string;
+  description: string;
+}
 
-type  SectionHeaderProps = {
-  title: ReactNode;
-  description?: ReactNode;
-  align?: StackAlign;
-};
-
-export default function  SectionHeader({
+export default function SectionHeader({
   title,
   description,
-  align = "start",
-}:  SectionHeaderProps) {
-  const textAlign =
-    align === "center"
-      ? "text-center"
-      : align === "end"
-        ? "text-right"
-        : "text-left";
-
+}: SectionHeaderProps) {
   return (
-    <VStack gap="xs" align={align}>
-      <Text
-        className={`${textAlign} text-2xl font-bold text-foreground`}
-      >
+    <VStack
+      gap="sm"
+      className="pt-6"
+    >
+      <Text className="text-3xl font-bold tracking-tight text-foreground">
         {title}
       </Text>
 
-      {description && (
-        <Text
-          className={`${textAlign} text-base text-muted-foreground`}
-        >
-          {description}
-        </Text>
-      )}
+      <Text className="max-w-sm text-base leading-6 text-muted-foreground">
+        {description}
+      </Text>
     </VStack>
   );
 }

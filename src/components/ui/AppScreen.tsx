@@ -1,7 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React from "react";
-import { ActivityIndicator, View } from "react-native";
+import {
+  ActivityIndicator,
+  ScrollView,
+  View,
+} from "react-native";
 
 import { useTheme } from "@/src/providers/ThemeProvider";
 import Pressable from "./Pressable";
@@ -10,37 +14,71 @@ interface AppScreenProps {
   children: React.ReactNode;
   loading?: boolean;
   showBackButton?: boolean;
+  padding?: boolean;
+  scrollable?: boolean;
+  goBackPress?: () => void;
 }
 
 export default function AppScreen({
   children,
   loading = false,
   showBackButton = false,
+  padding = true,
+  scrollable = false,
+  goBackPress,
 }: AppScreenProps) {
   const theme = useTheme();
 
+  const contentClassName = `flex-1 ${padding ? "px-4" : ""
+    }`;
+
+  function handleBackPress() {
+    if (goBackPress) {
+      goBackPress();
+    } else {
+      router.back();
+    }
+  }
+
   return (
     <View
-      className="flex-1 bg-background"
+      className="flex-1"
+      style={{ backgroundColor: theme.background }}
     >
-      {/* Header */}
-      {showBackButton && (
-        <View className="px-5 pt-12">
-          <Pressable
-            onPress={() => router.back()}
-            className="h-11 w-11 items-center justify-center rounded-full"
-          >
-            <Ionicons
-              name="arrow-back"
-              size={24}
-              color={theme.foreground}
-            />
-          </Pressable>
+      <View className={`flex-1 ${padding ? "px-5 py-4" : ""}`}>
+        {/* Header */}
+        <View className="min-h-11">
+          {showBackButton && (
+            <Pressable
+              onPress={handleBackPress}
+              className="mt-8 h-11 w-11 items-center justify-center rounded-full"
+            >
+              <Ionicons
+                name="arrow-back"
+                size={24}
+                color={theme.foreground}
+              />
+            </Pressable>
+          )}
         </View>
-      )}
 
-      {/* Screen content */}
-      {children}
+        {scrollable ? (
+          <ScrollView
+            className={contentClassName}
+            contentContainerStyle={{
+              flexGrow: 1,
+            }}
+            showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {children}
+          </ScrollView>
+        ) : (
+          <View className={contentClassName}>
+            {children}
+          </View>
+        )}
+      </View>
 
       {/* Loading overlay */}
       {loading && (
