@@ -6,6 +6,7 @@ import {
   ScrollView,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "@/src/providers/ThemeProvider";
 import Pressable from "./Pressable";
@@ -30,6 +31,7 @@ export default function AppScreen({
   goBackPress,
 }: AppScreenProps) {
   const theme = useTheme();
+  const insets = useSafeAreaInsets();
 
   const horizontalPadding = padding ? "px-6" : "";
 
@@ -44,7 +46,9 @@ export default function AppScreen({
   const content = scrollable ? (
     <ScrollView
       className={`flex-1 ${horizontalPadding}`}
-      contentContainerStyle={{ flexGrow: 1 }}
+      contentContainerStyle={{
+        flexGrow: 1,
+      }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
@@ -59,27 +63,38 @@ export default function AppScreen({
   return (
     <View
       className="flex-1"
-      style={{ backgroundColor: theme.background }}
+      style={{
+        backgroundColor: theme.background,
+      }}
     >
-      {/* App Bar */}
-      <View className="h-14 flex-row items-center px-4">
-        {showHeader && showBackButton && (
-          <Pressable
-            onPress={handleBackPress}
-            className="h-10 w-10 items-center justify-center rounded-full"
-          >
-            <Ionicons
-              name="chevron-back"
-              size={22}
-              color={theme.text}
-            />
-          </Pressable>
-        )}
-      </View>
+      {/* Header */}
+      {showHeader && (
+        <View
+          className="px-6"
+          style={{
+            paddingTop: insets.top + 10,
+            paddingBottom: 6,
+          }}
+        >
+          {showBackButton && (
+            <Pressable
+              onPress={handleBackPress}
+              className="h-10 w-10 items-center justify-center"
+            >
+              <Ionicons
+                name="arrow-back"
+                size={24}
+                color={theme.foreground}
+              />
+            </Pressable>
+          )}
+        </View>
+      )}
 
+      {/* Content */}
       {content}
 
-      {/* Loading Overlay */}
+      {/* Loading */}
       {loading && (
         <View
           className="absolute inset-0 items-center justify-center"

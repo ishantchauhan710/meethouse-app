@@ -1,297 +1,306 @@
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useEffect, useState } from "react";
-import AppScreen from "../components/ui/AppScreenOld";
-import Button from "../components/ui/Button";
-import ChipGroup from "../components/ui/ChipGroup";
+import { router } from "expo-router";
+import { View } from "react-native";
+
+import AppScreen from "../components/ui/AppScreen";
 import Pressable from "../components/ui/Pressable";
-import SectionHeader from "../components/ui/SectionHeader";
-import { VStack } from "../components/ui/Stack";
-import TextField from "../components/ui/TextField";
-import {
-    GENDER_OPTIONS,
-    INTEREST_OPTIONS,
-    LOOKING_FOR_OPTIONS,
-    OCCUPATION_OPTIONS,
-} from "../constants/data";
-import { showError, showSuccess } from "../lib/toast";
-import { authRepository, userRepository } from "../repository";
-import { uploadProfilePhoto } from "../services/db/storage";
-import { pickImage } from "../services/media";
+import { HStack, VStack } from "../components/ui/Stack";
+import Text from "../components/ui/Text";
+import { useTheme } from "../providers/ThemeProvider";
 import { useUserStore } from "../store/user";
-import { Gender, Interest, LookingFor, Occupation } from "../types/app";
+
+type MenuItemProps = {
+    icon: keyof typeof Ionicons.glyphMap;
+    title: string;
+    subtitle?: string;
+    onPress: () => void;
+    danger?: boolean;
+    trailing?: React.ReactNode;
+};
+
+function MenuItem({
+    icon,
+    title,
+    subtitle,
+    onPress,
+    danger = false,
+    trailing,
+}: MenuItemProps) {
+    return (
+        <Pressable
+            onPress={onPress}
+            className="flex-row items-center py-4"
+        >
+            <View
+                className={`h-11 w-11 items-center justify-center rounded-full ${danger ? "bg-red-500/10" : "bg-muted"
+                    }`}
+            >
+                <Ionicons
+                    name={icon}
+                    size={21}
+                    color={danger ? "#ef4444" : undefined}
+                />
+            </View>
+
+            <View className="ml-4 flex-1">
+                <Text
+                    className={`text-[16px] font-semibold ${danger
+                            ? "text-red-500"
+                            : "text-foreground"
+                        }`}
+                >
+                    {title}
+                </Text>
+
+                {subtitle && (
+                    <Text className="mt-0.5 text-[13px] text-muted-foreground">
+                        {subtitle}
+                    </Text>
+                )}
+            </View>
+
+            {trailing ?? (
+                <Ionicons
+                    name="chevron-forward"
+                    size={19}
+                    className="text-muted-foreground"
+                />
+            )}
+        </Pressable>
+    );
+}
 
 export default function ProfileScreen() {
+    const { user } = useUserStore();
 
-    const { user, setUser } = useUserStore();
+    const name = user?.displayName || "Your Profile";
+    const age = user?.age ? `, ${user.age}` : "";
 
-    const [loading, setLoading] = useState(false);
-
-    const [name, setName] = useState(user?.displayName ?? "");
-    const [age, setAge] = useState(
-        user?.age ? String(user.age) : ""
-    );
-    const [bio, setBio] = useState(user?.bio ?? "");
-    const [interests, setInterests] = useState<Interest[]>(
-        user?.interests ?? []
-    );
-    const [lookingFor, setLookingFor] = useState<LookingFor[]>(
-        user?.lookingFor ?? []
-    );
-    const [gender, setGender] = useState<Gender | undefined>(
-        user?.gender
-    );
-    const [occupation, setOccupation] = useState<Occupation | undefined>(
-        user?.occupation
-    );
-    const [photo, setPhoto] = useState<string | undefined>(
-        user?.profilePictureUrl
-    );
-
-    // Keep form in sync if user is loaded later
-    useEffect(() => {
-        if (!user) return;
-
-        setName(user.displayName);
-        setAge(String(user.age));
-        setBio(user.bio);
-        setInterests(user.interests);
-        setLookingFor(user.lookingFor);
-        setGender(user.gender);
-        setOccupation(user.occupation);
-        setPhoto(user.profilePictureUrl);
-    }, [user]);
-
-
-    async function handleSelectPhoto() {
-        const uri = await pickImage();
-        if (uri) setPhoto(uri);
+    function openEditProfile() {
+        router.push("/profile/edit");
     }
 
-    async function handleLogout() {
-        await authRepository.logout();
+    function openPremium() {
+        router.push("/premium");
     }
 
-    async function handleUpdateProfile() {
-        if (!user) {
-            showError("User not found");
-            return;
-        }
-
-        const trimmedName = name.trim();
-        const trimmedAge = age.trim();
-        const ageNumber = Number(trimmedAge);
-
-        // Validation
-        if (!trimmedName) {
-            showError("Name is required");
-            return;
-        }
-
-        if (trimmedName.length < 2) {
-            showError("Name must be at least 2 characters");
-            return;
-        }
-
-        if (trimmedName.length > 50) {
-            showError("Name cannot exceed 50 characters");
-            return;
-        }
-
-        if (!trimmedAge || !Number.isInteger(ageNumber)) {
-            showError("Enter a valid age");
-            return;
-        }
-
-        if (ageNumber < 18) {
-            showError("You must be at least 18 years old");
-            return;
-        }
-
-        if (ageNumber > 120) {
-            showError("Enter a realistic age");
-            return;
-        }
-
-        if (interests.length === 0) {
-            showError("Select at least one interest");
-            return;
-        }
-
-        if (lookingFor.length === 0) {
-            showError("Select what you're looking for");
-            return;
-        }
-
-        if (!gender) {
-            showError("Select your gender");
-            return;
-        }
-
-        if (!occupation) {
-            showError("Select your occupation");
-            return;
-        }
-
-        try {
-            setLoading(true);
-
-            let profilePictureUrl = user.profilePictureUrl;
-
-            // Only upload if photo changed
-            // TODO: Delete old profile picture
-            if (photo && photo !== user.profilePictureUrl) {
-                profilePictureUrl = await uploadProfilePhoto(
-                    user.id,
-                    photo
-                );
-            }
-
-            const updates = {
-                displayName: trimmedName,
-                age: ageNumber,
-                bio: bio.trim(),
-                interests,
-                lookingFor,
-                gender,
-                occupation,
-                profilePictureUrl,
-            };
-
-            await userRepository.updateUser(user.id, updates);
-
-            // Update Zustand immediately
-            setUser({
-                ...user,
-                ...updates,
-            });
-
-            showSuccess("Profile updated");
-        } catch (error) {
-            console.error("Update profile error:", error);
-            showError("Failed to update profile");
-        } finally {
-            setLoading(false);
-        }
+    function openBlockList() {
+        router.push("/profile/block-list");
     }
+
+    function openContactSync() {
+        router.push("/profile/sync-contacts");
+    }
+
+    function openVerification() {
+        router.push("/profile/selfie-verification");
+    }
+
+    function openCrisisHotline() {
+        router.push("/profile/crisis-hotline");
+    }
+
+    const theme = useTheme()
 
     return (
-        <AppScreen loading={loading}>
+        <AppScreen
+            showHeader
+            scrollable
+            padding
+        >
+            <VStack
+                gap="none"
+                className="pb-10"
+            >
+                {/* Profile */}
+                {/* Profile Hero */}
+                <VStack
+                    align="center"
+                    gap="md"
+                    className="pt-2"
+                >
+                    {/* Avatar */}
+                    <View className="relative">
+                        <View className="overflow-hidden rounded-[68px]">
+                            <Image
+                                source={
+                                    user?.profilePictureUrl
+                                        ? { uri: user.profilePictureUrl }
+                                        : require("@/assets/images/avatar-placeholder.png")
+                                }
+                                style={{
+                                    width: 128,
+                                    height: 128,
+                                }}
+                                contentFit="cover"
+                            />
+                        </View>
 
-            {/* Photo Picker */}
-            <VStack gap="md" align="center">
-                <Pressable onPress={handleSelectPhoto} className="relative">
-                    <Image
-                        source={
-                            photo
-                                ? { uri: photo }
-                                : require("@/assets/images/avatar-placeholder.png")
-                        }
-                        style={{
-                            width: 120,
-                            height: 120,
-                            borderRadius: 90,
-                            borderWidth: 3,
-                            borderColor: "#e5e7eb", // neutral border
-                        }}
-                        contentFit="cover"
-                    />
-                    <VStack
+                        {/* Edit */}
+                        <Pressable
+                            onPress={openEditProfile}
+                            className="absolute bottom-1 right-1 h-10 w-10 items-center justify-center rounded-full border-[3px] border-background bg-foreground"
+                        >
+                            <Ionicons
+                                name="pencil"
+                                size={16}
+                                color="white"
+                            />
+                        </Pressable>
+                    </View>
+
+                    {/* Name */}
+                    <HStack
                         align="center"
-                        justify="center"
-                        className="absolute bottom-2 right-2 h-12 w-12 rounded-full bg-gradient-to-r from-pink-500 to-red-500 shadow-md"
+                        gap="xs"
+                        className="mt-1"
                     >
-                        <MaterialCommunityIcons name="camera" size={22} color="white" />
-                    </VStack>
+                        <Text className="text-[28px] font-bold tracking-[-0.5px] text-foreground">
+                            {name}
+                            {age}
+                        </Text>
+
+                        {/* Verification */}
+                        {user?.isVerified && (
+                            <View className="h-[22px] w-[22px] items-center justify-center rounded-full bg-blue-500">
+                                <Ionicons
+                                    name="checkmark"
+                                    size={14}
+                                    color="white"
+                                />
+                            </View>
+                        )}
+                    </HStack>
+
+                    {/* Profile action */}
+                    <Pressable
+                        onPress={openEditProfile}
+                        className="flex-row items-center rounded-full bg-muted px-4 py-2"
+                    >
+                        <Ionicons
+                            name="pencil-outline"
+                            size={15}
+                            color={theme.foreground}
+                        />
+
+                        <Text className="ml-1.5 text-[13px] font-semibold text-foreground">
+                            Edit profile
+                        </Text>
+                    </Pressable>
+                </VStack>
+                ```
+
+
+                {/* Premium */}
+                <Pressable
+                    onPress={openPremium}
+                    className="mt-8 overflow-hidden rounded-3xl bg-foreground px-5 py-5"
+                >
+                    <HStack
+                        align="center"
+                        gap="md"
+                    >
+                        <View className="h-11 w-11 items-center justify-center rounded-full bg-white/10">
+                            <MaterialCommunityIcons
+                                name="crown"
+                                size={23}
+                                color="#fbbf24"
+                            />
+                        </View>
+
+                        <View className="flex-1">
+                            <Text className="text-xl font-bold text-background">
+                                Upgrade to Premium
+                            </Text>
+
+                            <Text className="mt-1 text-[13px] text-background">
+                                Get more visibility and unlock premium features
+                            </Text>
+                        </View>
+
+                        <Ionicons
+                            name="arrow-forward"
+                            size={21}
+                            color="white"
+                        />
+                    </HStack>
                 </Pressable>
+
+                {/* Account */}
+                <VStack
+                    gap="none"
+                    className="mt-9"
+                >
+                    <Text className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Profile
+                    </Text>
+
+                    <MenuItem
+                        icon="person-outline"
+                        title="Edit Profile"
+                        subtitle="Photos, bio and personal details"
+                        onPress={openEditProfile}
+                    />
+
+                    <View className="ml-[60px] h-px bg-border/50" />
+
+                    <MenuItem
+                        icon="shield-checkmark-outline"
+                        title="Selfie Verification"
+                        subtitle="Verify your identity with a selfie"
+                        onPress={openVerification}
+                    />
+                </VStack>
+
+                {/* Connections */}
+                <VStack
+                    gap="none"
+                    className="mt-8"
+                >
+                    <Text className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Connections
+                    </Text>
+
+                    <MenuItem
+                        icon="people-outline"
+                        title="Sync Contacts"
+                        subtitle="Find people you already know"
+                        onPress={openContactSync}
+                    />
+
+                    <View className="ml-[60px] h-px bg-border/50" />
+
+                    <MenuItem
+                        icon="ban-outline"
+                        title="Block List"
+                        subtitle="Manage people you've blocked"
+                        onPress={openBlockList}
+                    />
+                </VStack>
+
+                {/* Safety */}
+                <VStack
+                    gap="none"
+                    className="mt-8"
+                >
+                    <Text className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        Safety
+                    </Text>
+
+                    <MenuItem
+                        icon="heart-outline"
+                        title="Crisis Support"
+                        subtitle="Get help and support when you need it"
+                        onPress={openCrisisHotline}
+                    />
+                </VStack>
+
+                {/* App version */}
+                <Text className="mt-10 text-center text-[12px] text-muted-foreground/60">
+                    Your privacy and safety matter
+                </Text>
             </VStack>
-
-
-            {/* Form Fields */}
-            <VStack gap="xl" className="mt-4">
-                <TextField
-                    label="Name"
-                    value={name}
-                    onChangeText={setName}
-                    placeholder="Your name"
-                />
-                <TextField
-                    label="Age"
-                    value={age}
-                    onChangeText={setAge}
-                    keyboardType="number-pad"
-                    placeholder="Age"
-                />
-                <TextField
-                    label="Bio"
-                    value={bio}
-                    onChangeText={setBio}
-                    placeholder="Tell people about yourself..."
-                    multiline
-                    maxLength={150}
-                />
-            </VStack>
-
-            {/* Interests */}
-            <VStack gap="lg" className="mt-10">
-                <SectionHeader
-                    title="Interests"
-                    description="Select up to 5"
-                    align="start"
-                />
-                <ChipGroup
-                    options={INTEREST_OPTIONS}
-                    value={interests}
-                    onChange={setInterests}
-                    max={5}
-                />
-            </VStack>
-
-            {/* Looking For */}
-            <VStack gap="lg" className="mt-8">
-                <SectionHeader
-                    title="Looking For"
-                    description="Select up to 3"
-                    align="start"
-                />
-                <ChipGroup
-                    options={LOOKING_FOR_OPTIONS}
-                    value={lookingFor}
-                    onChange={setLookingFor}
-                    max={3}
-                />
-            </VStack>
-
-            {/* Gender & Occupation */}
-            <VStack gap="lg" className="mt-8">
-                <SectionHeader title="Details" align="start" />
-                <ChipGroup
-                    label="Gender"
-                    options={GENDER_OPTIONS}
-                    value={gender}
-                    onChange={setGender}
-                    multiple={false}
-                />
-                <ChipGroup
-                    label="Occupation"
-                    options={OCCUPATION_OPTIONS}
-                    value={occupation}
-                    onChange={(val) => val && setOccupation(val)}
-                    multiple={false}
-                />
-            </VStack>
-
-
-            {/* Save Button */}
-            <Button variant="primary" className="mt-10" onPress={handleUpdateProfile}>
-                Save
-            </Button>
-
-
-            {/* Logout */}
-            <Button variant="outline" className="mt-4" onPress={handleLogout}>
-                Logout
-            </Button>
         </AppScreen>
     );
 }

@@ -47,7 +47,7 @@ export default function ChatHeader({
     return (
         <>
             <View className="border-b border-border">
-                <View className="flex-row items-center px-4 pb-3">
+                <View className="flex-row items-center px-4 py-4 mt-8">
                     {/* Back */}
                     <Pressable
                         onPress={() => router.back()}

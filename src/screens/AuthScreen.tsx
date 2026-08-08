@@ -2,7 +2,6 @@ import { router } from "expo-router";
 import { Image, View } from "react-native";
 
 import TermsAndPrivacy from "../components/auth/TermsAndPrivacy";
-import AppScreen from "../components/ui/AppScreen";
 import Button from "../components/ui/Button";
 import { VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
@@ -14,7 +13,7 @@ export default function AuthScreen() {
   }
 
   return (
-    <AppScreen padding={false} showHeader={false}>
+    <View className="flex-1">
       {/* Background */}
       <Image
         source={require("@/assets/images/app/auth.png")}
@@ -86,6 +85,6 @@ export default function AuthScreen() {
         {/* Terms */}
         <TermsAndPrivacy dark />
       </VStack>
-    </AppScreen>
+    </View>
   );
 }
