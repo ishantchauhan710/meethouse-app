@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import MapView from "react-native-maps";
 
-import AppScreen from "@/src/components/ui/AppScreen";
+import AppScreen from "@/src/components/ui/AppScreenOld";
 import { UserMarker } from "@/src/components/ui/Map";
 
 import { useMapRegion } from "@/src/hooks/useMapRegion";

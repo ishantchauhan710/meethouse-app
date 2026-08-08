@@ -2,7 +2,7 @@ import { getAuth } from "@react-native-firebase/auth";
 import { useMemo, useState } from "react";
 
 import ChatRequestCard from "../components/chat/ChatRequestCard";
-import AppScreen from "../components/ui/AppScreen";
+import AppScreen from "../components/ui/AppScreenOld";
 import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";

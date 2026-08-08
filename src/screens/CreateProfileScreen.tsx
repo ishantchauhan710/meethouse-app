@@ -5,7 +5,7 @@ import Step1 from "../components/create-profile/Step1";
 import Step2 from "../components/create-profile/Step2";
 import Step3 from "../components/create-profile/Step3";
 import Step4 from "../components/create-profile/Step4";
-import AppScreen from "../components/ui/AppScreen";
+import AppScreen from "../components/ui/AppScreenOld";
 import Button from "../components/ui/Button";
 import Text from "../components/ui/Text";
 import { showError } from "../lib/toast";

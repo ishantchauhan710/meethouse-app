@@ -1,7 +1,7 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useEffect, useState } from "react";
-import AppScreen from "../components/ui/AppScreen";
+import AppScreen from "../components/ui/AppScreenOld";
 import Button from "../components/ui/Button";
 import ChipGroup from "../components/ui/ChipGroup";
 import Pressable from "../components/ui/Pressable";

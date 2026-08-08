@@ -1,4 +1,4 @@
-import AppScreen from "@/src/components/ui/AppScreen";
+import AppScreen from "@/src/components/ui/AppScreenOld";
 import { View } from "react-native";
 
 export default function Index() {

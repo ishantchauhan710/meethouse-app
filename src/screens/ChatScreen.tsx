@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { FlatList } from "react-native";
 
 import ChatListItem from "../components/chat/ChatListItem";
-import AppScreen from "../components/ui/AppScreen";
+import AppScreen from "../components/ui/AppScreenOld";
 import EmptyState from "../components/ui/EmptyState";
 import { VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";

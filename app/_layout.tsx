@@ -3,7 +3,7 @@ import { AuthProvider } from "@/src/providers/AuthProvider";
 import { ThemeProvider, useTheme } from "@/src/providers/ThemeProvider";
 import { initializeServices } from "@/src/services/init";
 import { initializeRemoteConfig } from "@/src/services/remoteConfig";
-import { Stack } from "expo-router";
+import { Stack, usePathname } from "expo-router";
 import { useEffect } from "react";
 import { StatusBar } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -16,17 +16,21 @@ import "../global.css";
 
 function AppContent() {
   const theme = useTheme();
+  const pathname = usePathname();
 
   useEffect(() => {
     void initializeRemoteConfig();
   }, []);
 
+  const statusBarStyle =
+    pathname === "/login" ? "light-content" : theme.barStyle;
 
   return (
     <>
       <StatusBar
-        backgroundColor={theme.background}
-        barStyle={theme.barStyle}
+        barStyle={statusBarStyle}
+        backgroundColor="transparent"
+        translucent
       />
 
       <AuthProvider>

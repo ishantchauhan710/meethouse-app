@@ -1,4 +1,5 @@
 import { useTheme } from "@/src/providers/ThemeProvider";
+import clsx from "clsx";
 import React from "react";
 import { ActivityIndicator } from "react-native";
 import Pressable from "./Pressable";
@@ -8,31 +9,27 @@ type ButtonVariant =
   | "primary"
   | "secondary"
   | "outline"
-  | "ghost";
+  | "ghost"
+  | "custom";
 
 interface ButtonProps {
   children: React.ReactNode;
-
   onPress?: () => void;
-
   variant?: ButtonVariant;
-
   loading?: boolean;
   disabled?: boolean;
-
   className?: string;
+  textClassName?: string;
 }
 
 export default function Button({
   children,
   onPress,
-
   variant = "primary",
-
   loading = false,
   disabled = false,
-
   className = "",
+  textClassName = "",
 }: ButtonProps) {
   const theme = useTheme();
 
@@ -60,35 +57,63 @@ export default function Button({
       border: "transparent",
       text: theme.foreground,
     },
+
+    custom: {
+      bg: undefined,
+      border: undefined,
+      text: undefined,
+    },
   };
 
   const style = variants[variant];
 
-  const handlePress = async () => {
+  const handlePress = () => {
     if (disabled || loading) return;
     onPress?.();
   };
+
+  const isCustom = variant === "custom";
 
   return (
     <Pressable
       onPress={handlePress}
       disabled={disabled || loading}
-      className={`h-14 items-center justify-center rounded-sm active:scale-95 ${className}`}
-      style={{
-        backgroundColor: style.bg,
-        borderWidth: variant === "ghost" ? 0 : 1,
-        borderColor: style.border,
-        opacity: disabled ? 0.45 : 1,
-      }}
+      className={clsx(
+        "h-14 w-full items-center justify-center rounded-full",
+        className
+      )}
+      style={
+        isCustom
+          ? {
+              opacity: disabled ? 0.45 : 1,
+            }
+          : {
+              backgroundColor: style.bg,
+              borderWidth: variant === "ghost" ? 0 : 1,
+              borderColor: style.border,
+              opacity: disabled ? 0.45 : 1,
+            }
+      }
     >
       {loading ? (
-        <ActivityIndicator color={style.text} />
+        <ActivityIndicator
+          size="small"
+          color={isCustom ? theme.foreground : style.text}
+        />
       ) : (
         <Text
-          className="text-base font-semibold"
-          style={{
-            color: style.text,
-          }}
+          className={clsx(
+            "text-base font-semibold",
+            isCustom ? "" : "text-center",
+            textClassName
+          )}
+          style={
+            isCustom
+              ? undefined
+              : {
+                  color: style.text,
+                }
+          }
         >
           {children}
         </Text>

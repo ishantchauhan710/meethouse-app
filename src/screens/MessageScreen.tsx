@@ -4,7 +4,7 @@ import { Animated, FlatList } from "react-native";
 import ChatHeader from "../components/chat/ChatHeader";
 import MessageBubble from "../components/chat/MessageBubble";
 import MessageInput from "../components/chat/MessageInput";
-import AppScreen from "../components/ui/AppScreen";
+import AppScreen from "../components/ui/AppScreenOld";
 
 import { useKeyboardOffset } from "@/src/hooks/useKeyboardOffset";
 import { useChatStore } from "@/src/store/chat";
