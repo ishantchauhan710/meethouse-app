@@ -25,8 +25,8 @@ export default function ChatRequestCard({
   const user = received ? request.sender! : request.receiver!;
 
   return (
-    <View className="border-b border-black/[0.06] py-4">
-      <HStack align="center" gap="md">
+    <View className="py-3 border-b border-border">
+      <HStack align="start" gap="md">
         {/* Avatar */}
         <Image
           source={
@@ -35,90 +35,88 @@ export default function ChatRequestCard({
               : require("@/assets/images/avatar-placeholder.png")
           }
           style={{
-            width: 54,
-            height: 54,
-            borderRadius: 27,
+            width: 58,
+            height: 58,
+            borderRadius: 29,
           }}
           contentFit="cover"
         />
 
-        {/* Content */}
+        {/* Main content */}
         <VStack gap="xs" className="min-w-0 flex-1">
-          <HStack align="center" className="min-w-0">
+          {/* Name + time */}
+          <HStack align="center" className="min-w-0 pr-1">
             <Text
               numberOfLines={1}
-              className="flex-1 text-[15px] font-semibold tracking-[-0.25px] text-foreground"
+              className="flex-1 text-[16px] font-semibold tracking-[-0.3px] text-foreground"
             >
               {user.displayName}
             </Text>
 
-            <Text className="ml-2 text-[11px] font-medium text-muted-foreground">
+            <Text className="ml-2 text-[11px] text-muted-foreground/70">
               {getRelativeTime(request.createdAt?.toDate())}
             </Text>
           </HStack>
 
-          <Text
-            numberOfLines={1}
-            className="text-[12px] font-medium text-muted-foreground"
-          >
-            {received
-              ? "Wants to connect with you"
-              : "Connection request sent"}
-          </Text>
-
-          {!!request.message && (
+          {/* Message */}
+          {request.message ? (
             <Text
-              numberOfLines={2}
-              className="pr-2 text-[13px] leading-[18px] text-foreground/70"
+              numberOfLines={3}
+              className="mt-0.5 pr-2 text-[14px] leading-[20px] text-foreground/75"
             >
               “{request.message}”
             </Text>
+          ) : (
+            <Text className="mt-0.5 text-[13px] text-muted-foreground">
+              {received ? "Wants to connect with you" : "Request sent"}
+            </Text>
+          )}
+
+          {/* Actions */}
+          {received ? (
+            <HStack align="center" gap="sm" className="mt-3">
+              {/* Accept */}
+              <Pressable
+                onPress={() => onAccept?.(request)}
+                className="h-10 flex-1 items-center justify-center rounded-full bg-primary active:opacity-80"
+                accessibilityRole="button"
+                accessibilityLabel="Accept request"
+              >
+                <HStack align="center" gap="xs">
+                  <Ionicons name="checkmark" size={16} color="#FFFFFF" />
+                  <Text className="text-[13px] font-semibold text-white">
+                    Accept
+                  </Text>
+                </HStack>
+              </Pressable>
+
+              {/* Decline */}
+              <Pressable
+                onPress={() => onDecline?.(request)}
+                className="h-10 w-10 items-center justify-center rounded-full bg-muted/70 active:opacity-60"
+                accessibilityRole="button"
+                accessibilityLabel="Decline request"
+              >
+                <Ionicons
+                  name="close"
+                  size={18}
+                  color="#71717A"
+                />
+              </Pressable>
+            </HStack>
+          ) : (
+            <Pressable
+              onPress={() => onCancel?.(request)}
+              className="mt-2 self-start px-0.5 py-1"
+              accessibilityRole="button"
+              accessibilityLabel="Cancel request"
+            >
+              <Text className="text-[12px] font-medium text-muted-foreground">
+                Cancel request
+              </Text>
+            </Pressable>
           )}
         </VStack>
-
-        {/* Actions */}
-        {received ? (
-          <HStack align="center" gap="xs">
-            {/* Decline */}
-            <Pressable
-              onPress={() => onDecline?.(request)}
-              className="h-9 w-9 items-center justify-center rounded-full bg-muted/60"
-              accessibilityRole="button"
-              accessibilityLabel="Decline request"
-            >
-              <Ionicons
-                name="close"
-                size={18}
-                color="#71717A"
-              />
-            </Pressable>
-
-            {/* Accept */}
-            <Pressable
-              onPress={() => onAccept?.(request)}
-              className="h-9 w-9 items-center justify-center rounded-full bg-primary"
-              accessibilityRole="button"
-              accessibilityLabel="Accept request"
-            >
-              <Ionicons
-                name="checkmark"
-                size={19}
-                color="#FFFFFF"
-              />
-            </Pressable>
-          </HStack>
-        ) : (
-          <Pressable
-            onPress={() => onCancel?.(request)}
-            className="rounded-full border border-black/[0.08] px-3 py-2"
-            accessibilityRole="button"
-            accessibilityLabel="Cancel request"
-          >
-            <Text className="text-[11px] font-semibold text-muted-foreground">
-              Cancel
-            </Text>
-          </Pressable>
-        )}
       </HStack>
     </View>
   );

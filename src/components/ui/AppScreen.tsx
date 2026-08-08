@@ -47,7 +47,7 @@ export default function AppScreen({
       className="flex-1"
       style={{ backgroundColor: theme.background }}
     >
-      <View className={`flex-1 ${padding ? "px-5 py-4" : ""}`}>
+      <View className={`flex-1 ${padding ? "px-4 py-4" : ""}`}>
         {/* Header */}
         {showHeader && (<View className="min-h-11">
           {showBackButton && (

@@ -7,7 +7,7 @@ export const lightTheme = {
   accentForeground: "#FFFFFF",
 
   /* App */
-  background: "#FAFAFC",
+  background: "#FFFFFF",
   foreground: "#18181B",
 
   card: "#FFFFFF",
