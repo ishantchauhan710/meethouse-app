@@ -22,6 +22,7 @@ export interface User {
     fcmToken?: string;
     accountStatus: AccountStatus;
     emailVerified: boolean;
+    accountVerified: boolean;
     profileCompleted: boolean;
     createdAt?: Timestamp;
     updatedAt?: Timestamp;

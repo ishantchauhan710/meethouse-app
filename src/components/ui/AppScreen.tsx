@@ -16,6 +16,7 @@ interface AppScreenProps {
   showBackButton?: boolean;
   padding?: boolean;
   scrollable?: boolean;
+  showHeader?: boolean;
   goBackPress?: () => void;
 }
 
@@ -25,6 +26,7 @@ export default function AppScreen({
   showBackButton = false,
   padding = true,
   scrollable = false,
+  showHeader = true,
   goBackPress,
 }: AppScreenProps) {
   const theme = useTheme();
@@ -47,7 +49,7 @@ export default function AppScreen({
     >
       <View className={`flex-1 ${padding ? "px-5 py-4" : ""}`}>
         {/* Header */}
-        <View className="min-h-11">
+        {showHeader && (<View className="min-h-11">
           {showBackButton && (
             <Pressable
               onPress={handleBackPress}
@@ -60,7 +62,7 @@ export default function AppScreen({
               />
             </Pressable>
           )}
-        </View>
+        </View>)}
 
         {scrollable ? (
           <ScrollView
