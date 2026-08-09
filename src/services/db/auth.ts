@@ -1,39 +1,44 @@
 import {
-    getAuth,
-    GoogleAuthProvider,
-    onAuthStateChanged,
-    signInWithCredential,
-    signInWithPhoneNumber,
-    signOut,
-    type ConfirmationResult,
+  getAuth,
+  GoogleAuthProvider,
+  onAuthStateChanged,
+  signInWithCredential,
+  signInWithPhoneNumber,
+  signOut,
+  type ConfirmationResult,
 } from "@react-native-firebase/auth";
 
 import {
-    GoogleSignin,
-    isSuccessResponse,
+  GoogleSignin,
+  isSuccessResponse,
 } from "@react-native-google-signin/google-signin";
 
 import { AuthUser } from "../../types/db";
 
 export async function loginWithGoogle(): Promise<AuthUser> {
-  await GoogleSignin.hasPlayServices();
+  try {
+    await GoogleSignin.hasPlayServices();
 
-  const response = await GoogleSignin.signIn();
+    const response = await GoogleSignin.signIn();
 
-  if (!isSuccessResponse(response)) {
-    throw new Error("Google sign in cancelled.");
+    if (!isSuccessResponse(response)) {
+      throw new Error("Google sign in cancelled.");
+    }
+
+    const credential = GoogleAuthProvider.credential(
+      response.data.idToken
+    );
+
+    const result = await signInWithCredential(
+      getAuth(),
+      credential
+    );
+
+    return result.user;
+  } catch (error) {
+    console.error("Google login error:", error);
+    throw error;
   }
-
-  const credential = GoogleAuthProvider.credential(
-    response.data.idToken
-  );
-
-  const result = await signInWithCredential(
-    getAuth(),
-    credential
-  );
-
-  return result.user;
 }
 
 export async function loginWithPhone(
