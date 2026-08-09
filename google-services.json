@@ -23,6 +23,14 @@
           }
         },
         {
+          "client_id": "455260022925-22egbuom9mrs65p6hf9qmnkukthgra4t.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.meethouse.app",
+            "certificate_hash": "b313fb454e2425683fd33c9ccd07e08be86dce87"
+          }
+        },
+        {
           "client_id": "455260022925-3g1j56h1lq5qfdmcrdmkprmgr7p4eg7i.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
@@ -39,19 +47,11 @@
           }
         },
         {
-          "client_id": "455260022925-98ac8d722h2i1tukqk2bo8shaulqo2c8.apps.googleusercontent.com",
+          "client_id": "455260022925-7ubb5fdc2olnj3tltl85c2u18p9e9qel.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.meethouse.app",
-            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
-          }
-        },
-        {
-          "client_id": "455260022925-fdel22bjbinuap8b89dd8n1v1ntsah3q.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.meethouse.app",
-            "certificate_hash": "b313fb454e2425683fd33c9ccd07e00be86dce87"
+            "certificate_hash": "5e8f16062ea3cd2c4a9d547876baa6f38cabf625"
           }
         },
         {
