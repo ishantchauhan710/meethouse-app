@@ -20,6 +20,15 @@ type MenuItemProps = {
     trailing?: React.ReactNode;
 };
 
+type SettingItem = Omit<MenuItemProps, "onPress"> & {
+    onPress: () => void;
+};
+
+type SettingsSection = {
+    title: string;
+    items: SettingItem[];
+};
+
 function MenuItem({
     icon,
     title,
@@ -82,7 +91,7 @@ export default function ProfileScreen() {
     const age = user?.age ? `, ${user.age}` : "";
 
     function openEditProfile() {
-        router.push("/profile/edit");
+        router.push("/edit-profile");
     }
 
     function openPremium() {
@@ -113,6 +122,73 @@ export default function ProfileScreen() {
         }
     }
 
+    const settings: SettingsSection[] = [
+        {
+            title: "Profile",
+            items: [
+                {
+                    icon: "person-outline",
+                    title: "Edit Profile",
+                    subtitle: "Photos, bio and personal details",
+                    onPress: openEditProfile,
+                },
+                {
+                    icon: "shield-checkmark-outline",
+                    title: "Selfie Verification",
+                    subtitle: "Verify your identity with a selfie",
+                    onPress: openVerification,
+                },
+            ],
+        },
+        {
+            title: "Connections",
+            items: [
+                {
+                    icon: "people-outline",
+                    title: "Sync Contacts",
+                    subtitle: "Find people you already know",
+                    onPress: openContactSync,
+                },
+                {
+                    icon: "ban-outline",
+                    title: "Block List",
+                    subtitle: "Manage people you've blocked",
+                    onPress: openBlockList,
+                },
+            ],
+        },
+        {
+            title: "Safety",
+            items: [
+                {
+                    icon: "heart-outline",
+                    title: "Crisis Support",
+                    subtitle: "Get help and support when you need it",
+                    onPress: openCrisisHotline,
+                },
+            ],
+        },
+        {
+            title: "Account",
+            items: [
+                {
+                    icon: "log-out-outline",
+                    title: "Log Out",
+                    subtitle: "Sign out of your account",
+                    onPress: handleLogout,
+                    danger: true,
+                    trailing: (
+                        <MaterialCommunityIcons
+                            name="logout-variant"
+                            size={21}
+                            color="#ef4444"
+                        />
+                    ),
+                },
+            ],
+        },
+    ];
+
     return (
         <AppScreen
             showHeader
@@ -129,7 +205,6 @@ export default function ProfileScreen() {
                     gap="md"
                     className="pt-2"
                 >
-                    {/* Avatar */}
                     <View className="relative">
                         <View className="overflow-hidden rounded-[68px]">
                             <Image
@@ -158,7 +233,6 @@ export default function ProfileScreen() {
                         </Pressable>
                     </View>
 
-                    {/* Name */}
                     <HStack
                         align="center"
                         gap="xs"
@@ -169,7 +243,7 @@ export default function ProfileScreen() {
                             {age}
                         </Text>
 
-                        {user?.isVerified && (
+                        {user?.accountVerified && (
                             <View className="h-[22px] w-[22px] items-center justify-center rounded-full bg-blue-500">
                                 <Ionicons
                                     name="checkmark"
@@ -179,22 +253,6 @@ export default function ProfileScreen() {
                             </View>
                         )}
                     </HStack>
-
-                    {/* Edit profile */}
-                    <Pressable
-                        onPress={openEditProfile}
-                        className="flex-row items-center rounded-full bg-muted px-4 py-2"
-                    >
-                        <Ionicons
-                            name="pencil-outline"
-                            size={15}
-                            color={theme.foreground}
-                        />
-
-                        <Text className="ml-1.5 text-[13px] font-semibold text-foreground">
-                            Edit profile
-                        </Text>
-                    </Pressable>
                 </VStack>
 
                 {/* Premium */}
@@ -215,11 +273,11 @@ export default function ProfileScreen() {
                         </View>
 
                         <View className="flex-1">
-                            <Text className="text-xl font-bold text-background">
+                            <Text className="text-xl font-bold text-neutral-50">
                                 Upgrade to Premium
                             </Text>
 
-                            <Text className="mt-1 text-sm text-background">
+                            <Text className="mt-1 text-sm text-neutral-200">
                                 Get more visibility and unlock premium features
                             </Text>
                         </View>
@@ -232,99 +290,28 @@ export default function ProfileScreen() {
                     </HStack>
                 </Pressable>
 
-                {/* Profile */}
-                <VStack
-                    gap="none"
-                    className="mt-9"
-                >
-                    <Text className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        Profile
-                    </Text>
+                {/* Settings */}
+                {settings.map((section) => (
+                    <VStack
+                        key={section.title}
+                        gap="none"
+                        className="mt-8"
+                    >
+                        <Text className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            {section.title}
+                        </Text>
 
-                    <MenuItem
-                        icon="person-outline"
-                        title="Edit Profile"
-                        subtitle="Photos, bio and personal details"
-                        onPress={openEditProfile}
-                    />
+                        {section.items.map((item, index) => (
+                            <View key={item.title}>
+                                <MenuItem {...item} />
 
-                    <View className="ml-[60px] h-px bg-border/50" />
-
-                    <MenuItem
-                        icon="shield-checkmark-outline"
-                        title="Selfie Verification"
-                        subtitle="Verify your identity with a selfie"
-                        onPress={openVerification}
-                    />
-                </VStack>
-
-                {/* Connections */}
-                <VStack
-                    gap="none"
-                    className="mt-8"
-                >
-                    <Text className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        Connections
-                    </Text>
-
-                    <MenuItem
-                        icon="people-outline"
-                        title="Sync Contacts"
-                        subtitle="Find people you already know"
-                        onPress={openContactSync}
-                    />
-
-                    <View className="ml-[60px] h-px bg-border/50" />
-
-                    <MenuItem
-                        icon="ban-outline"
-                        title="Block List"
-                        subtitle="Manage people you've blocked"
-                        onPress={openBlockList}
-                    />
-                </VStack>
-
-                {/* Safety */}
-                <VStack
-                    gap="none"
-                    className="mt-8"
-                >
-                    <Text className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        Safety
-                    </Text>
-
-                    <MenuItem
-                        icon="heart-outline"
-                        title="Crisis Support"
-                        subtitle="Get help and support when you need it"
-                        onPress={openCrisisHotline}
-                    />
-                </VStack>
-
-                {/* Account */}
-                <VStack
-                    gap="none"
-                    className="mt-8"
-                >
-                    <Text className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
-                        Account
-                    </Text>
-
-                    <MenuItem
-                        icon="log-out-outline"
-                        title="Log Out"
-                        subtitle="Sign out of your account"
-                        onPress={handleLogout}
-                        danger
-                        trailing={
-                            <MaterialCommunityIcons
-                                name="logout-variant"
-                                size={21}
-                                color="#ef4444"
-                            />
-                        }
-                    />
-                </VStack>
+                                {index < section.items.length - 1 && (
+                                    <View className="ml-[60px] h-px bg-border/50" />
+                                )}
+                            </View>
+                        ))}
+                    </VStack>
+                ))}
 
                 {/* Footer */}
                 <Text className="mt-10 text-center text-[12px] text-muted-foreground/60">

@@ -12,6 +12,7 @@ import {
   where,
 } from "@react-native-firebase/firestore";
 
+import { useUserStore } from "@/src/store/user";
 import { User } from "../../types/db";
 
 const db = getFirestore();
@@ -115,6 +116,7 @@ export async function updateUser(
     }
   );
 
+  // Update repository cache
   const cached = userCache.get(id);
 
   if (cached) {
@@ -123,7 +125,11 @@ export async function updateUser(
       ...data,
     });
   }
+
+  // Update Zustand store
+  useUserStore.getState().updateUser(data);
 }
+
 
 export async function userExists(
   id: string

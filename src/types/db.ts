@@ -11,6 +11,7 @@ export interface User {
     uid: string;
     displayName: string;
     age: number;
+    dateOfBirth?: string;
     bio: string;
     interests: Interest[];
     lookingFor: LookingFor[];

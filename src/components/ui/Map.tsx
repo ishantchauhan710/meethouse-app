@@ -116,7 +116,7 @@ export default function Map({
       loadingBackgroundColor={theme.background}
 
       // Keep map light
-      userInterfaceStyle="light"
+      userInterfaceStyle="dark"
 
       // Android
       moveOnMarkerPress={true}

@@ -40,7 +40,7 @@ export default function AppLayout() {
                 tabBarShowLabel: false,
 
                 tabBarStyle: {
-                    height: 68,
+                    height: 70,
 
                     backgroundColor: "#111116",
 
@@ -48,7 +48,7 @@ export default function AppLayout() {
                     borderTopColor: "#24242B",
 
                     paddingTop: 8,
-                    paddingBottom: 8,
+                    paddingBottom: 0,
 
                     shadowColor: "#000",
                     shadowOffset: {

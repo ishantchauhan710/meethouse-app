@@ -3,12 +3,13 @@ import { User } from "@/src/types/db";
 import { Ionicons } from "@expo/vector-icons";
 import React, { forwardRef } from "react";
 import { Image, ScrollView, View } from "react-native";
+
 import AppBottomSheet, {
     AppBottomSheetRef,
 } from "../ui/AppBottomSheet";
 import Button from "../ui/Button";
 import Pressable from "../ui/Pressable";
-import { VStack } from "../ui/Stack";
+import { HStack, VStack } from "../ui/Stack";
 import Text from "../ui/Text";
 
 interface Props {
@@ -19,130 +20,278 @@ interface Props {
     onClose?: () => void;
 }
 
-const UserProfileBottomSheet = forwardRef<AppBottomSheetRef, Props>(
-    ({ user, distance, disableChat = false, onChat = () => { }, onClose = () => { } }, ref) => {
+const UserProfileBottomSheet = forwardRef<
+    AppBottomSheetRef,
+    Props
+>(
+    (
+        {
+            user,
+            distance,
+            disableChat = false,
+            onChat = () => {},
+            onClose = () => {},
+        },
+        ref,
+    ) => {
         const theme = useTheme();
+
         return (
-            <AppBottomSheet ref={ref} minHeight={720}>
+            <AppBottomSheet
+                ref={ref}
+                onClose={onClose}
+            >
                 {!user ? (
-                    <View className="items-center py-16">
-                        <Text>No profile selected.</Text>
+                    <View className="items-center justify-center py-16">
+                        <View className="mb-4 h-14 w-14 items-center justify-center rounded-full bg-muted">
+                            <Ionicons
+                                name="person-outline"
+                                size={24}
+                                color={theme.mutedForeground}
+                            />
+                        </View>
+
+                        <Text className="text-base font-semibold text-foreground">
+                            No profile selected
+                        </Text>
+
+                        <Text className="mt-1 text-sm text-muted-foreground">
+                            Select a profile to view their details.
+                        </Text>
                     </View>
                 ) : (
-                    <ScrollView
-                        showsVerticalScrollIndicator={false}
-                        contentContainerStyle={{ paddingBottom: 24 }}
-                    >
-                        <VStack gap="sm">
-
-                            {/* Hero Image */}
-                            <View className="overflow-hidden rounded-md mb-4 relative">
+                    <View className="flex-1">
+                        <ScrollView
+                            showsVerticalScrollIndicator={false}
+                            contentContainerStyle={{
+                                paddingBottom: disableChat
+                                    ? 24
+                                    : 100,
+                            }}
+                        >
+                            {/* Hero */}
+                            <View className="relative overflow-hidden rounded-[28px]">
                                 <Image
-                                    source={{ uri: user.profilePictureUrl }}
-                                    className="h-72 w-full bg-neutral-200"
+                                    source={{
+                                        uri: user.profilePictureUrl,
+                                    }}
+                                    className="h-[420px] w-full bg-muted"
                                     resizeMode="cover"
                                 />
-                                <View className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-black/50 to-transparent" />
-                                {user.emailVerified && (
-                                    <View className="absolute right-3 top-3 rounded-full bg-white p-1.5 shadow-sm">
+
+                                {/* Image gradient */}
+                                <View
+                                    className="absolute bottom-0 left-0 right-0 h-36"
+                                    style={{
+                                        backgroundColor:
+                                            "rgba(0,0,0,0.28)",
+                                    }}
+                                />
+
+                                {/* Close */}
+                                <Pressable
+                                    onPress={onClose}
+                                    className="absolute left-4 top-4 h-10 w-10 items-center justify-center rounded-full bg-black/40"
+                                >
+                                    <Ionicons
+                                        name="close"
+                                        size={22}
+                                        color="white"
+                                    />
+                                </Pressable>
+
+                                {/* Verified */}
+                                {user.accountVerified && (
+                                    <View className="absolute right-4 top-4 flex-row items-center rounded-full bg-white px-3 py-1.5">
                                         <Ionicons
                                             name="checkmark-circle"
-                                            size={20}
-                                            color="#22C55E"
+                                            size={17}
+                                            color="#3B82F6"
                                         />
+
+                                        <Text className="ml-1 text-xs font-semibold text-neutral-800">
+                                            Verified
+                                        </Text>
                                     </View>
                                 )}
-                            </View>
 
-                            {/* Name + Meta */}
-                            <View>
-                                <Text className="text-3xl font-bold text-neutral-900">
-                                    {user.displayName}
-                                </Text>
-                                <Text className="text-base text-neutral-500">
-                                    {user.age} • {user.occupation}
-                                </Text>
-                                <View className="mt-1 self-start rounded-full bg-neutral-100 px-2.5 py-0.5">
-                                    <Text className="text-xs font-medium text-neutral-700">
+                                {/* Distance */}
+                                <View className="absolute bottom-4 left-4 flex-row items-center rounded-full bg-black/45 px-3 py-1.5">
+                                    <Ionicons
+                                        name="location-outline"
+                                        size={14}
+                                        color="white"
+                                    />
+
+                                    <Text className="ml-1 text-xs font-medium text-white">
                                         {distance} away
                                     </Text>
                                 </View>
                             </View>
 
-                            {/* Looking For */}
-                            {!!user.lookingFor.length && (
-                                <View className="flex-row flex-wrap mt-2">
-                                    {user.lookingFor.map((item) => (
-                                        <View
-                                            key={item}
-                                            className="rounded-full px-3 py-1 mr-2 mb-2 shadow-sm border border-border"
-                                        >
-                                            <Text className="text-xs font-semibold text-neutral-800">
-                                                {item}
+                            {/* Name */}
+                            <VStack
+                                gap="xs"
+                                className="mt-5"
+                            >
+                                <HStack
+                                    align="center"
+                                    gap="xs"
+                                >
+                                    <Text className="text-[30px] font-bold tracking-[-0.6px] text-foreground">
+                                        {user.displayName}
+                                    </Text>
+
+                                    {user.accountVerified && (
+                                        <Ionicons
+                                            name="checkmark-circle"
+                                            size={21}
+                                            color="#3B82F6"
+                                        />
+                                    )}
+                                </HStack>
+
+                                <HStack
+                                    align="center"
+                                    gap="xs"
+                                >
+                                    <Text className="text-[15px] text-muted-foreground">
+                                        {user.age}
+                                    </Text>
+
+                                    {user.occupation && (
+                                        <>
+                                            <View className="h-1 w-1 rounded-full bg-muted-foreground" />
+
+                                            <Text className="text-[15px] text-muted-foreground">
+                                                {user.occupation}
                                             </Text>
-                                        </View>
-                                    ))}
-                                </View>
+                                        </>
+                                    )}
+                                </HStack>
+                            </VStack>
+
+                            {/* Looking For */}
+                            {!!user.lookingFor?.length && (
+                                <VStack
+                                    gap="sm"
+                                    className="mt-7"
+                                >
+                                    <Text className="text-[15px] font-bold text-foreground">
+                                        Looking for
+                                    </Text>
+
+                                    <View className="flex-row flex-wrap">
+                                        {user.lookingFor.map(
+                                            (item) => (
+                                                <View
+                                                    key={item}
+                                                    className="mb-2 mr-2 rounded-full border border-border bg-muted px-4 py-2"
+                                                >
+                                                    <Text className="text-[13px] font-medium text-foreground">
+                                                        {item}
+                                                    </Text>
+                                                </View>
+                                            ),
+                                        )}
+                                    </View>
+                                </VStack>
                             )}
 
-                            {/* Bio */}
+                            {/* About */}
                             {!!user.bio && (
-                                <>
-                                    <Text className="text-base font-semibold mt-3 mb-1">About</Text>
-                                    <Text className="text-sm leading-6 text-neutral-700 mb-4">
+                                <VStack
+                                    gap="sm"
+                                    className="mt-6"
+                                >
+                                    <Text className="text-[15px] font-bold text-foreground">
+                                        About
+                                    </Text>
+
+                                    <Text className="text-[15px] leading-6 text-muted-foreground">
                                         {user.bio}
                                     </Text>
-                                </>
+                                </VStack>
                             )}
 
                             {/* Interests */}
-                            {!!user.interests.length && (
-                                <>
-                                    <Text className="text-base font-semibold mb-1">Interests</Text>
-                                    <View className="flex-row flex-wrap">
-                                        {user.interests.map((interest) => (
-                                            <View
-                                                key={interest}
-                                                className="flex-row items-center rounded-lg px-3 py-1 mr-2 mb-2 bg-white shadow-sm"
-                                            >
-                                                <Ionicons
-                                                    name="star"
-                                                    size={14}
-                                                    color={theme.accent}
-                                                    style={{ marginRight: 4 }}
-                                                />
-                                                <Text className="text-xs text-neutral-800">
-                                                    {interest}
-                                                </Text>
-                                            </View>
-                                        ))}
-                                    </View>
-                                </>
-                            )}
+                            {!!user.interests?.length && (
+                                <VStack
+                                    gap="sm"
+                                    className="mt-7"
+                                >
+                                    <Text className="text-[15px] font-bold text-foreground">
+                                        Interests
+                                    </Text>
 
-                            {/* Bottom Actions */}
-                            {<View className="flex-row items-center mt-6">
-                                <Pressable onPress={() => onClose()}>
-                                    <View className="mr-4 h-10 w-10 items-center justify-center rounded-full border border-neutral-300 bg-transparent">
-                                        <Ionicons name="close" size={20} color="#666" />
+                                    <View className="flex-row flex-wrap">
+                                        {user.interests.map(
+                                            (interest) => (
+                                                <View
+                                                    key={interest}
+                                                    className="mb-2 mr-2 flex-row items-center rounded-full border border-border bg-background px-4 py-2"
+                                                >
+                                                    <Ionicons
+                                                        name="heart-outline"
+                                                        size={14}
+                                                        color={
+                                                            theme.primary
+                                                        }
+                                                    />
+
+                                                    <Text className="ml-1.5 text-[13px] font-medium text-foreground">
+                                                        {interest}
+                                                    </Text>
+                                                </View>
+                                            ),
+                                        )}
                                     </View>
-                                </Pressable>
-                                {!disableChat && (
-                                    <View className="flex-1">
-                                        <Button onPress={onChat}>
+                                </VStack>
+                            )}
+                        </ScrollView>
+
+                        {/* Bottom Action */}
+                        {!disableChat && (
+                            <View
+                                className="absolute bottom-0 left-0 right-0 px-4 pb-4 pt-3"
+                                style={{
+                                    backgroundColor:
+                                        theme.background,
+                                    borderTopWidth: 1,
+                                    borderTopColor:
+                                        theme.border,
+                                }}
+                            >
+                                <Button
+                                    onPress={onChat}
+                                    className="h-14 rounded-full"
+                                >
+                                    <HStack
+                                        align="center"
+                                        justify="center"
+                                        gap="sm"
+                                    >
+                                        <Ionicons
+                                            name="chatbubble-ellipses"
+                                            size={19}
+                                            color="white"
+                                        />
+
+                                        <Text className="text-[15px] font-bold text-white">
                                             Send Chat Request
-                                        </Button>
-                                    </View>
-                                )}
-                            </View>}
-                        </VStack>
-                    </ScrollView>
+                                        </Text>
+                                    </HStack>
+                                </Button>
+                            </View>
+                        )}
+                    </View>
                 )}
             </AppBottomSheet>
         );
-    }
+    },
 );
 
-UserProfileBottomSheet.displayName = "UserProfileBottomSheet";
+UserProfileBottomSheet.displayName =
+    "UserProfileBottomSheet";
 
 export default UserProfileBottomSheet;
