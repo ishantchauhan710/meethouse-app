@@ -107,7 +107,7 @@ export default function ProfileScreen() {
     }
 
     function openVerification() {
-        router.push("/profile/selfie-verification");
+        router.push("/selfie-verification");
     }
 
     function openCrisisHotline() {
