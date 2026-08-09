@@ -43,9 +43,8 @@ function MenuItem({
             className="flex-row items-center py-4"
         >
             <View
-                className={`h-11 w-11 items-center justify-center rounded-full ${
-                    danger ? "bg-red-500/10" : "bg-muted"
-                }`}
+                className={`h-11 w-11 items-center justify-center rounded-full ${danger ? "bg-red-500/10" : "bg-muted"
+                    }`}
             >
                 <Ionicons
                     name={icon}
@@ -56,11 +55,10 @@ function MenuItem({
 
             <View className="ml-4 flex-1">
                 <Text
-                    className={`text-[16px] font-semibold ${
-                        danger
+                    className={`text-[16px] font-semibold ${danger
                             ? "text-red-500"
                             : "text-foreground"
-                    }`}
+                        }`}
                 >
                     {title}
                 </Text>
@@ -111,7 +109,7 @@ export default function ProfileScreen() {
     }
 
     function openCrisisHotline() {
-        router.push("/profile/crisis-hotline");
+        router.push("https://www.meethouse.in/crisis-hotline");
     }
 
     async function handleLogout() {
@@ -141,25 +139,14 @@ export default function ProfileScreen() {
             ],
         },
         {
-            title: "Connections",
+            title: "Connections & Safety",
             items: [
-                {
-                    icon: "people-outline",
-                    title: "Sync Contacts",
-                    subtitle: "Find people you already know",
-                    onPress: openContactSync,
-                },
                 {
                     icon: "ban-outline",
                     title: "Block List",
                     subtitle: "Manage people you've blocked",
                     onPress: openBlockList,
                 },
-            ],
-        },
-        {
-            title: "Safety",
-            items: [
                 {
                     icon: "heart-outline",
                     title: "Crisis Support",
