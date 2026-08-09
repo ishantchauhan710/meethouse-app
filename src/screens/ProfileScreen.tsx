@@ -97,7 +97,7 @@ export default function ProfileScreen() {
     }
 
     function openBlockList() {
-        router.push("/profile/block-list");
+        // router.push("/profile/block-list");
     }
 
     function openContactSync() {

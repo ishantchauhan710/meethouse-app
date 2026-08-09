@@ -91,8 +91,8 @@ export default function ChatListItem({
                     </Text>
 
                     {hasUnread && (
-                        <View className="ml-3 h-5 min-w-5 items-center justify-center rounded-full bg-foreground px-1.5">
-                            <Text className="text-[10px] font-bold text-background">
+                        <View className="ml-3 h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5">
+                            <Text className="text-[10px] font-bold text-white">
                                 {unread > 99 ? "99+" : unread}
                             </Text>
                         </View>

@@ -1,10 +1,38 @@
 import { useTheme } from "@/src/providers/ThemeProvider";
+import { useAuthStore } from "@/src/store/auth";
+import { useChatStore } from "@/src/store/chat";
+import { useChatRequestStore } from "@/src/store/chatRequest";
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { View } from "react-native";
 
 export default function AppLayout() {
     const theme = useTheme();
+
+    const authUser = useAuthStore(
+        (state) => state.authUser
+    );
+
+    const requests = useChatRequestStore(
+        (state) => state.requests
+    );
+
+    const chats = useChatStore(
+        (state) => state.chats
+    );
+
+    // Pending requests received by the current user
+    const receivedRequestsCount = requests.filter(
+        (request) =>
+            request.receiverId === authUser?.uid &&
+            request.status === "pending"
+    ).length;
+
+    // Number of chats that have unread messages
+    const unreadChatsCount = chats.filter(
+        (chat) =>
+            (chat.unreadCounts?.[authUser?.uid ?? ""] ?? 0) > 0
+    ).length;
 
     const tabIcon = (
         icon: keyof typeof Ionicons.glyphMap,
@@ -27,7 +55,11 @@ export default function AppLayout() {
                 <Ionicons
                     name={focused ? focusedIcon : icon}
                     size={27}
-                    color={focused ? "#FF5C7A" : "#777783"}
+                    color={
+                        focused
+                            ? "#FF5C7A"
+                            : "#777783"
+                    }
                 />
             </View>
         );
@@ -78,13 +110,30 @@ export default function AppLayout() {
                 tabBarInactiveTintColor: "#777783",
 
                 tabBarHideOnKeyboard: true,
+
+                tabBarBadgeStyle: {
+                    backgroundColor: "#FF3B6B",
+                    color: "#FFFFFF",
+                    fontSize: 10,
+                    fontWeight: "700",
+                    minWidth: 18,
+                    height: 18,
+                    lineHeight: 18,
+                    borderRadius: 9,
+                    paddingHorizontal: 4,
+                    top: -2,
+                    right: -2,
+                },
             }}
         >
             <Tabs.Screen
                 name="home"
                 options={{
                     title: "Discover",
-                    tabBarIcon: tabIcon("map-outline", "map"),
+                    tabBarIcon: tabIcon(
+                        "map-outline",
+                        "map",
+                    ),
                 }}
             />
 
@@ -92,7 +141,17 @@ export default function AppLayout() {
                 name="requests"
                 options={{
                     title: "Likes",
-                    tabBarIcon: tabIcon("heart-outline", "heart"),
+                    tabBarIcon: tabIcon(
+                        "heart-outline",
+                        "heart",
+                    ),
+
+                    tabBarBadge:
+                        receivedRequestsCount > 0
+                            ? receivedRequestsCount > 99
+                                ? "99+"
+                                : receivedRequestsCount
+                            : undefined,
                 }}
             />
 
@@ -104,6 +163,13 @@ export default function AppLayout() {
                         "chatbubble-ellipses-outline",
                         "chatbubble-ellipses",
                     ),
+
+                    tabBarBadge:
+                        unreadChatsCount > 0
+                            ? unreadChatsCount > 99
+                                ? "99+"
+                                : unreadChatsCount
+                            : undefined,
                 }}
             />
 
@@ -111,7 +177,10 @@ export default function AppLayout() {
                 name="profile"
                 options={{
                     title: "Profile",
-                    tabBarIcon: tabIcon("person-outline", "person"),
+                    tabBarIcon: tabIcon(
+                        "person-outline",
+                        "person",
+                    ),
                 }}
             />
         </Tabs>

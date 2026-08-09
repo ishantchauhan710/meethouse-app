@@ -8,9 +8,8 @@ import { usePresenceStore } from "@/src/store/presence";
 import { User } from "@/src/types/db";
 
 import LiveLocationSheet from "../sheets/LiveLocationSheet";
-import {
-    AppBottomSheetRef,
-} from "../ui/AppBottomSheet";
+import UserProfileBottomSheet from "../sheets/UserProfileBottomSheet";
+import { AppBottomSheetRef } from "../ui/AppBottomSheet";
 import Pressable from "../ui/Pressable";
 import Text from "../ui/Text";
 import UserAvatar from "./UserAvatar";
@@ -27,10 +26,15 @@ export default function ChatHeader({
     chatId,
 }: Props) {
     const router = useRouter();
+
     const locationSheetRef = useRef<AppBottomSheetRef>(null);
+    const profileSheetRef = useRef<AppBottomSheetRef>(null);
 
     const presence = usePresenceStore(
-        (state) => (user?.id ? state.users[user.id] : undefined)
+        (state) =>
+            user?.id
+                ? state.users[user.id]
+                : undefined,
     );
 
     const online = presence?.online ?? false;
@@ -47,7 +51,7 @@ export default function ChatHeader({
     return (
         <>
             <View className="border-b border-border">
-                <View className="flex-row items-center px-4 py-4 mt-8">
+                <View className="mt-8 flex-row items-center px-4 py-4">
                     {/* Back */}
                     <Pressable
                         onPress={() => router.back()}
@@ -61,49 +65,54 @@ export default function ChatHeader({
                     </Pressable>
 
                     {/* Profile */}
-                    <View className="relative">
-                        <UserAvatar
-                            image={user?.profilePictureUrl}
-                            size={46}
-                            userId={user?.id}
-                        />
-
-                        {online && (
-                            <View className="absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 border-background bg-green-500" />
-                        )}
-                    </View>
-
-                    {/* User info */}
-                    <View className="ml-3 flex-1">
-                        <Text
-                            numberOfLines={1}
-                            className="text-[16px] font-semibold leading-5"
-                        >
-                            {user?.displayName || "Unknown"}
-                        </Text>
-
-                        <View className="mt-0.5 flex-row items-center">
-                            {typing ? (
-                                <>
-                                    <View className="mr-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
-                                    <Text className="text-[12px] font-medium text-primary">
-                                        Typing...
-                                    </Text>
-                                </>
-                            ) : online ? (
-                                <>
-                                    <View className="mr-1.5 h-1.5 w-1.5 rounded-full bg-green-500" />
-                                    <Text className="text-[12px] font-medium text-green-600">
-                                        Active now
-                                    </Text>
-                                </>
-                            ) : (
-                                <Text className="text-[12px] text-neutral-500">
-                                    {status}
-                                </Text>
-                            )}
+                    <Pressable
+                        onPress={() =>
+                            profileSheetRef.current?.present()
+                        }
+                        className="flex-1 flex-row items-center"
+                    >
+                        <View className="relative">
+                            <UserAvatar
+                                image={user?.profilePictureUrl}
+                                size={46}
+                                // userId={user?.id}
+                            />
                         </View>
-                    </View>
+
+                        {/* User info */}
+                        <View className="ml-3 flex-1">
+                            <Text
+                                numberOfLines={1}
+                                className="text-[16px] font-semibold leading-5"
+                            >
+                                {user?.displayName || "Unknown"}
+                            </Text>
+
+                            <View className="mt-0.5 flex-row items-center">
+                                {typing ? (
+                                    <>
+                                        <View className="mr-1.5 h-1.5 w-1.5 rounded-full bg-primary" />
+
+                                        <Text className="text-[12px] font-medium text-primary">
+                                            Typing...
+                                        </Text>
+                                    </>
+                                ) : online ? (
+                                    <>
+                                        <View className="mr-1.5 h-1.5 w-1.5 rounded-full bg-green-500" />
+
+                                        <Text className="text-[12px] font-medium text-green-600">
+                                            Active now
+                                        </Text>
+                                    </>
+                                ) : (
+                                    <Text className="text-[12px] text-neutral-500">
+                                        {status}
+                                    </Text>
+                                )}
+                            </View>
+                        </View>
+                    </Pressable>
 
                     {/* Location */}
                     <Pressable
@@ -121,11 +130,25 @@ export default function ChatHeader({
                 </View>
             </View>
 
+            {/* User Profile */}
+            <UserProfileBottomSheet
+                ref={profileSheetRef}
+                user={user}
+                distance="Nearby"
+                disableChat
+                onClose={() =>
+                    profileSheetRef.current?.dismiss()
+                }
+            />
+
+            {/* Live Location */}
             <LiveLocationSheet
                 ref={locationSheetRef}
                 onOpen={() => {
                     if (chatId) {
-                        router.push(`/live-location/${chatId}`);
+                        router.push(
+                            `/live-location/${chatId}`,
+                        );
                     }
                 }}
             />
