@@ -1,8 +1,16 @@
 import { showError, showSuccess } from "@/src/lib/toast";
+
 import { chatRequestRepository } from "@/src/repository";
+
 import { User } from "@/src/types/db";
+
 import * as Location from "expo-location";
-import { useEffect, useState } from "react";
+
+import {
+    useEffect,
+    useState,
+} from "react";
+
 import {
     Linking,
 } from "react-native";
@@ -12,6 +20,7 @@ type Props = {
     loadingLocation: boolean;
     permissionGranted: boolean | null;
     requestPermission: () => Promise<void>;
+    refreshLocation: () => Promise<void>;
 };
 
 export function useHomeLocation({
@@ -19,11 +28,21 @@ export function useHomeLocation({
     loadingLocation,
     permissionGranted,
     requestPermission,
+    refreshLocation,
 }: Props) {
-    const [initialLocationLoading, setInitialLocationLoading] =
-        useState(true);
+    const [
+        initialLocationLoading,
+        setInitialLocationLoading,
+    ] = useState(true);
 
-    const [refreshing, setRefreshing] = useState(false);
+    const [
+        refreshing,
+        setRefreshing,
+    ] = useState(false);
+
+    // --------------------------------------------------
+    // Initial loading state
+    // --------------------------------------------------
 
     useEffect(() => {
         if (permissionGranted === false) {
@@ -39,6 +58,10 @@ export function useHomeLocation({
         loading,
         loadingLocation,
     ]);
+
+    // --------------------------------------------------
+    // Send chat request
+    // --------------------------------------------------
 
     const sendChatRequest = async (
         user: User,
@@ -57,32 +80,43 @@ export function useHomeLocation({
                 error
             );
 
-            showError("An unknown error occurred");
-        }
-    };
-
-    const handleLocationPermission = async () => {
-        try {
-            const { status } =
-                await Location.getForegroundPermissionsAsync();
-
-            if (status === "denied") {
-                await Linking.openSettings();
-                return;
-            }
-
-            await requestPermission();
-        } catch (error) {
-            console.error(
-                "Failed to handle location permission:",
-                error
-            );
-
             showError(
-                "Couldn't access location settings"
+                "An unknown error occurred"
             );
         }
     };
+
+    // --------------------------------------------------
+    // Location permission
+    // --------------------------------------------------
+
+    const handleLocationPermission =
+        async () => {
+            try {
+                const { status } =
+                    await Location.getForegroundPermissionsAsync();
+
+                if (status === "denied") {
+                    await Linking.openSettings();
+                    return;
+                }
+
+                await requestPermission();
+            } catch (error) {
+                console.error(
+                    "Failed to handle location permission:",
+                    error
+                );
+
+                showError(
+                    "Couldn't access location settings"
+                );
+            }
+        };
+
+    // --------------------------------------------------
+    // Manual refresh
+    // --------------------------------------------------
 
     const handleRefresh = async () => {
         if (refreshing) {
@@ -92,7 +126,7 @@ export function useHomeLocation({
         try {
             setRefreshing(true);
 
-            await requestPermission();
+            await refreshLocation();
         } catch (error) {
             console.error(
                 "Failed to refresh nearby users:",

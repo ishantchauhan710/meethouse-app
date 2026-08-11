@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
 import { View } from "react-native";
 
 import InitialLocationLoader from "../components/home/InitialLocationLoader";
@@ -7,10 +8,10 @@ import NearbyUsersHeader from "../components/home/NearbyUsersHeader";
 import LocationPermissionSheet from "../components/sheets/LocationPermissionSheet";
 import Map from "../components/ui/Map";
 
+import { useHomeLocation } from "../hooks/home/useHomeLocation";
 import { useMapRegion } from "../hooks/useMapRegion";
 import { useUserLocation } from "../hooks/useUserLocation";
 
-import { useHomeLocation } from "../hooks/home/useHomeLocation";
 import { UserLocation } from "../types/db";
 
 export default function HomeScreen() {
@@ -23,6 +24,7 @@ export default function HomeScreen() {
         permissionGranted,
         requestPermission,
         lastFetched,
+        refreshLocation,
     } = useUserLocation();
 
     const { region, setRegion } = useMapRegion(location);
@@ -38,10 +40,26 @@ export default function HomeScreen() {
         loadingLocation,
         permissionGranted,
         requestPermission,
+        refreshLocation,
     });
 
     const [selectedUserLocation, setSelectedUserLocation] =
         useState<UserLocation | null>(null);
+
+    /**
+     * Refresh location whenever Home comes into focus.
+     *
+     * Do NOT include refreshLocation in the dependency array
+     * because useCurrentLocation currently returns a new
+     * refreshLocation function on every render.
+     */
+    useFocusEffect(
+        useCallback(() => {
+            if (permissionGranted === true) {
+                void refreshLocation();
+            }
+        }, [permissionGranted])
+    );
 
     return (
         <View className="flex-1">

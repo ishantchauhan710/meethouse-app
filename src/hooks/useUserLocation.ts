@@ -2,13 +2,17 @@ import { geohashForLocation } from "geofire-common";
 import { useEffect, useState } from "react";
 
 import { userLocationRepository } from "../repository";
+
 import {
     getLocationRefreshInterval,
     getNearbyRadius,
 } from "../services/remoteConfig";
+
 import { useUserStore } from "../store/user";
+
 import { LocationData } from "../types/app";
 import { UserLocation } from "../types/db";
+
 import { useCurrentLocation } from "./useCurrentLocation";
 
 export function useUserLocation() {
@@ -30,9 +34,11 @@ export function useUserLocation() {
     const [currentUserLocation, setCurrentUserLocation] =
         useState<UserLocation | null>(null);
 
-    const [loadingLocation, setLoadingLocation] = useState(false);
+    const [loadingLocation, setLoadingLocation] =
+        useState(false);
 
-    const [nearbyUsers, setNearbyUsers] = useState<UserLocation[]>([]);
+    const [nearbyUsers, setNearbyUsers] =
+        useState<UserLocation[]>([]);
 
     const [lastFetched, setLastFetched] =
         useState<Date | undefined>(undefined);
@@ -41,7 +47,8 @@ export function useUserLocation() {
         uid: string,
         location: LocationData
     ) {
-        const currentUser = useUserStore.getState().user;
+        const currentUser =
+            useUserStore.getState().user;
 
         if (!currentUser || currentUser.id !== uid) {
             return;
@@ -59,7 +66,7 @@ export function useUserLocation() {
             user: currentUser,
         };
 
-        // Show location immediately on the map
+        // Update map immediately
         setCurrentUserLocation(userLocation);
 
         // Upload to database
@@ -71,7 +78,10 @@ export function useUserLocation() {
         setLastFetched(new Date());
     }
 
-    // Initial location
+    // --------------------------------------------------
+    // Initial / changed location
+    // --------------------------------------------------
+
     useEffect(() => {
         let cancelled = false;
 
@@ -83,7 +93,10 @@ export function useUserLocation() {
             try {
                 setLoadingLocation(true);
 
-                await updateLocation(user.id, location);
+                await updateLocation(
+                    user.id,
+                    location
+                );
             } catch (error) {
                 console.error(
                     "Failed to initialize location:",
@@ -103,7 +116,10 @@ export function useUserLocation() {
         };
     }, [user, location]);
 
+    // --------------------------------------------------
     // Background location updates
+    // --------------------------------------------------
+
     useEffect(() => {
         if (!user || !permissionGranted) {
             stopWatching();
@@ -137,9 +153,16 @@ export function useUserLocation() {
             cancelled = true;
             stopWatching();
         };
-    }, [user, permissionGranted, interval]);
+    }, [
+        user,
+        permissionGranted,
+        interval,
+    ]);
 
+    // --------------------------------------------------
     // Nearby users
+    // --------------------------------------------------
+
     useEffect(() => {
         if (!currentUserLocation) {
             setNearbyUsers([]);
@@ -148,8 +171,10 @@ export function useUserLocation() {
 
         return userLocationRepository.watchNearbyUsers(
             {
-                latitude: currentUserLocation.latitude,
-                longitude: currentUserLocation.longitude,
+                latitude:
+                    currentUserLocation.latitude,
+                longitude:
+                    currentUserLocation.longitude,
             },
             nearbyRadius * 1000,
             (users) => {
@@ -162,17 +187,23 @@ export function useUserLocation() {
                 );
             }
         );
-    }, [currentUserLocation, nearbyRadius]);
+    }, [
+        currentUserLocation,
+        nearbyRadius,
+    ]);
 
     return {
         location,
         loading,
         loadingLocation,
         permissionGranted,
+
         refreshLocation,
+
         currentUserLocation,
         nearbyUsers,
         lastFetched,
+
         requestPermission,
     };
 }

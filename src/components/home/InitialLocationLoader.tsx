@@ -18,11 +18,11 @@ const LOADING_MESSAGES = [
         description: "Checking who's around you",
     },
     {
-        title: "Almost there",
+        title: "Rendering your map",
         description: "Preparing your nearby map",
     },
     {
-        title: "Taking a little longer",
+        title: "Almost there",
         description: "Hang tight, we're almost ready",
     },
 ];
@@ -47,7 +47,7 @@ export default function InitialLocationLoader({
                     LOADING_MESSAGES.length - 1
                 )
             );
-        }, 2500);
+        }, 3000);
 
         return () => clearInterval(interval);
     }, [visible]);
