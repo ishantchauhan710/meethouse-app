@@ -67,7 +67,7 @@ export default function InitialLocationLoader({
             }}
         >
             <View
-                className="w-[230px] items-center rounded-3xl bg-white px-7 py-7"
+                className="w-2xl items-center rounded-3xl bg-white px-7 py-7"
                 style={{
                     shadowColor: "#000",
                     shadowOffset: {
