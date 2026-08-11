@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 
 import { userLocationRepository } from "../repository";
 import {
-  getLocationRefreshInterval,
-  getNearbyRadius,
+    getLocationRefreshInterval,
+    getNearbyRadius,
 } from "../services/remoteConfig";
 import { useUserStore } from "../store/user";
 import { LocationData } from "../types/app";
@@ -30,9 +30,12 @@ export function useUserLocation() {
     const [currentUserLocation, setCurrentUserLocation] =
         useState<UserLocation | null>(null);
 
+    const [loadingLocation, setLoadingLocation] = useState(false);
+
     const [nearbyUsers, setNearbyUsers] = useState<UserLocation[]>([]);
 
-    const [lastFetched, setLastFetched] = useState<Date | undefined>(undefined);
+    const [lastFetched, setLastFetched] =
+        useState<Date | undefined>(undefined);
 
     async function updateLocation(
         uid: string,
@@ -44,12 +47,7 @@ export function useUserLocation() {
             return;
         }
 
-        await userLocationRepository.updateUserLocation(
-            uid,
-            location
-        );
-
-        setCurrentUserLocation({
+        const userLocation: UserLocation = {
             id: uid,
             userId: uid,
             latitude: location.latitude,
@@ -59,22 +57,53 @@ export function useUserLocation() {
                 location.longitude,
             ]),
             user: currentUser,
-        });
+        };
 
-        // Location was successfully uploaded/fetched
+        // Show location immediately on the map
+        setCurrentUserLocation(userLocation);
+
+        // Upload to database
+        await userLocationRepository.updateUserLocation(
+            uid,
+            location
+        );
+
         setLastFetched(new Date());
     }
 
-    // Initial upload
+    // Initial location
     useEffect(() => {
-        if (!user || !location) {
-            return;
+        let cancelled = false;
+
+        async function initializeLocation() {
+            if (!user || !location) {
+                return;
+            }
+
+            try {
+                setLoadingLocation(true);
+
+                await updateLocation(user.id, location);
+            } catch (error) {
+                console.error(
+                    "Failed to initialize location:",
+                    error
+                );
+            } finally {
+                if (!cancelled) {
+                    setLoadingLocation(false);
+                }
+            }
         }
 
-        void updateLocation(user.id, location);
+        void initializeLocation();
+
+        return () => {
+            cancelled = true;
+        };
     }, [user, location]);
 
-    // Background updates
+    // Background location updates
     useEffect(() => {
         if (!user || !permissionGranted) {
             stopWatching();
@@ -90,7 +119,17 @@ export function useUserLocation() {
                     return;
                 }
 
-                await updateLocation(user.id, location);
+                try {
+                    await updateLocation(
+                        user.id,
+                        location
+                    );
+                } catch (error) {
+                    console.error(
+                        "Failed to update location:",
+                        error
+                    );
+                }
             }
         );
 
@@ -103,6 +142,7 @@ export function useUserLocation() {
     // Nearby users
     useEffect(() => {
         if (!currentUserLocation) {
+            setNearbyUsers([]);
             return;
         }
 
@@ -127,6 +167,7 @@ export function useUserLocation() {
     return {
         location,
         loading,
+        loadingLocation,
         permissionGranted,
         refreshLocation,
         currentUserLocation,
