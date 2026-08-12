@@ -19,6 +19,7 @@ import { User, UserLocation } from "../types/db";
 import { getMapRegion } from "../util/location";
 import { showError, showSuccess } from "../util/toast";
 
+
 export default function HomeScreen() {
 
   const LOCATION_REFRESH_INTERVAL = getLocationRefreshInterval();

@@ -23,23 +23,24 @@ export async function initializeRemoteConfig() {
 }
 
 export function getLocationRefreshInterval() {
-    return (
-        Number(
-            getValue(
-                remoteConfig,
-                "location_refresh_interval"
-            ).asString()
-        ) || 5
-    );
+    const value = Number(
+        getValue(
+            remoteConfig,
+            "location_refresh_interval"
+        ).asString()
+    ) || 5
+
+    return value * 1000
 }
 
 export function getNearbyRadius() {
-    return (
+    const value =
         Number(
             getValue(
                 remoteConfig,
                 "nearby_radius"
             ).asString()
-        ) || 500
-    );
+        ) || 5;
+
+    return value;
 }
