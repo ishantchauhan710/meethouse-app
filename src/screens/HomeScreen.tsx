@@ -11,6 +11,7 @@ import { locationService } from "../services";
 import {
   LocationStatus,
 } from "../services/location";
+import { getLocationRefreshInterval, getNearbyRadius } from "../services/remoteConfig";
 import { useAuthStore } from "../store/auth";
 import { useUserStore } from "../store/user";
 import { LocationData } from "../types/app";
@@ -18,9 +19,10 @@ import { User, UserLocation } from "../types/db";
 import { getMapRegion } from "../util/location";
 import { showError, showSuccess } from "../util/toast";
 
-const LOCATION_REFRESH_INTERVAL = 60 * 1000;
-
 export default function HomeScreen() {
+
+  const LOCATION_REFRESH_INTERVAL = getLocationRefreshInterval();
+  const NEARBY_RADIUS_KM = getNearbyRadius();
 
   // User UID
   const { authUser } = useAuthStore(
@@ -376,8 +378,6 @@ export default function HomeScreen() {
       latitude,
       longitude,
     };
-
-    const NEARBY_RADIUS_KM = 1;
 
     const unsubscribe =
       userLocationRepository.watchNearbyUsers(
