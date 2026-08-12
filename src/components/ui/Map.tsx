@@ -3,21 +3,15 @@ import { UserLocation } from "@/src/types/db";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRef } from "react";
 import {
-    Image,
-    Pressable,
-    StyleSheet,
-    Text,
-    View,
+  Pressable,
+  StyleSheet,
+  View
 } from "react-native";
 import MapView, {
-    Marker,
-    PROVIDER_GOOGLE,
-    Region,
+  PROVIDER_GOOGLE,
+  Region
 } from "react-native-maps";
-
-// -----------------------------------------------------------------------------
-// Constants
-// -----------------------------------------------------------------------------
+import UserMarker from "./UserMarker";
 
 const CURRENT_USER_MARKER_SIZE = 64;
 const CURRENT_USER_BORDER_WIDTH = 3;
@@ -32,10 +26,6 @@ const CURRENT_LOCATION_DELTA = {
 
 const CURRENT_LOCATION_ANIMATION_DURATION = 500;
 
-// -----------------------------------------------------------------------------
-// Types
-// -----------------------------------------------------------------------------
-
 interface MapProps {
   region: Region;
   currentUserLocation?: UserLocation | null;
@@ -43,70 +33,6 @@ interface MapProps {
   onRegionChangeComplete?: (region: Region) => void;
   onItemSelected: (userLocation: UserLocation) => void;
 }
-
-interface UserMarkerProps {
-  userLocation: UserLocation;
-  label: string;
-  size: number;
-  borderWidth: number;
-  onItemSelected: (userLocation: UserLocation) => void;
-}
-
-// -----------------------------------------------------------------------------
-// User Marker
-// -----------------------------------------------------------------------------
-
-function UserMarker({
-  userLocation,
-  label,
-  size,
-  borderWidth,
-  onItemSelected,
-}: UserMarkerProps) {
-  const displayName = userLocation.user?.displayName || "";
-
-  const imageUri =
-    userLocation.user?.profilePictureUrl ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}`;
-
-  const handlePress = () => {
-    onItemSelected(userLocation);
-  };
-
-  return (
-    <Marker
-      coordinate={{
-        latitude: userLocation.latitude,
-        longitude: userLocation.longitude,
-      }}
-      anchor={{ x: 0.5, y: 0.5 }}
-      onPress={handlePress}
-    >
-      <View className="items-center pb-8">
-        <Image
-          source={{ uri: imageUri }}
-          className="border-white bg-gray-200"
-          style={{
-            width: size,
-            height: size,
-            borderRadius: size / 2,
-            borderWidth,
-          }}
-        />
-
-        <View className="mt-1 rounded-full bg-black/80 px-3 py-1">
-          <Text className="text-xs font-semibold text-white">
-            {label}
-          </Text>
-        </View>
-      </View>
-    </Marker>
-  );
-}
-
-// -----------------------------------------------------------------------------
-// Map
-// -----------------------------------------------------------------------------
 
 export default function Map({
   region,
@@ -180,6 +106,7 @@ export default function Map({
             size={NEARBY_USER_MARKER_SIZE}
             borderWidth={NEARBY_USER_BORDER_WIDTH}
             onItemSelected={onItemSelected}
+            distance={user.distance}
           />
         ))}
       </MapView>

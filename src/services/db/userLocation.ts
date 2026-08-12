@@ -114,13 +114,13 @@ export async function getNearbyUsers(
 }
 
 export function watchNearbyUsers(
-  latitude: number,
-  longitude: number,
+  currentLatitude: number,
+  currentLongitude: number,
   radiusInM: number,
   onChange: (users: UserLocation[]) => void
 ): () => void {
   const bounds = geohashQueryBounds(
-    [latitude, longitude],
+    [currentLatitude, currentLongitude],
     radiusInM
   );
 
@@ -137,9 +137,20 @@ export function watchNearbyUsers(
       });
     });
 
-    const populated = await populateUsers([
-      ...merged.values(),
-    ]);
+    const nearbyLocations = [...merged.values()].map((location) => {
+      const distanceInM =
+        distanceBetween(
+          [currentLatitude, currentLongitude],
+          [location.latitude, location.longitude]
+        ) * 1000;
+
+      return {
+        ...location,
+        distanceInM,
+      };
+    });
+
+    const populated = await populateUsers(nearbyLocations);
 
     onChange(populated);
   };
@@ -161,14 +172,17 @@ export function watchNearbyUsers(
           snapshot.forEach((doc) => {
             const location = doc.data() as UserLocation;
 
-            const distance =
+            const distanceInM =
               distanceBetween(
-                [latitude, longitude],
+                [currentLatitude, currentLongitude],
                 [location.latitude, location.longitude]
               ) * 1000;
 
-            if (distance <= radiusInM) {
-              locations.set(location.userId, location);
+            if (distanceInM <= radiusInM) {
+              locations.set(location.userId, {
+                ...location,
+                distance: distanceInM.toFixed(0).toString(),
+              });
             }
           });
 

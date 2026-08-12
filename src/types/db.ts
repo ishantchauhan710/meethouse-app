@@ -40,6 +40,7 @@ export type UserLocation = {
 
     // Local only (populated after joining with users collection)
     user?: User;
+    distance?: string; // Local only; Distance from current location in meters
 };
 
 export type ChatRequestStatus =

@@ -372,26 +372,12 @@ export default function HomeScreen() {
 
     const { latitude, longitude } = userLocation;
 
-    const previous = nearbyListenerLocation.current;
-
-    /*
-     * Don't recreate the nearby-users listener when
-     * the location has barely changed.
-     */
-    if (
-      previous &&
-      Math.abs(previous.latitude - latitude) < 0.0001 &&
-      Math.abs(previous.longitude - longitude) < 0.0001
-    ) {
-      return;
-    }
-
     nearbyListenerLocation.current = {
       latitude,
       longitude,
     };
 
-    const NEARBY_RADIUS_KM = 0.5;
+    const NEARBY_RADIUS_KM = 1;
 
     const unsubscribe =
       userLocationRepository.watchNearbyUsers(
