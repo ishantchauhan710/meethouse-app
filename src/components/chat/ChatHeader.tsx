@@ -3,9 +3,9 @@ import { useRouter } from "expo-router";
 import { useRef } from "react";
 import { View } from "react-native";
 
-import { formatLastSeen } from "@/src/lib/date";
 import { usePresenceStore } from "@/src/store/presence";
 import { User } from "@/src/types/db";
+import { formatLastSeen } from "@/src/util/date";
 
 import LiveLocationSheet from "../sheets/LiveLocationSheet";
 import UserProfileBottomSheet from "../sheets/UserProfileBottomSheet";

@@ -3,7 +3,7 @@ import {
     PropsWithChildren,
     useContext,
 } from "react";
-import { lightTheme, Theme } from "../lib/theme";
+import { lightTheme, Theme } from "../util/theme";
 
 const ThemeContext = createContext<Theme>(lightTheme);
 

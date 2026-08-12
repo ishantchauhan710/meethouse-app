@@ -1,12 +1,7 @@
 import * as Linking from "expo-linking";
 import * as Location from "expo-location";
 import { geohashForLocation } from "geofire-common";
-
-export type LocationData = {
-  latitude: number;
-  longitude: number;
-  geohash?: string;
-};
+import { LocationData } from "../types/app";
 
 export type LocationStatus =
   | { success: true }

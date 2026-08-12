@@ -1,4 +1,4 @@
-import { lightTheme } from "@/src/lib/theme";
+import { lightTheme } from "@/src/util/theme";
 import { BaseToast, ErrorToast } from "react-native-toast-message";
 
 export const toastConfig = {

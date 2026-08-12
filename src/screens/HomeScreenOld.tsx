@@ -2,8 +2,8 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { View } from "react-native";
 
+import MeetCard from "../components/home/ChatCard";
 import InitialLocationLoader from "../components/home/InitialLocationLoader";
-import MeetCard from "../components/home/MeetCard";
 import NearbyUsersHeader from "../components/home/NearbyUsersHeader";
 import LocationPermissionSheet from "../components/sheets/LocationPermissionSheet";
 import Map from "../components/ui/Map";

@@ -1,17 +1,24 @@
 import { useFocusEffect } from "@react-navigation/native";
-import { useCallback, useRef, useState } from "react";
-import { Pressable, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { View } from "react-native";
 
-import Text from "../components/ui/Text";
-import { userLocationRepository } from "../repository";
+import ChatCard from "../components/home/ChatCard";
+import InitialLocationLoader from "../components/home/InitialLocationLoader";
+import NearbyUsersHeader from "../components/home/NearbyUsersHeader";
+import Map from "../components/ui/Map";
+import { chatRequestRepository, userLocationRepository } from "../repository";
 import { locationService } from "../services";
 import {
-  LocationData,
   LocationStatus,
 } from "../services/location";
 import { useAuthStore } from "../store/auth";
+import { useUserStore } from "../store/user";
+import { LocationData } from "../types/app";
+import { User, UserLocation } from "../types/db";
+import { getMapRegion } from "../util/location";
+import { showError, showSuccess } from "../util/toast";
 
-const LOCATION_REFRESH_INTERVAL = 6 * 1000;
+const LOCATION_REFRESH_INTERVAL = 60 * 1000;
 
 export default function HomeScreen() {
 
@@ -20,6 +27,9 @@ export default function HomeScreen() {
     (state) => state
   );
 
+  // User Profile
+  const { user } = useUserStore((state) => state);
+
   // User location coords
   const [location, setLocation] =
     useState<LocationData | null>(null);
@@ -27,6 +37,15 @@ export default function HomeScreen() {
   // Permission status
   const [locationStatus, setLocationStatus] =
     useState<LocationStatus | null>(null);
+
+  // User location in firestore but locally created, not fetched from firestore
+  const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
+
+  // Map's selected user location 
+  const [selectedUserLocation, setSelectedUserLocation] = useState<UserLocation | null>(null);
+
+  // Nearby users
+  const [nearbyUsers, setNearbyUsers] = useState<UserLocation[]>([]);
 
   // Loading states
   const [loading, setLoading] = useState(true);
@@ -84,6 +103,17 @@ export default function HomeScreen() {
         const now = new Date();
 
         setLocation(currentLocation);
+
+        // Create new user location locally instead of update + db fetch
+        setUserLocation({
+          id: now.toISOString(),
+          userId: authUser.uid,
+          latitude: currentLocation.latitude,
+          longitude: currentLocation.longitude,
+          geohash: currentLocation.geohash ?? "",
+          user: user!
+        })
+
         setLastUpdated(now);
         lastUpdatedRef.current = now;
       } catch (error) {
@@ -114,6 +144,7 @@ export default function HomeScreen() {
 
         if (!savedLocation) {
           setLocation(null);
+          setUserLocation(null);
           setLastUpdated(null);
           lastUpdatedRef.current = null;
           return null;
@@ -125,6 +156,16 @@ export default function HomeScreen() {
           longitude: savedLocation.longitude,
           geohash: savedLocation.geohash,
         });
+
+        // Create new user location locally instead of update + db fetch
+        setUserLocation({
+          id: new Date().toISOString(),
+          userId: authUser.uid,
+          latitude: savedLocation.latitude,
+          longitude: savedLocation.longitude,
+          geohash: savedLocation.geohash,
+          user: user!
+        })
 
         // Update timestamp
         let updatedAt: Date | null = null;
@@ -143,6 +184,7 @@ export default function HomeScreen() {
           error
         );
         setLocation(null);
+        setUserLocation(null);
         setLastUpdated(null);
         lastUpdatedRef.current = null;
         return null;
@@ -171,7 +213,7 @@ export default function HomeScreen() {
 
       // Location is fresh so no need to refresh
       if (age < LOCATION_REFRESH_INTERVAL) {
-        console.log(`[Location] Still fresh: ${Math.round(age / 1000 )}s old`);
+        console.log(`[Location] Still fresh: ${Math.round(age / 1000)}s old`);
         return;
       }
 
@@ -217,14 +259,16 @@ export default function HomeScreen() {
             return;
           }
 
-          // DB loading is finished so existing location can now be displayed while GPS refresh happens.
-          setLoading(false);
 
           // Check if location needs to be refreshed
           if (!updatedAt) {
             // No updatedAt means location was never saved so refresh it
             await refreshLiveLocation();
+            setLoading(false);
             return;
+          } else {
+            // DB loading is finished so existing location can now be displayed while GPS refresh happens.
+            setLoading(false);
           }
 
           const age = Date.now() - updatedAt.getTime();
@@ -283,96 +327,131 @@ export default function HomeScreen() {
     [refreshLiveLocation]
   );
 
+  // Region to plot user on map
+  const region = getMapRegion(location);
+
+  // Send chat request
+  const sendChatRequest = async (
+    user: User,
+    message: string
+  ) => {
+    try {
+      await chatRequestRepository.createChatRequest(
+        user.id,
+        message
+      );
+
+      showSuccess(
+        "Chat request sent"
+      );
+    } catch (error) {
+      console.error(
+        "Failed to send chat request:",
+        error
+      );
+
+      showError(
+        "An unknown error occurred"
+      );
+    }
+  }
+
+  // Watch nearby users
+
+  const nearbyListenerLocation =
+    useRef<{
+      latitude: number;
+      longitude: number;
+    } | null>(null);
+
+  useEffect(() => {
+    if (!userLocation) {
+      setNearbyUsers([]);
+      return;
+    }
+
+    const { latitude, longitude } = userLocation;
+
+    const previous = nearbyListenerLocation.current;
+
+    /*
+     * Don't recreate the nearby-users listener when
+     * the location has barely changed.
+     */
+    if (
+      previous &&
+      Math.abs(previous.latitude - latitude) < 0.0001 &&
+      Math.abs(previous.longitude - longitude) < 0.0001
+    ) {
+      return;
+    }
+
+    nearbyListenerLocation.current = {
+      latitude,
+      longitude,
+    };
+
+    const NEARBY_RADIUS_KM = 0.5;
+
+    const unsubscribe =
+      userLocationRepository.watchNearbyUsers(
+        {
+          latitude,
+          longitude,
+        },
+        NEARBY_RADIUS_KM * 1000,
+        (users) => {
+          setNearbyUsers(
+            users.filter(
+              (nearbyUser) =>
+                nearbyUser.userId !== userLocation.userId
+            )
+          );
+        }
+      );
+
+    return unsubscribe;
+  }, [userLocation]);
+
   return (
-    <View className="mt-20 flex-1 p-5">
-      {/*
-       * --------------------------------
-       * INITIAL DB LOADING
-       * --------------------------------
-       */}
-      {loading ? (
-        <Text>Loading last location...</Text>
-      ) : location ? (
-        <>
-          <Text>
-            Latitude: {location.latitude}
-          </Text>
+    <View className="flex-1">
 
-          <Text>
-            Longitude: {location.longitude}
-          </Text>
+      {/* MAP */}
+      <Map
+        region={region}
+        currentUserLocation={userLocation}
+        nearbyUsers={nearbyUsers}
+        onItemSelected={(userLocation) => { setSelectedUserLocation(userLocation) }}
+      />
 
-          <Text>
-            Geohash: {location.geohash}
-          </Text>
+      {/* LOADING LOCATION POPUP ON FIRST LOAD */}
+      <InitialLocationLoader
+        visible={loading && !location}
+      />
 
-          {lastUpdated && (
-            <Text className="mt-2">
-              Last updated:{" "}
-              {lastUpdated.toLocaleTimeString()}
-            </Text>
-          )}
-
-          {updating && (
-            <Text className="mt-2">
-              Updating location...
-            </Text>
-          )}
-
-          <Pressable
-            onPress={handleRefresh}
-            disabled={updating}
-            className="mt-5 rounded-xl bg-black px-5 py-3"
-          >
-            <Text className="text-center text-white">
-              {updating
-                ? "Updating..."
-                : "Refresh Location"}
-            </Text>
-          </Pressable>
-        </>
-      ) : (
-        /*
-         * --------------------------------
-         * NO SAVED LOCATION
-         * --------------------------------
-         */
-        <View>
-          <Text>No last location</Text>
-
-          {updating ? (
-            <Text className="mt-2">
-              Updating location...
-            </Text>
-          ) : locationStatus?.reason ===
-            "no_gps" ? (
-            <Text className="mt-2">
-              Please enable GPS
-            </Text>
-          ) : locationStatus?.reason ===
-            "settings" ? (
-            <Text className="mt-2">
-              Please enable location permission
-            </Text>
-          ) : (
-            <Text className="mt-2">
-              Unable to determine your location.
-            </Text>
-          )}
-
-          <Pressable
-            onPress={handleRefresh}
-            disabled={updating}
-            className="mt-5 rounded-xl bg-black px-5 py-3"
-          >
-            <Text className="text-center text-white">
-              {updating
-                ? "Updating..."
-                : "Try Again"}
-            </Text>
-          </Pressable>
+      {/* BOTTOM USER PROFILE CARD */}
+      {selectedUserLocation && (
+        <View className="absolute bottom-0 left-0 right-0 z-10">
+          <ChatCard
+            user={selectedUserLocation}
+            distance="33m"
+            onChatRequest={sendChatRequest}
+            onClose={() => setSelectedUserLocation(null)}
+          />
         </View>
       )}
+
+      {locationStatus?.success && (
+        <NearbyUsersHeader
+          count={
+            nearbyUsers.length
+          }
+          lastFetched={lastUpdated}
+          refreshing={updating}
+          onRefresh={handleRefresh}
+        />
+      )}
+
     </View>
   );
 }

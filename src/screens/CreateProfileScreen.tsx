@@ -6,12 +6,12 @@ import Step2 from "../components/create-profile/Step2";
 import Step3 from "../components/create-profile/Step3";
 import Step4 from "../components/create-profile/Step4";
 import AppScreen from "../components/ui/AppScreen";
-import { showError } from "../lib/toast";
 import { authRepository, userRepository } from "../repository";
 import { uploadProfilePhoto } from "../services/db/storage";
 import { useAuthStore } from "../store/auth";
 import { useUserStore } from "../store/user";
 import { Gender, Interest, LookingFor, Occupation } from "../types/app";
+import { showError } from "../util/toast";
 
 export default function CreateProfileScreen() {
   const { authUser } = useAuthStore();

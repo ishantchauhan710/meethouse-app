@@ -1,7 +1,7 @@
 import { HStack, VStack } from "@/src/components/ui/Stack";
 import Text from "@/src/components/ui/Text";
-import { getRelativeTime } from "@/src/lib/date";
 import { ChatRequest } from "@/src/types/db";
+import { getRelativeTime } from "@/src/util/date";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRef } from "react";

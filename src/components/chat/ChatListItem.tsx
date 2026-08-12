@@ -3,7 +3,7 @@ import { View } from "react-native";
 import Pressable from "../ui/Pressable";
 import Text from "../ui/Text";
 
-import { formatChatTime } from "@/src/lib/date";
+import { formatChatTime } from "@/src/util/date";
 import { Timestamp } from "@react-native-firebase/firestore";
 import UserAvatar from "./UserAvatar";
 
