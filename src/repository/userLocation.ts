@@ -35,3 +35,7 @@ export function watchNearbyUsers(
         onChange
     );
 }
+
+export async function getUserLocation(userId: string): Promise<UserLocation | null> {
+    return userLocationService.getUserLocation(userId);
+}

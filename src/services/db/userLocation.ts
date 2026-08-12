@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   endAt,
+  getDoc,
   getDocs,
   getFirestore,
   onSnapshot,
@@ -179,4 +180,18 @@ export function watchNearbyUsers(
   return () => {
     unsubscribes.forEach((unsubscribe) => unsubscribe());
   };
+}
+
+export async function getUserLocation(
+  userId: string
+): Promise<UserLocation | null> {
+  const snapshot = await getDoc(
+    doc(db, USER_LOCATIONS_COLLECTION, userId)
+  );
+
+  if (!snapshot.exists()) {
+    return null;
+  }
+
+  return snapshot.data() as UserLocation;
 }

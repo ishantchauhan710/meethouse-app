@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
-import MapView from "react-native-maps";
 
 import AppScreen from "@/src/components/ui/AppScreenOld";
-import { UserMarker } from "@/src/components/ui/Map";
 
-import { useMapRegion } from "@/src/hooks/useMapRegion";
 
 import {
     stopLocationWatcher,
     watchLocationByTime,
-} from "@/src/services/location";
+} from "@/src/services/locationOld";
 
 import {
     LiveLocation,
@@ -21,7 +18,6 @@ import {
 import { useAuthStore } from "@/src/store/auth";
 import { useUserStore } from "@/src/store/user";
 
-import { User } from "@/src/types/db";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { View } from "react-native";
 import { HStack, VStack } from "../components/ui/Stack";
@@ -43,8 +39,8 @@ export default function LiveLocationMapScreen({
 
     const myLocation = locations[uid] ?? null;
 
-    const { region, setRegion } =
-        useMapRegion(myLocation);
+    // const { region, setRegion } =
+    //     useMapRegion(myLocation);
 
     useEffect(() => {
         if (!user) return;
@@ -84,7 +80,7 @@ export default function LiveLocationMapScreen({
             scrollable={false}
         >
             <View className="flex-1">
-                <MapView
+                {/* <MapView
                     style={{ flex: 1 }}
                     region={region}
                     onRegionChangeComplete={setRegion}
@@ -121,7 +117,7 @@ export default function LiveLocationMapScreen({
                             onItemSelected={() => { }}
                         />
                     ))}
-                </MapView>
+                </MapView> */}
 
                 <View
                     pointerEvents="box-none"
