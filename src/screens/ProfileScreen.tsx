@@ -56,8 +56,8 @@ function MenuItem({
             <View className="ml-4 flex-1">
                 <Text
                     className={`text-lg font-semibold ${danger
-                            ? "text-red-500"
-                            : "text-foreground"
+                        ? "text-red-500"
+                        : "text-foreground"
                         }`}
                 >
                     {title}
@@ -80,6 +80,15 @@ function MenuItem({
         </Pressable>
     );
 }
+
+const COLORS = {
+    primary: "#E94B87",
+    primaryLight: "#FF8EAE",
+    champagne: "#F4D6A0",
+    danger: "#EF4444",
+    verified: "#3B82F6",
+};
+
 
 export default function ProfileScreen() {
     const { user } = useUserStore();
@@ -245,35 +254,51 @@ export default function ProfileScreen() {
                 {/* Premium */}
                 <Pressable
                     onPress={openPremium}
-                    className="mt-8 overflow-hidden rounded-3xl bg-foreground px-5 py-5"
+                    className="mt-7 overflow-hidden rounded-xl border border-[#E94B87]/20 bg-[#1D1420] px-5 py-5"
                 >
+                    {/* Decorative glow */}
+                    <View className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#E94B87]/10" />
+
                     <HStack
                         align="center"
                         gap="md"
                     >
-                        <View className="h-11 w-11 items-center justify-center rounded-full bg-white/10">
+                        {/* Crown */}
+                        <View className="h-12 w-12 items-center justify-center rounded-2xl bg-[#E94B87]/15">
                             <MaterialCommunityIcons
                                 name="crown"
-                                size={23}
-                                color="#fbbf24"
+                                size={24}
+                                color={COLORS.champagne}
                             />
                         </View>
 
+                        {/* Content */}
                         <View className="flex-1">
-                            <Text className="text-xl font-bold text-neutral-50">
-                                Upgrade to Premium
-                            </Text>
+                            <View className="flex-row items-center gap-2">
+                                <Text className="text-[16px] font-bold text-white">
+                                    Premium
+                                </Text>
 
-                            <Text className="mt-1 text-sm text-neutral-200">
-                                Get more visibility and unlock premium features
+                                <View className="rounded-full bg-[#E94B87]/15 px-2 py-0.5">
+                                    <Text className="text-[8px] font-bold tracking-wider text-[#FF8EAE]">
+                                        UPGRADE
+                                    </Text>
+                                </View>
+                            </View>
+
+                            <Text className="mt-1 text-[12px] leading-4 text-[#B7A9B9]">
+                                More visibility. More connections.
                             </Text>
                         </View>
 
-                        <Ionicons
-                            name="arrow-forward"
-                            size={21}
-                            color="white"
-                        />
+                        {/* Arrow */}
+                        <View className="h-9 w-9 items-center justify-center rounded-full bg-white/5">
+                            <Ionicons
+                                name="arrow-forward"
+                                size={17}
+                                color={COLORS.primaryLight}
+                            />
+                        </View>
                     </HStack>
                 </Pressable>
 

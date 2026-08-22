@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import AppScreen from "@/src/components/ui/AppScreenOld";
+import AppScreen from "@/src/components/ui/AppScreen";
 
 
 import {
@@ -76,7 +76,6 @@ export default function LiveLocationMapScreen({
 
     return (
         <AppScreen
-            noPadding
             scrollable={false}
         >
             <View className="flex-1">

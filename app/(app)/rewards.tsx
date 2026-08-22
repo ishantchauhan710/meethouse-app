@@ -1,5 +1,5 @@
-import RequestScreen from "@/src/screens/RequestScreen";
+import RewardsScreen from "@/src/screens/RewardsScreen";
 
 export default function Rewards() {
-    return <RequestScreen />
+    return <RewardsScreen />
 }

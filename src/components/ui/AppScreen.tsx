@@ -2,13 +2,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import React from "react";
 import {
-  ActivityIndicator,
-  ScrollView,
-  View,
+    ScrollView,
+    View
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "@/src/providers/ThemeProvider";
+import { Swing } from 'react-native-animated-spinkit';
 import Pressable from "./Pressable";
 import Text from "./Text";
 
@@ -131,10 +131,8 @@ export default function AppScreen({
                         backgroundColor: "rgba(0,0,0,0.25)",
                     }}
                 >
-                    <ActivityIndicator
-                        size="large"
-                        color={theme.primary}
-                    />
+                    <Swing size={48} color={theme.primary} />
+
                 </View>
             )}
         </View>

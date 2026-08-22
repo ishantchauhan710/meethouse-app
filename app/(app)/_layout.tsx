@@ -222,7 +222,7 @@ export default function AppLayout() {
                 options={{
                     title: "Rewards",
                     tabBarIcon:
-                        tabIcon("star-circle-outline", "star-circle")
+                        tabIcon("star-outline", "star")
                 }}
             />
 
