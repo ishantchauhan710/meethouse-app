@@ -2,9 +2,9 @@ import { useTheme } from "@/src/providers/ThemeProvider";
 import { useAuthStore } from "@/src/store/auth";
 import { useChatStore } from "@/src/store/chat";
 import { useChatRequestStore } from "@/src/store/chatRequest";
-import { Ionicons } from "@expo/vector-icons";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
-import { View } from "react-native";
+import { Image, View } from "react-native";
 
 export default function AppLayout() {
     const theme = useTheme();
@@ -21,22 +21,20 @@ export default function AppLayout() {
         (state) => state.chats
     );
 
-    // Pending requests received by the current user
     const receivedRequestsCount = requests.filter(
         (request) =>
             request.receiverId === authUser?.uid &&
             request.status === "pending"
     ).length;
 
-    // Number of chats that have unread messages
     const unreadChatsCount = chats.filter(
         (chat) =>
             (chat.unreadCounts?.[authUser?.uid ?? ""] ?? 0) > 0
     ).length;
 
     const tabIcon = (
-        icon: keyof typeof Ionicons.glyphMap,
-        focusedIcon: keyof typeof Ionicons.glyphMap,
+        icon: keyof typeof MaterialCommunityIcons.glyphMap,
+        focusedIcon: keyof typeof MaterialCommunityIcons.glyphMap,
     ) => {
         return ({ focused }: { color: string; focused: boolean }) => (
             <View
@@ -46,21 +44,71 @@ export default function AppLayout() {
                     borderRadius: 15,
                     alignItems: "center",
                     justifyContent: "center",
-
-                    backgroundColor: focused
-                        ? "rgba(255, 92, 122, 0.14)"
-                        : "transparent",
                 }}
             >
-                <Ionicons
+                <MaterialCommunityIcons
                     name={focused ? focusedIcon : icon}
-                    size={27}
-                    color={
-                        focused
-                            ? "#FF5C7A"
-                            : "#777783"
-                    }
+                    size={32}
+                    color={focused ? "#FFFFFF" : "#777783"}
                 />
+            </View>
+        );
+    };
+
+    const profileTabIcon = ({
+        focused,
+    }: {
+        focused: boolean;
+    }) => {
+        const photoURL = authUser?.photoURL;
+
+        return (
+            <View
+                style={{
+                    width: 40,
+                    height: 40,
+                    borderRadius: 20,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderWidth: focused ? 1 : 0,
+                    borderColor: "#FFFFFF",
+                }}
+            >
+                {photoURL ? (
+                    <Image
+                        source={{ uri: photoURL }}
+                        style={{
+                            width: 36,
+                            height: 36,
+                            borderRadius: 18,
+                        }}
+                    />
+                ) : (
+                    <View
+                        style={{
+                            width: 36,
+                            height: 36,
+                            borderRadius: 18,
+                            backgroundColor: "#24242B",
+                            alignItems: "center",
+                            justifyContent: "center",
+                        }}
+                    >
+                        <MaterialCommunityIcons
+                            name={
+                                focused
+                                    ? "account"
+                                    : "account-outline"
+                            }
+                            size={22}
+                            color={
+                                focused
+                                    ? "#FF5C7A"
+                                    : "#777783"
+                            }
+                        />
+                    </View>
+                )}
             </View>
         );
     };
@@ -72,23 +120,19 @@ export default function AppLayout() {
                 tabBarShowLabel: false,
 
                 tabBarStyle: {
-                    height: 70,
-
-                    backgroundColor: "#111116",
-
-                    borderTopWidth: 1,
-                    borderTopColor: "#24242B",
-
-                    paddingTop: 8,
-                    paddingBottom: 0,
-
-                    shadowColor: "#000",
-                    shadowOffset: {
-                        width: 0,
-                        height: -4,
-                    },
-                    shadowOpacity: 0.3,
-                    shadowRadius: 16,
+                    height: 60,
+                    backgroundColor: "#0A0A0D",
+                    borderTopWidth: 0,
+                    // borderTopColor: "#24242B",
+                    paddingTop: 4,
+                    // paddingBottom: 0,
+                    // shadowColor: "#000",
+                    // shadowOffset: {
+                    //     width: 0,
+                    //     height: -4,
+                    // },
+                    // shadowOpacity: 0.3,
+                    // shadowRadius: 16,
 
                     elevation: 12,
                 },
@@ -131,8 +175,8 @@ export default function AppLayout() {
                 options={{
                     title: "Discover",
                     tabBarIcon: tabIcon(
-                        "map-outline",
-                        "map",
+                        "map-marker-outline",
+                        "map-marker",
                     ),
                 }}
             />
@@ -160,8 +204,8 @@ export default function AppLayout() {
                 options={{
                     title: "Messages",
                     tabBarIcon: tabIcon(
-                        "chatbubble-ellipses-outline",
-                        "chatbubble-ellipses",
+                        "chat-outline",
+                        "chat",
                     ),
 
                     tabBarBadge:
@@ -174,13 +218,19 @@ export default function AppLayout() {
             />
 
             <Tabs.Screen
+                name="rewards"
+                options={{
+                    title: "Rewards",
+                    tabBarIcon:
+                        tabIcon("star-circle-outline", "star-circle")
+                }}
+            />
+
+            <Tabs.Screen
                 name="profile"
                 options={{
                     title: "Profile",
-                    tabBarIcon: tabIcon(
-                        "person-outline",
-                        "person",
-                    ),
+                    tabBarIcon: profileTabIcon,
                 }}
             />
         </Tabs>

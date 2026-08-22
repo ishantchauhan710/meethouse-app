@@ -55,7 +55,7 @@ function MenuItem({
 
             <View className="ml-4 flex-1">
                 <Text
-                    className={`text-[16px] font-semibold ${danger
+                    className={`text-lg font-semibold ${danger
                             ? "text-red-500"
                             : "text-foreground"
                         }`}
@@ -64,7 +64,7 @@ function MenuItem({
                 </Text>
 
                 {subtitle && (
-                    <Text className="mt-0.5 text-[13px] text-muted-foreground">
+                    <Text className="mt-0.5 text-sm text-muted-foreground">
                         {subtitle}
                     </Text>
                 )}
@@ -127,30 +127,30 @@ export default function ProfileScreen() {
                 {
                     icon: "person-outline",
                     title: "Edit Profile",
-                    subtitle: "Photos, bio and personal details",
+                    subtitle: "Photos, bio and personal details.",
                     onPress: openEditProfile,
                 },
-                {
-                    icon: "shield-checkmark-outline",
-                    title: "Selfie Verification",
-                    subtitle: "Verify your identity with a selfie",
-                    onPress: openVerification,
-                },
+                // {
+                //     icon: "shield-checkmark-outline",
+                //     title: "Selfie Verification",
+                //     subtitle: "Verify your identity with a selfie.",
+                //     onPress: openVerification,
+                // },
             ],
         },
         {
             title: "Connections & Safety",
             items: [
-                {
-                    icon: "ban-outline",
-                    title: "Block List",
-                    subtitle: "Manage people you've blocked",
-                    onPress: openBlockList,
-                },
+                // {
+                //     icon: "ban-outline",
+                //     title: "Block List",
+                //     subtitle: "Manage people you've blocked.",
+                //     onPress: openBlockList,
+                // },
                 {
                     icon: "heart-outline",
                     title: "Crisis Support",
-                    subtitle: "Get help and support when you need it",
+                    subtitle: "Get help and support when you need it.",
                     onPress: openCrisisHotline,
                 },
             ],
@@ -161,7 +161,7 @@ export default function ProfileScreen() {
                 {
                     icon: "log-out-outline",
                     title: "Log Out",
-                    subtitle: "Sign out of your account",
+                    subtitle: "Sign out of your account.",
                     onPress: handleLogout,
                     danger: true,
                     trailing: (
