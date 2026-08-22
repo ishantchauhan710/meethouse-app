@@ -2,6 +2,12 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+    * {
+        font-family: Poppins;
+    }
+}
+
 :root {
     /* Brand */
     --primary: #FF3B7F;
@@ -31,10 +37,9 @@
     --warning: #F59E0B;
     --danger: #EF4444;
 
-    /* Dating specific */
+    /* Dating */
     --online: #34C759;
     --offline: #A1A1AA;
-
     --verified: #3B82F6;
 
     --like: #FF3B7F;
@@ -71,7 +76,6 @@
     --green-light: #EAFBF0;
     --blue-light: #EEF5FF;
 
-    --overlay: rgba(0, 0, 0, .45);
-
+    --overlay: rgba(0, 0, 0, 0.45);
     --shadow: rgba(0, 0, 0, 0.08);
 }

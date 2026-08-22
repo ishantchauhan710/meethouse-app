@@ -5,9 +5,26 @@ module.exports = {
     "./app/**/*.{js,jsx,ts,tsx}",
     "./src/**/*.{js,jsx,ts,tsx}",
   ],
+
   presets: [require("nativewind/preset")],
+
   theme: {
     extend: {
+      // ─────────────────────────────────────
+      // Fonts
+      // ─────────────────────────────────────
+
+      fontFamily: {
+        sans: ["Poppins"],
+        medium: ["PoppinsMedium"],
+        semibold: ["PoppinsSemiBold"],
+        bold: ["PoppinsBold"],
+      },
+
+      // ─────────────────────────────────────
+      // Colors
+      // ─────────────────────────────────────
+
       colors: {
         // Brand
         primary: "var(--primary)",
@@ -81,12 +98,20 @@ module.exports = {
         overlay: "var(--overlay)",
       },
 
+      // ─────────────────────────────────────
+      // Shadows
+      // ─────────────────────────────────────
+
       boxShadow: {
         DEFAULT: "0 4px 16px var(--shadow)",
         sm: "0 2px 8px var(--shadow)",
         md: "0 6px 20px var(--shadow)",
         lg: "0 10px 30px var(--shadow)",
       },
+
+      // ─────────────────────────────────────
+      // Border Radius
+      // ─────────────────────────────────────
 
       borderRadius: {
         xs: "8px",
@@ -98,5 +123,6 @@ module.exports = {
       },
     },
   },
+
   plugins: [],
 };
