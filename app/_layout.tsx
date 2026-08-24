@@ -36,7 +36,7 @@ function AppContent() {
   }, []);
 
   const statusBarStyle =
-    pathname === "/login"
+    ["/login", "/premium","/home"].includes(pathname)
       ? "light-content"
       : theme.barStyle;
 

@@ -1,4 +1,5 @@
 import { UserLocation } from "@/src/types/db";
+import { formatDistance } from "@/src/util/location";
 import { Image, View } from "react-native";
 import { Marker } from "react-native-maps";
 import Text from "./Text";
@@ -57,7 +58,7 @@ export default function UserMarker({
                         {label}
                     </Text>
                     {distance && <Text className="text-xs text-center text-muted scale-[0.9]">
-                        {distance}m away
+                        {formatDistance(distance)}
                     </Text>}
                 </View>
             </View>

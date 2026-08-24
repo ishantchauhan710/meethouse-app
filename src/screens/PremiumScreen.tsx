@@ -1,11 +1,10 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 
 import Pressable from "../components/ui/Pressable";
-import Text from "../components/ui/Text";
 
 type PlanId = "weekly" | "monthly" | "quarterly";
 
@@ -34,9 +33,11 @@ const COLORS = {
 
     champagne: "#F4D6A0",
 
-    text: "#FFF8FC",
-    textMuted: "#AFA4B5",
-    textDim: "#716778",
+    // Text hierarchy
+    text: "#FFF9FC",
+    textSecondary: "#D6CDD8",
+    textMuted: "#AFA4B3",
+    textDim: "#827687",
 
     white: "#FFFFFF",
 };
@@ -95,7 +96,7 @@ function BenefitItem({ benefit }: { benefit: Benefit }) {
                 />
             </View>
 
-            <Text className="ml-3 text-[15px] text-[#D8CFDB]">
+            <Text className="ml-3 text-[15px] font-medium text-[#D6CDD8]">
                 {benefit.text}
             </Text>
         </View>
@@ -114,19 +115,17 @@ function PlanCard({
     return (
         <Pressable
             onPress={onPress}
-            className={`w-40 rounded-2xl border px-4 py-4 ${
-                selected
+            className={`w-40 rounded-2xl border px-4 py-4 ${selected
                     ? "border-[#E94B87] bg-[#E94B87]/15"
                     : "border-[#2B2235] bg-[#18131F]"
-            }`}
+                }`}
         >
             <View className="flex-row items-center justify-between">
                 <Text
-                    className={`text-xs font-semibold ${
-                        selected
-                            ? "text-[#FF9BBC]"
-                            : "text-[#AFA4B5]"
-                    }`}
+                    className={`text-xs font-semibold ${selected
+                            ? "text-[#FF9FBC]"
+                            : "text-[#B7ACBA]"
+                        }`}
                 >
                     {plan.title}
                 </Text>
@@ -142,28 +141,26 @@ function PlanCard({
                 )}
             </View>
 
-            <Text className="mt-3 text-2xl font-bold text-[#FFF8FC]">
+            <Text className="mt-3 text-2xl font-bold text-[#FFF9FC]">
                 {plan.price}
             </Text>
 
-            <Text className="mt-0.5 text-xs text-[#8E8393]">
+            <Text className="mt-0.5 text-xs font-medium text-[#958A9A]">
                 {plan.subtitle}
             </Text>
 
             {plan.badge && (
                 <View
-                    className={`mt-3 self-start rounded-full px-2.5 py-1 ${
-                        plan.id === "quarterly"
-                            ? "bg-[#F4D6A0]/15"
-                            : "bg-[#E94B87]/10"
-                    }`}
+                    className={`mt-3 self-start rounded-full px-2.5 py-1 ${plan.id === "quarterly"
+                            ? "bg-[#F4D6A0EE]"
+                            : "bg-[#E94B87EE]"
+                        }`}
                 >
                     <Text
-                        className={`text-[8px] font-bold tracking-wide ${
-                            plan.id === "quarterly"
+                        className={`text-[8px] font-bold tracking-wide ${plan.id === "quarterly"
                                 ? "text-[#F4D6A0]"
                                 : "text-[#FF7EAB]"
-                        }`}
+                            }`}
                     >
                         {plan.badge}
                     </Text>
@@ -182,114 +179,117 @@ export default function PremiumScreen() {
     );
 
     return (
-        <View className="flex-1 bg-[#0D0A12] px-6 py-10">
-            {/* Header */}
-            <View className="mb-2 flex-row justify-end">
-                <Pressable
-                    className="h-10 w-10 items-center justify-center rounded-full border border-[#2B2235] bg-[#18131F]"
-                    onPress={() => router.back()}
-                >
-                    <MaterialCommunityIcons
-                        name="close"
-                        size={19}
-                        color={COLORS.textMuted}
-                    />
-                </Pressable>
-            </View>
-
-            {/* Hero */}
-            <View className="items-center">
-                <View className="mb-2 h-24 w-24 items-center justify-center rounded-full bg-[#E94B87]/10">
-                    <MaterialCommunityIcons
-                        name="crown"
-                        size={58}
-                        color={COLORS.champagne}
-                    />
+        <ScrollView showsVerticalScrollIndicator={false} className="bg-[#0D0A12]">
+            <View className="flex-1 bg-[#0D0A12] px-6 py-10">
+                {/* Header */}
+                <View className="mb-2 flex-row justify-end">
+                    <Pressable
+                        className="h-10 w-10 items-center justify-center rounded-full border border-[#2B2235] bg-[#18131F]"
+                        onPress={() => router.back()}
+                    >
+                        <MaterialCommunityIcons
+                            name="close"
+                            size={19}
+                            color={COLORS.textMuted}
+                        />
+                    </Pressable>
                 </View>
 
-                <Text className="mt-2 text-center text-[30px] font-bold leading-9 text-[#FFF8FC]">
-                    Unlock the
-                </Text>
+                {/* Hero */}
+                <View className="items-center">
+                    <View className="mb-2 h-24 w-24 items-center justify-center rounded-full bg-[#E94B87]/10">
+                        <MaterialCommunityIcons
+                            name="crown"
+                            size={58}
+                            color={COLORS.champagne}
+                        />
+                    </View>
 
-                <Text className="text-center text-[30px] font-bold leading-9 text-[#FF7EAB]">
-                    Premium Experience
-                </Text>
+                    <Text className="mt-2 text-center text-[30px] font-bold leading-9 text-[#FFF9FC]">
+                        Unlock the
+                    </Text>
 
-                <Text className="mt-2 text-center text-sm text-[#8E8393]">
-                    Connect more. Discover more. Experience more.
-                </Text>
-            </View>
+                    <Text className="text-center text-[30px] font-bold leading-9 text-[#FF8FAF]">
+                        Premium Experience
+                    </Text>
 
-            {/* Benefits */}
-            <View className="mt-6 gap-3">
-                {BENEFITS.map((benefit) => (
-                    <BenefitItem
-                        key={benefit.text}
-                        benefit={benefit}
-                    />
-                ))}
-            </View>
+                    <Text className="mt-2 text-center text-sm leading-5 text-[#AFA4B3]">
+                        Connect more. Discover more. Experience more.
+                    </Text>
+                </View>
 
-            {/* Plans */}
-            <View className="mt-7">
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerClassName="gap-3"
-                >
-                    {PLANS.map((plan) => (
-                        <PlanCard
-                            key={plan.id}
-                            plan={plan}
-                            selected={selectedPlan === plan.id}
-                            onPress={() => setSelectedPlan(plan.id)}
+                {/* Benefits */}
+                <View className="mt-6 gap-3">
+                    {BENEFITS.map((benefit) => (
+                        <BenefitItem
+                            key={benefit.text}
+                            benefit={benefit}
                         />
                     ))}
-                </ScrollView>
+                </View>
+
+                {/* Plans */}
+                <View className="mt-7">
+                    <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerClassName="gap-3"
+                    >
+                        {PLANS.map((plan) => (
+                            <PlanCard
+                                key={plan.id}
+                                plan={plan}
+                                selected={selectedPlan === plan.id}
+                                onPress={() => setSelectedPlan(plan.id)}
+                            />
+                        ))}
+                    </ScrollView>
+                </View>
+
+                {/* Trial */}
+                <View className="mt-5 flex-row items-center justify-center">
+                    <MaterialCommunityIcons
+                        name="gift-outline"
+                        size={16}
+                        color={COLORS.champagne}
+                    />
+
+                    <Text className="ml-2 text-xs font-semibold text-[#D8CED9]">
+                        3 days free trial
+                    </Text>
+                </View>
+
+                {/* CTA */}
+                <Pressable className="mt-5 h-14 items-center justify-center rounded-full bg-[#E94B87]">
+                    <Text className="text-base font-bold text-white">
+                        Continue with {selectedPlanDetails?.title}
+                    </Text>
+                </Pressable>
+
+                {/* Cancellation */}
+                <Text className="mt-3 text-center text-xs text-[#827687]">
+                    No commitment. Cancel anytime.
+                </Text>
+
+                {/* Footer */}
+                <View className="mt-5 flex-row items-center justify-center gap-4">
+                    <Text className="text-xs font-medium text-[#827687]">
+                        Terms of Use
+                    </Text>
+
+                    <View className="h-1 w-1 rounded-full bg-[#3B3043]" />
+
+                    <Text className="text-xs font-medium text-[#827687]">
+                        Restore Purchase
+                    </Text>
+
+                    <View className="h-1 w-1 rounded-full bg-[#3B3043]" />
+
+                    <Text className="text-xs font-medium text-[#827687]">
+                        Privacy Policy
+                    </Text>
+                </View>
             </View>
-
-            {/* Trial */}
-            <View className="mt-5 flex-row items-center justify-center">
-                <MaterialCommunityIcons
-                    name="gift-outline"
-                    size={16}
-                    color={COLORS.champagne}
-                />
-
-                <Text className="ml-2 text-xs font-medium text-[#C8BDCB]">
-                    3 days free trial
-                </Text>
-            </View>
-
-            {/* CTA */}
-            <Pressable className="mt-5 h-14 items-center justify-center rounded-full bg-[#E94B87]">
-                <Text className="text-base font-bold text-white">
-                    Continue with {selectedPlanDetails?.title}
-                </Text>
-            </Pressable>
-
-            <Text className="mt-3 text-center text-xs text-[#716778]">
-                No commitment. Cancel anytime.
-            </Text>
-
-            {/* Footer */}
-            <View className="mt-5 flex-row items-center justify-center gap-4">
-                <Text className="text-xs text-[#716778]">
-                    Terms of Use
-                </Text>
-
-                <View className="h-1 w-1 rounded-full bg-[#3B3043]" />
-
-                <Text className="text-xs text-[#716778]">
-                    Restore Purchase
-                </Text>
-
-                <View className="h-1 w-1 rounded-full bg-[#3B3043]" />
-
-                <Text className="text-xs text-[#716778]">
-                    Privacy Policy
-                </Text>
-            </View>
-        </View>
+        </ScrollView>
     );
 }

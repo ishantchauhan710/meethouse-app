@@ -218,7 +218,7 @@ export default function EditProfileScreen() {
                                 className="self-center"
                             >
                                 <View className="relative">
-                                    <View className="h-32 w-32 overflow-hidden rounded-full bg-muted">
+                                    <View className="h-32 w-32 overflow-hidden rounded-full bg-muted border border-border">
                                         <Image
                                             source={
                                                 photo

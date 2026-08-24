@@ -1,7 +1,7 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { View } from "react-native";
+import { Text as NativeText, View } from "react-native";
 
 import AppScreen from "../components/ui/AppScreen";
 import Pressable from "../components/ui/Pressable";
@@ -202,7 +202,7 @@ export default function ProfileScreen() {
                     className="pt-2"
                 >
                     <View className="relative">
-                        <View className="overflow-hidden rounded-[68px]">
+                        <View className="overflow-hidden rounded-full border border-border">
                             <Image
                                 source={
                                     user?.profilePictureUrl
@@ -254,54 +254,51 @@ export default function ProfileScreen() {
                 {/* Premium */}
                 <Pressable
                     onPress={openPremium}
-                    className="mt-7 overflow-hidden rounded-xl border border-[#E94B87]/20 bg-[#1D1420] px-5 py-5"
+                    className="mt-7 overflow-hidden rounded-2xl border border-[#F4D6A0]/20 bg-[#18131F] px-5 py-5"
                 >
                     {/* Decorative glow */}
-                    <View className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#E94B87]/10" />
+                    <View className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#F4D6A0]/10" />
 
-                    <HStack
-                        align="center"
-                        gap="md"
-                    >
+                    <HStack align="center" gap="md">
                         {/* Crown */}
-                        <View className="h-12 w-12 items-center justify-center rounded-2xl bg-[#E94B87]/15">
+                        <View className="h-12 w-12 items-center justify-center rounded-2xl bg-[#E94B87]/10">
                             <MaterialCommunityIcons
                                 name="crown"
                                 size={24}
-                                color={COLORS.champagne}
+                                color="#F4D6A0"
                             />
                         </View>
 
                         {/* Content */}
                         <View className="flex-1">
                             <View className="flex-row items-center gap-2">
-                                <Text className="text-[16px] font-bold text-white">
+                                <NativeText className="text-[16px] font-bold text-[#FFF9FC]">
                                     Premium
-                                </Text>
+                                </NativeText>
 
-                                <View className="rounded-full bg-[#E94B87]/15 px-2 py-0.5">
-                                    <Text className="text-[8px] font-bold tracking-wider text-[#FF8EAE]">
+                                <View className="rounded-full bg-[#F4D6A0]/15 px-2 py-0.5">
+                                    <NativeText className="text-[8px] font-bold tracking-wider text-[#DDDDDD]">
                                         UPGRADE
-                                    </Text>
+                                    </NativeText>
                                 </View>
                             </View>
 
-                            <Text className="mt-1 text-[12px] leading-4 text-[#B7A9B9]">
+                            <NativeText className="mt-1 text-[12px] leading-4 text-[#AFA4B3]">
                                 More visibility. More connections.
-                            </Text>
+                            </NativeText>
                         </View>
 
                         {/* Arrow */}
-                        <View className="h-9 w-9 items-center justify-center rounded-full bg-white/5">
+                        <View className="h-9 w-9 items-center justify-center rounded-full bg-[#211A29]">
                             <Ionicons
                                 name="arrow-forward"
                                 size={17}
-                                color={COLORS.primaryLight}
+                                color="#F4D6A0"
                             />
                         </View>
                     </HStack>
                 </Pressable>
-
+                
                 {/* Settings */}
                 {settings.map((section) => (
                     <VStack
