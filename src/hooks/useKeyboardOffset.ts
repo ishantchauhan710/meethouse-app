@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
 import {
-    Animated,
-    Keyboard,
-    KeyboardEvent,
-    Platform,
+  Animated,
+  Keyboard,
+  KeyboardEvent,
+  Platform,
 } from "react-native";
 
 export function useKeyboardOffset() {

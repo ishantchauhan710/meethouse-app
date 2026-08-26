@@ -110,7 +110,7 @@ export default function MessageScreen() {
                 contentContainerStyle={{
                     paddingHorizontal: 6,
                     paddingTop: 8,
-                    paddingBottom: 90,
+                    paddingBottom: 250,
                     flexGrow: 1,
                 }}
                 showsVerticalScrollIndicator={false}

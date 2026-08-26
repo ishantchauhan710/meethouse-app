@@ -67,7 +67,8 @@ export default function ChatHeader({
                     {/* Profile */}
                     <Pressable
                         onPress={() =>
-                            profileSheetRef.current?.present()
+                            // profileSheetRef.current?.present()
+                            router.push(`/profile/${user?.id}`)
                         }
                         className="flex-1 flex-row items-center"
                     >
