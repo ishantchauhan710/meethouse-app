@@ -5,7 +5,7 @@ export function getUser(id: string) {
   return userService.getUser(id);
 }
 
-export function createUser(user: User) {
+export function createUser(user: Omit<User, "uid" | "createdAt" | "updatedAt">) {
   return userService.createUser(user);
 }
 

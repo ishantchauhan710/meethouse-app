@@ -88,7 +88,7 @@ export async function getUsersByIds(
 }
 
 export async function createUser(
-  user: Omit<User, "createdAt" | "updatedAt">
+  user: Omit<User, "uid" | "createdAt" | "updatedAt">
 ): Promise<User> {
   await setDoc(
     doc(db, USERS_COLLECTION, user.id),

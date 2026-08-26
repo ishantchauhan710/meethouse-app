@@ -120,7 +120,7 @@ export default function CreateProfileScreen() {
   }
 
   async function handleCreateProfile() {
-    if (!authUser || !photo) {
+    if (!authUser || !photo || !dob) {
       showError("Something went wrong");
       return;
     }
@@ -145,10 +145,11 @@ export default function CreateProfileScreen() {
         profilePictureUrl,
         email: authUser.email ?? "",
         phoneNumber: authUser.phoneNumber ?? "",
-        online: false,
         accountStatus: "active",
         emailVerified: authUser.emailVerified,
         profileCompleted: true,
+        accountVerified: true,
+        dateOfBirth: dob.toISOString(),
       });
 
       setUser(user);
