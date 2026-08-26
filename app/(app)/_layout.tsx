@@ -1,4 +1,3 @@
-import { useTheme } from "@/src/providers/ThemeProvider";
 import { useAuthStore } from "@/src/store/auth";
 import { useChatStore } from "@/src/store/chat";
 import { useChatRequestStore } from "@/src/store/chatRequest";
@@ -6,9 +5,16 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { Image, View } from "react-native";
 
-export default function AppLayout() {
-    const theme = useTheme();
+const COLORS = {
+    tabBackground: "#21152F",
+    active: "#FFFFFF",
+    inactive: "#A99BB8",
+    activeBorder: "#C084FC",
+    placeholder: "#342443",
+    badge: "#A855F7",
+};
 
+export default function AppLayout() {
     const authUser = useAuthStore(
         (state) => state.authUser
     );
@@ -48,8 +54,12 @@ export default function AppLayout() {
             >
                 <MaterialCommunityIcons
                     name={focused ? focusedIcon : icon}
-                    size={32}
-                    color={focused ? "#FFFFFF" : "#777783"}
+                    size={30}
+                    color={
+                        focused
+                            ? COLORS.active
+                            : COLORS.inactive
+                    }
                 />
             </View>
         );
@@ -70,8 +80,8 @@ export default function AppLayout() {
                     borderRadius: 20,
                     alignItems: "center",
                     justifyContent: "center",
-                    borderWidth: focused ? 1 : 0,
-                    borderColor: "#FFFFFF",
+                    borderWidth: focused ? 2 : 0,
+                    borderColor: COLORS.activeBorder,
                 }}
             >
                 {photoURL ? (
@@ -89,7 +99,7 @@ export default function AppLayout() {
                             width: 36,
                             height: 36,
                             borderRadius: 18,
-                            backgroundColor: "#24242B",
+                            backgroundColor: COLORS.placeholder,
                             alignItems: "center",
                             justifyContent: "center",
                         }}
@@ -100,11 +110,11 @@ export default function AppLayout() {
                                     ? "account"
                                     : "account-outline"
                             }
-                            size={22}
+                            size={23}
                             color={
                                 focused
-                                    ? "#FF5C7A"
-                                    : "#777783"
+                                    ? COLORS.active
+                                    : COLORS.inactive
                             }
                         />
                     </View>
@@ -121,20 +131,20 @@ export default function AppLayout() {
 
                 tabBarStyle: {
                     height: 60,
-                    backgroundColor: "#0A0A0D",
+                    backgroundColor: COLORS.tabBackground,
                     borderTopWidth: 0,
-                    // borderTopColor: "#24242B",
+
                     paddingTop: 4,
-                    // paddingBottom: 0,
-                    // shadowColor: "#000",
-                    // shadowOffset: {
-                    //     width: 0,
-                    //     height: -4,
-                    // },
-                    // shadowOpacity: 0.3,
-                    // shadowRadius: 16,
 
                     elevation: 12,
+
+                    shadowColor: "#000",
+                    shadowOffset: {
+                        width: 0,
+                        height: -4,
+                    },
+                    shadowOpacity: 0.25,
+                    shadowRadius: 12,
                 },
 
                 tabBarItemStyle: {
@@ -150,13 +160,13 @@ export default function AppLayout() {
                     alignSelf: "center",
                 },
 
-                tabBarActiveTintColor: "#FF5C7A",
-                tabBarInactiveTintColor: "#777783",
+                tabBarActiveTintColor: COLORS.active,
+                tabBarInactiveTintColor: COLORS.inactive,
 
                 tabBarHideOnKeyboard: true,
 
                 tabBarBadgeStyle: {
-                    backgroundColor: "#FF3B6B",
+                    backgroundColor: COLORS.badge,
                     color: "#FFFFFF",
                     fontSize: 10,
                     fontWeight: "700",
@@ -221,8 +231,10 @@ export default function AppLayout() {
                 name="rewards"
                 options={{
                     title: "Rewards",
-                    tabBarIcon:
-                        tabIcon("star-outline", "star")
+                    tabBarIcon: tabIcon(
+                        "star-outline",
+                        "star"
+                    ),
                 }}
             />
 
