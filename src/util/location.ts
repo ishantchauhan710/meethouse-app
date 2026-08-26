@@ -1,5 +1,7 @@
+import { distanceBetween } from "geofire-common";
 import { Region } from "react-native-maps";
 import { LocationData } from "../types/app";
+import { UserLocation } from "../types/db";
 
 export const DEFAULT_LOCATION: LocationData = {
     latitude: 28.6139,
@@ -21,3 +23,74 @@ export const formatDistance = (meters: string) => {
 
     return `${(m / 1000).toFixed(1)}km away`;
 };
+
+const PROXIMITY_METERS = 5;
+const SPIDERFY_RADIUS_METERS = 4;
+
+const METERS_PER_DEGREE_LAT = 111320;
+
+/**
+ * Groups users that are within PROXIMITY_METERS of each other and nudges
+ * each one outward in a small circle around the group's center so they
+ * no longer render on top of each other. Returns new objects with
+ * adjusted latitude/longitude — original user data is untouched, so
+ * onItemSelected still receives the real coordinates.
+ */
+export function spiderfyNearbyUsers(users: UserLocation[]): UserLocation[] {
+    const groups: UserLocation[][] = [];
+
+    for (const user of users) {
+        const existing = groups.find(
+            (group) => metersBetween(group[0], user) < PROXIMITY_METERS
+        );
+        if (existing) {
+            existing.push(user);
+        } else {
+            groups.push([user]);
+        }
+    }
+
+    const result: UserLocation[] = [];
+
+    for (const group of groups) {
+        if (group.length === 1) {
+            result.push(group[0]);
+            continue;
+        }
+
+        const center = groupCenter(group);
+        const metersPerDegreeLng =
+            METERS_PER_DEGREE_LAT * Math.cos((center.latitude * Math.PI) / 180);
+
+        group.forEach((user, i) => {
+            const angle = (2 * Math.PI * i) / group.length;
+            const dLat = (SPIDERFY_RADIUS_METERS * Math.sin(angle)) / METERS_PER_DEGREE_LAT;
+            const dLng = (SPIDERFY_RADIUS_METERS * Math.cos(angle)) / metersPerDegreeLng;
+
+            result.push({
+                ...user,
+                latitude: center.latitude + dLat,
+                longitude: center.longitude + dLng,
+            });
+        });
+    }
+
+    return result;
+}
+
+function groupCenter(group: UserLocation[]) {
+    const latitude =
+        group.reduce((sum, u) => sum + u.latitude, 0) / group.length;
+    const longitude =
+        group.reduce((sum, u) => sum + u.longitude, 0) / group.length;
+    return { latitude, longitude };
+}
+
+function metersBetween(a: UserLocation, b: UserLocation): number {
+    // distanceBetween takes [lat, lng] pairs and returns kilometers
+    const km = distanceBetween(
+        [a.latitude, a.longitude],
+        [b.latitude, b.longitude]
+    );
+    return km * 1000;
+}

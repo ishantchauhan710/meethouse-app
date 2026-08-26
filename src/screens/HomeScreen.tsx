@@ -16,7 +16,7 @@ import { useAuthStore } from "../store/auth";
 import { useUserStore } from "../store/user";
 import { LocationData } from "../types/app";
 import { User, UserLocation } from "../types/db";
-import { getMapRegion } from "../util/location";
+import { getMapRegion, spiderfyNearbyUsers } from "../util/location";
 import { showError, showSuccess } from "../util/toast";
 
 
@@ -389,10 +389,10 @@ export default function HomeScreen() {
         NEARBY_RADIUS_KM * 1000,
         (users) => {
           setNearbyUsers(
-            users.filter(
+            spiderfyNearbyUsers(users.filter(
               (nearbyUser) =>
                 nearbyUser.userId !== userLocation.userId
-            )
+            ))
           );
         }
       );
