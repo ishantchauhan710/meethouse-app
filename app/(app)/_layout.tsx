@@ -6,12 +6,21 @@ import { Tabs } from "expo-router";
 import { Image, View } from "react-native";
 
 const COLORS = {
-    tabBackground: "#21152F",
-    active: "#FFFFFF",
-    inactive: "#A99BB8",
-    activeBorder: "#C084FC",
-    placeholder: "#342443",
-    badge: "#A855F7",
+    // AMOLED
+    tabBackground: "#000000",
+
+    // Premium dating-app red
+    active: "#FF4458",
+    activeBorder: "#FF4458",
+
+    // Soft inactive gray
+    inactive: "#FFFFFF",
+
+    // Profile placeholder
+    placeholder: "#141416",
+
+    // Notifications
+    badge: "#FF4458",
 };
 
 export default function AppLayout() {
@@ -47,7 +56,6 @@ export default function AppLayout() {
                 style={{
                     width: 48,
                     height: 42,
-                    borderRadius: 15,
                     alignItems: "center",
                     justifyContent: "center",
                 }}
@@ -80,6 +88,7 @@ export default function AppLayout() {
                     borderRadius: 20,
                     alignItems: "center",
                     justifyContent: "center",
+
                     borderWidth: focused ? 2 : 0,
                     borderColor: COLORS.activeBorder,
                 }}
@@ -100,16 +109,13 @@ export default function AppLayout() {
                             height: 36,
                             borderRadius: 18,
                             backgroundColor: COLORS.placeholder,
+
                             alignItems: "center",
                             justifyContent: "center",
                         }}
                     >
                         <MaterialCommunityIcons
-                            name={
-                                focused
-                                    ? "account"
-                                    : "account-outline"
-                            }
+                            name="account"
                             size={23}
                             color={
                                 focused
@@ -131,25 +137,23 @@ export default function AppLayout() {
 
                 tabBarStyle: {
                     height: 60,
+
+                    // Pure AMOLED black
                     backgroundColor: COLORS.tabBackground,
+
                     borderTopWidth: 0,
 
                     paddingTop: 4,
 
-                    elevation: 12,
+                    elevation: 0,
 
-                    shadowColor: "#000",
-                    shadowOffset: {
-                        width: 0,
-                        height: -4,
-                    },
-                    shadowOpacity: 0.25,
-                    shadowRadius: 12,
+                    shadowOpacity: 0,
                 },
 
                 tabBarItemStyle: {
                     flex: 1,
                     height: 52,
+
                     alignItems: "center",
                     justifyContent: "center",
                 },
@@ -157,6 +161,7 @@ export default function AppLayout() {
                 tabBarIconStyle: {
                     width: 48,
                     height: 42,
+
                     alignSelf: "center",
                 },
 
@@ -168,35 +173,44 @@ export default function AppLayout() {
                 tabBarBadgeStyle: {
                     backgroundColor: COLORS.badge,
                     color: "#FFFFFF",
+
                     fontSize: 10,
                     fontWeight: "700",
+
                     minWidth: 18,
                     height: 18,
                     lineHeight: 18,
+
                     borderRadius: 9,
+
                     paddingHorizontal: 4,
+
                     top: -2,
                     right: -2,
                 },
             }}
         >
+            {/* Discover */}
             <Tabs.Screen
                 name="home"
                 options={{
                     title: "Discover",
+
                     tabBarIcon: tabIcon(
-                        "map-marker-outline",
+                        "map-marker",
                         "map-marker",
                     ),
                 }}
             />
 
+            {/* Likes */}
             <Tabs.Screen
                 name="requests"
                 options={{
                     title: "Likes",
+
                     tabBarIcon: tabIcon(
-                        "heart-outline",
+                        "heart",
                         "heart",
                     ),
 
@@ -209,12 +223,14 @@ export default function AppLayout() {
                 }}
             />
 
+            {/* Messages */}
             <Tabs.Screen
                 name="chats"
                 options={{
                     title: "Messages",
+
                     tabBarIcon: tabIcon(
-                        "chat-outline",
+                        "chat",
                         "chat",
                     ),
 
@@ -227,17 +243,20 @@ export default function AppLayout() {
                 }}
             />
 
+            {/* Rewards */}
             <Tabs.Screen
                 name="rewards"
                 options={{
                     title: "Rewards",
+
                     tabBarIcon: tabIcon(
-                        "star-outline",
-                        "star"
+                        "star",
+                        "star",
                     ),
                 }}
             />
 
+            {/* Profile */}
             <Tabs.Screen
                 name="profile"
                 options={{
