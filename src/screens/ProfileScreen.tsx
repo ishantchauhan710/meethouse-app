@@ -150,12 +150,12 @@ export default function ProfileScreen() {
         {
             title: "Connections & Safety",
             items: [
-                // {
-                //     icon: "ban-outline",
-                //     title: "Block List",
-                //     subtitle: "Manage people you've blocked.",
-                //     onPress: openBlockList,
-                // },
+                {
+                    icon: "ban-outline",
+                    title: "Block List",
+                    subtitle: "Manage people you've blocked.",
+                    onPress: openBlockList,
+                },
                 {
                     icon: "heart-outline",
                     title: "Crisis Support",
@@ -167,6 +167,13 @@ export default function ProfileScreen() {
         {
             title: "Account",
             items: [
+                // Delete Account
+                {
+                    icon: "trash-outline",
+                    title: "Delete Account",
+                    subtitle: "Permanently delete your account.",
+                    onPress: () => { },
+                },
                 {
                     icon: "log-out-outline",
                     title: "Log Out",
@@ -298,7 +305,7 @@ export default function ProfileScreen() {
                         </View>
                     </HStack>
                 </Pressable>
-                
+
                 {/* Settings */}
                 {settings.map((section) => (
                     <VStack
@@ -323,7 +330,7 @@ export default function ProfileScreen() {
                 ))}
 
                 {/* Footer */}
-                <Text className="mt-10 text-center text-[12px] text-muted-foreground/60">
+                <Text className="mt-5 text-center text-sm text-muted-foreground/60">
                     Your privacy and safety matter
                 </Text>
             </VStack>
