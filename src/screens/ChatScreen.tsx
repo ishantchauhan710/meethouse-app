@@ -25,7 +25,7 @@ export default function ChatScreen() {
             <VStack className="flex-1">
                 {/* Header */}
                 <View>
-                    <Text className="text-4xl font-bold text-foreground">
+                    <Text className="text-2xl font-bold text-foreground">
                         Messages
                     </Text>
 

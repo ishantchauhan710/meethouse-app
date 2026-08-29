@@ -39,7 +39,7 @@ export default function ChatListItem({
                 <UserAvatar
                     image={image}
                     name={name}
-                    size={58}
+                    size={52}
                 />
 
                 {online && (
@@ -55,7 +55,7 @@ export default function ChatListItem({
                 <View className="flex-row items-center">
                     <Text
                         numberOfLines={1}
-                        className={`flex-1 text-[16px] tracking-[-0.1px] ${
+                        className={`flex-1 text-lg tracking-[-0.1px] ${
                             hasUnread
                                 ? "font-semibold text-foreground"
                                 : "font-medium text-foreground"
@@ -66,7 +66,7 @@ export default function ChatListItem({
 
                     {time && (
                         <Text
-                            className={`ml-3 text-[11px] ${
+                            className={`ml-3 text-sm ${
                                 hasUnread
                                     ? "font-medium text-foreground"
                                     : "text-muted-foreground"
@@ -81,7 +81,7 @@ export default function ChatListItem({
                 <View className="mt-1 flex-row items-center">
                     <Text
                         numberOfLines={1}
-                        className={`flex-1 text-[13px] leading-[18px] ${
+                        className={`flex-1 text-base ${
                             hasUnread
                                 ? "font-medium text-foreground"
                                 : "text-muted-foreground"

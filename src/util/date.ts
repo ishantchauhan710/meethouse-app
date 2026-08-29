@@ -26,7 +26,7 @@ export function getRelativeTime(date: Date | null) {
 }
 
 export function getRelativeMapTime(
-    date: Date | null,
+    date: Date | undefined | null,
     now: number = Date.now()
 ) {
     if (!date) return "";

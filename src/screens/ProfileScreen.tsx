@@ -55,7 +55,7 @@ function MenuItem({
 
             <View className="ml-4 flex-1">
                 <Text
-                    className={`text-lg font-semibold ${danger
+                    className={`text-base font-semibold ${danger
                         ? "text-red-500"
                         : "text-foreground"
                         }`}
@@ -210,8 +210,8 @@ export default function ProfileScreen() {
                                         : require("@/assets/images/avatar-placeholder.png")
                                 }
                                 style={{
-                                    width: 128,
-                                    height: 128,
+                                    width: 100,
+                                    height: 100,
                                 }}
                                 contentFit="cover"
                             />
@@ -234,7 +234,7 @@ export default function ProfileScreen() {
                         gap="xs"
                         className="mt-1"
                     >
-                        <Text className="text-[28px] font-bold tracking-[-0.5px] text-foreground">
+                        <Text className="text-3xl font-bold text-foreground">
                             {name}
                             {age}
                         </Text>
@@ -254,7 +254,7 @@ export default function ProfileScreen() {
                 {/* Premium */}
                 <Pressable
                     onPress={openPremium}
-                    className="mt-7 overflow-hidden rounded-2xl border border-[#F4D6A0]/20 bg-[#18131F] px-5 py-5"
+                    className="my-7 overflow-hidden rounded-sm border border-[#F4D6A0]/20 bg-[#18131F] px-4 py-4"
                 >
                     {/* Decorative glow */}
                     <View className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#F4D6A0]/10" />
@@ -304,9 +304,9 @@ export default function ProfileScreen() {
                     <VStack
                         key={section.title}
                         gap="none"
-                        className="mt-8"
+                        className="mt-2"
                     >
-                        <Text className="mb-2 px-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
+                        <Text className="px-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                             {section.title}
                         </Text>
 

@@ -1,5 +1,6 @@
 import { HStack, VStack } from "@/src/components/ui/Stack";
 import Text from "@/src/components/ui/Text";
+import { useTheme } from "@/src/providers/ThemeProvider";
 import { ChatRequest } from "@/src/types/db";
 import { getRelativeTime } from "@/src/util/date";
 import { Ionicons } from "@expo/vector-icons";
@@ -35,9 +36,11 @@ export default function ChatRequestCard({
     profileSheetRef.current?.present();
   }
 
+  const theme = useTheme()
+
   return (
     <>
-      <View className="px-1 py-4 border-b border-border">
+      <View className="px-1 py-3 border-b border-border">
         <HStack
           align="start"
           gap="md"
@@ -47,24 +50,26 @@ export default function ChatRequestCard({
             onPress={openProfile}
             className="active:opacity-80"
             accessibilityRole="button"
-            accessibilityLabel={`View ${user.displayName}'s profile`}
+            accessibilityLabel={`View ${user?.displayName}'s profile`}
           >
             <View className="relative">
               <Image
                 source={
-                  user.profilePictureUrl
-                    ? { uri: user.profilePictureUrl }
+                  user?.profilePictureUrl
+                    ? { uri: user?.profilePictureUrl }
                     : require("@/assets/images/avatar-placeholder.png")
                 }
                 style={{
-                  width: 58,
-                  height: 58,
+                  width: 52,
+                  height: 52,
                   borderRadius: 29,
+                  borderWidth: 1,
+                  borderColor: theme.border,
                 }}
                 contentFit="cover"
               />
 
-              {user.accountVerified && (
+              {user?.accountVerified && (
                 <View className="absolute bottom-0 right-0 h-5 w-5 items-center justify-center rounded-full border-2 border-background bg-blue-500">
                   <Ionicons
                     name="checkmark"
@@ -78,7 +83,7 @@ export default function ChatRequestCard({
 
           {/* Main content */}
           <VStack
-            gap="xs"
+            gap="none"
             className="min-w-0 flex-1"
           >
             {/* Name + time */}
@@ -86,7 +91,7 @@ export default function ChatRequestCard({
               onPress={openProfile}
               className="active:opacity-70"
               accessibilityRole="button"
-              accessibilityLabel={`View ${user.displayName}'s profile`}
+              accessibilityLabel={`View ${user?.displayName}'s profile`}
             >
               <HStack
                 align="center"
@@ -94,12 +99,12 @@ export default function ChatRequestCard({
               >
                 <Text
                   numberOfLines={1}
-                  className="flex-1 text-[16px] font-semibold tracking-[-0.3px] text-foreground"
+                  className="flex-1 text-lg font-semibold tracking-[-0.3px] text-foreground"
                 >
-                  {user.displayName}
+                  {user?.displayName}
                 </Text>
 
-                <Text className="ml-2 text-[11px] text-muted-foreground/70">
+                <Text className="ml-2 text-sm text-muted-foreground/70">
                   {getRelativeTime(
                     request.createdAt?.toDate(),
                   )}
@@ -115,13 +120,13 @@ export default function ChatRequestCard({
               >
                 <Text
                   numberOfLines={3}
-                  className="mt-0.5 pr-2 text-[14px] leading-[20px] text-foreground/75"
+                  className="mt-0.5 pr-2 text-sm leading-[20px] text-foreground/75"
                 >
                   “{request.message}”
                 </Text>
               </Pressable>
             ) : (
-              <Text className="mt-0.5 text-[13px] text-muted-foreground">
+              <Text className="mt-0.5 text-sm text-muted-foreground">
                 {received
                   ? "Wants to connect with you"
                   : "Request sent"}
@@ -133,7 +138,7 @@ export default function ChatRequestCard({
               <HStack
                 align="center"
                 gap="sm"
-                className="mt-3"
+                className="mt-2"
               >
                 {/* Accept */}
                 <Pressable
@@ -179,7 +184,7 @@ export default function ChatRequestCard({
                 accessibilityRole="button"
                 accessibilityLabel="Cancel request"
               >
-                <Text className="text-[12px] font-medium text-muted-foreground">
+                <Text className="text-sm font-medium text-muted-foreground">
                   Cancel request
                 </Text>
               </Pressable>

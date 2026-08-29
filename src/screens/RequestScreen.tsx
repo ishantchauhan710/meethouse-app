@@ -82,7 +82,7 @@ export default function RequestsScreen() {
       <VStack className="flex-1">
         {/* Header */}
         <View>
-          <Text className="text-4xl font-bold text-foreground">
+          <Text className="text-2xl font-bold text-foreground">
             Requests
           </Text>
         </View>
@@ -95,7 +95,7 @@ export default function RequestsScreen() {
               className="pb-2"
             >
               <Text
-                className={`text-[15px] ${
+                className={`text-base ${
                   isReceived
                     ? "font-semibold text-foreground"
                     : "font-medium text-muted-foreground"
@@ -114,7 +114,7 @@ export default function RequestsScreen() {
               className="pb-2"
             >
               <Text
-                className={`text-[15px] ${
+                className={`text-base ${
                   !isReceived
                     ? "font-semibold text-foreground"
                     : "font-medium text-muted-foreground"
@@ -163,7 +163,7 @@ export default function RequestsScreen() {
                 : "Nothing here yet"}
             </Text>
 
-            <Text className="mt-2 max-w-[250px] text-center text-[13px] leading-[19px] text-muted-foreground">
+            <Text className="mt-2 max-w-[250px] text-center text-sm text-muted-foreground">
               {isReceived
                 ? "New connection requests will appear here."
                 : "People you connect with will appear here."}
