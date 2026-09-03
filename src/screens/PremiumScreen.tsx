@@ -87,17 +87,17 @@ const PLANS: Plan[] = [
 function BenefitItem({ benefit }: { benefit: Benefit }) {
     return (
         <View className="flex-row items-center border-b border-[#EEEEF1] py-3.5">
-            <View className="h-14 w-14 items-center justify-center rounded-2xl bg-[#FFF0F5]">
+            <View className="h-10 w-10 items-center justify-center rounded-2xl bg-[#FFF0F5]">
                 <MaterialCommunityIcons
                     name={benefit.icon}
-                    size={27}
+                    size={20}
                     color={COLORS.primary}
                 />
             </View>
 
             <View className="ml-4 flex-1">
                 <Text
-                    className="text-lg font-bold leading-5 text-[#17171D]"
+                    className="text-base font-bold leading-5 text-[#17171D]"
                     numberOfLines={2}
                 >
                     {benefit.title}
@@ -123,7 +123,7 @@ function PlanCard({
     return (
         <Pressable
             onPress={onPress}
-            className={`relative gap-2 w-48 rounded-md border text-center px-4 pt-10 pb-8 ${selected
+            className={`relative gap-2 w-48 rounded-md border text-center px-4 pt-10 pb-4 ${selected
                 ? "border-[#EC3478] bg-[#FFF5F8]"
                 : "border-[#ECECEF] bg-white"
                 }`}
@@ -149,14 +149,14 @@ function PlanCard({
             )}
 
             <Text
-                className={`text-base text-center font-bold ${selected ? "text-[#EC3478]" : "text-[#17171D]"
+                className={`text-sm text-center font-bold ${selected ? "text-[#EC3478]" : "text-[#17171D]"
                     }`}
             >
                 {plan.title}
             </Text>
 
             <Text
-                className={`text-3xl text-center font-bold tracking-tight ${selected ? "text-[#EC3478]" : "text-[#17171D]"
+                className={`text-2xl text-center font-bold tracking-tight ${selected ? "text-[#EC3478]" : "text-[#17171D]"
                     }`}
             >
                 {plan.price}
@@ -167,11 +167,11 @@ function PlanCard({
             </Text>
 
             <View
-                className={`mx-auto rounded-full px-4 py-2 ${selected ? "bg-[#EC3478]" : "bg-[#FFF0F5]"
+                className={`mx-auto rounded-full px-3 py-2 ${selected ? "bg-[#EC3478]" : "bg-[#FFF0F5]"
                     }`}
             >
                 <Text
-                    className={`text-[11px] font-bold ${selected ? "text-white" : "text-[#EC3478]"
+                    className={`text-xs font-bold ${selected ? "text-white" : "text-[#EC3478]"
                         }`}
                 >
                     {plan.badge}
@@ -214,16 +214,16 @@ export default function PremiumScreen() {
                 <View className="items-center">
                     {/* Crown */}
                     <View className="mt-[-2px] h-[145px] w-[145px] items-center justify-center rounded-full bg-[#FFF0F7]">
-                        <View className="h-[118px] w-[118px] items-center justify-center rounded-full bg-[#FFE4F0]">
-                            <Text className="text-[72px]">👑</Text>
+                        <View className="h-[100px] w-[100px] items-center justify-center rounded-full bg-[#FFE4F0]">
+                            <Text className="text-[52px]">👑</Text>
                         </View>
                     </View>
 
-                    <Text className="mt-4 text-center text-4xl font-bold tracking-tight text-[#17171D]">
+                    <Text className="mt-4 text-center text-3xl font-bold tracking-tight text-[#17171D]">
                         Unlock the
                     </Text>
 
-                    <Text className="text-center text-4xl font-bold tracking-tight text-[#EC3478]">
+                    <Text className="text-center text-3xl font-bold tracking-tight text-[#EC3478]">
                         Premium Experience
                     </Text>
 
@@ -235,10 +235,13 @@ export default function PremiumScreen() {
                 {/* Benefits */}
                 <View className="mt-7">
                     {BENEFITS.map((benefit) => (
-                        <BenefitItem
-                            key={benefit.title}
-                            benefit={benefit}
-                        />
+                        <View
+                            className="w-full mx-auto px-4"
+                            key={benefit.title}>
+                            <BenefitItem
+                                benefit={benefit}
+                            />
+                        </View>
                     ))}
                 </View>
 
