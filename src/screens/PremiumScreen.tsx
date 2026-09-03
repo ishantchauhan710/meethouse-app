@@ -6,14 +6,14 @@ import { ScrollView } from "react-native-gesture-handler";
 
 import Pressable from "../components/ui/Pressable";
 
-type PlanId = "weekly" | "monthly" | "yearly";
 
 type Plan = {
-    id: PlanId;
+    id: string;
     title: string;
     price: string;
     subtitle: string;
     badge?: string;
+    secondaryText?: string;
 };
 
 type Benefit = {
@@ -64,23 +64,34 @@ const PLANS: Plan[] = [
     {
         id: "weekly",
         title: "Weekly Plan",
-        price: "₹899",
+        price: "₹999",
         subtitle: "per week",
-        badge: "Popular",
+        badge: "Best Offer",
+        secondaryText: "Try It Out",
     },
     {
         id: "monthly",
         title: "Monthly Plan",
-        price: "₹1,699",
+        price: "₹2,499",
         subtitle: "per month",
-        badge: "56% OFF",
+        badge: "51% OFF",
+        secondaryText: "Most Popular",
     },
     {
-        id: "yearly",
-        title: "Yearly Plan",
-        price: "₹11,999",
-        subtitle: "per year",
-        badge: "70% OFF",
+        id: "3-month",
+        title: "3 Month Plan",
+        price: "₹5,999",
+        subtitle: "per 3 months",
+        badge: "61% OFF",
+        secondaryText: "Best Value",
+    },
+    {
+        id: "semi-annual",
+        title: "6 Month Plan",
+        price: "₹8,999",
+        subtitle: "per 6 months",
+        badge: "72% OFF",
+        secondaryText: "Maximum Savings",
     },
 ];
 
@@ -123,26 +134,26 @@ function PlanCard({
     return (
         <Pressable
             onPress={onPress}
-            className={`relative gap-2 w-48 rounded-md border text-center px-4 pt-10 pb-4 ${selected
+            className={`relative gap-1 w-auto rounded-md border text-center px-7 pt-8 pb-4 ${selected
                 ? "border-[#EC3478] bg-[#FFF5F8]"
                 : "border-[#ECECEF] bg-white"
                 }`}
         >
             {selected && (
                 <View className="absolute mt-4 -top-4 left-0 right-0 items-center">
-                    <View className="rounded-b-sm bg-[#EC3478] px-4 py-1">
+                    <View className="rounded-b-sm bg-[#EC3478] px-2 py-1">
                         <Text className="text-xs font-bold text-white">
-                            Best Value
+                           {plan.badge}
                         </Text>
                     </View>
                 </View>
             )}
             {/* Check */}
             {selected && (
-                <View className="absolute right-3 top-4 h-7 w-7 items-center justify-center rounded-full bg-[#EC3478]">
+                <View className="absolute right-3 top-4 h-4 w-4 items-center justify-center rounded-full bg-[#EC3478]">
                     <MaterialCommunityIcons
                         name="check"
-                        size={17}
+                        size={12}
                         color="#FFFFFF"
                     />
                 </View>
@@ -156,25 +167,25 @@ function PlanCard({
             </Text>
 
             <Text
-                className={`text-2xl text-center font-bold tracking-tight ${selected ? "text-[#EC3478]" : "text-[#17171D]"
+                className={`text-base text-center font-bold  ${selected ? "text-[#EC3478]" : "text-[#17171D]"
                     }`}
             >
                 {plan.price}
             </Text>
 
-            <Text className="text-sm text-center font-medium text-[#777780]">
+            <Text className="text-xs text-center font-medium text-[#777780]">
                 {plan.subtitle}
             </Text>
 
             <View
-                className={`mx-auto rounded-full px-3 py-2 ${selected ? "bg-[#EC3478]" : "bg-[#FFF0F5]"
+                className={`mx-auto rounded-full px-3 py-1 ${selected ? "bg-[#EC3478]" : "bg-[#FFF0F5]"
                     }`}
             >
                 <Text
                     className={`text-xs font-bold ${selected ? "text-white" : "text-[#EC3478]"
                         }`}
                 >
-                    {plan.badge}
+                    {plan.secondaryText}
                 </Text>
             </View>
         </Pressable>
@@ -190,80 +201,84 @@ export default function PremiumScreen() {
     );
 
     return (
-        <ScrollView
-            showsVerticalScrollIndicator={false}
-            className="bg-[#FFFBFC]"
-            contentContainerClassName="pb-8"
-        >
-            <View className="flex-1 bg-[#FFFBFC] px-5 pt-6">
-                {/* Close */}
-                <View className="items-end">
-                    <Pressable
-                        onPress={() => router.back()}
-                        className="h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm"
-                    >
-                        <MaterialCommunityIcons
-                            name="close"
-                            size={23}
-                            color="#25252B"
-                        />
-                    </Pressable>
-                </View>
+        <View className="flex-1">
 
-                {/* Hero */}
-                <View className="items-center">
-                    {/* Crown */}
-                    <View className="mt-[-2px] h-[145px] w-[145px] items-center justify-center rounded-full bg-[#FFF0F7]">
-                        <View className="h-[100px] w-[100px] items-center justify-center rounded-full bg-[#FFE4F0]">
-                            <Text className="text-[52px]">👑</Text>
-                        </View>
+            <ScrollView
+                showsVerticalScrollIndicator={false}
+                className="bg-[#FFFBFC]"
+                contentContainerClassName="pb-8"
+            >
+                <View className="flex-1 bg-[#FFFBFC] px-5 pt-6">
+                    {/* Close */}
+                    <View className="items-end">
+                        <Pressable
+                            onPress={() => router.back()}
+                            className="h-11 w-11 items-center justify-center rounded-full bg-white shadow-sm"
+                        >
+                            <MaterialCommunityIcons
+                                name="close"
+                                size={23}
+                                color="#25252B"
+                            />
+                        </Pressable>
                     </View>
 
-                    <Text className="mt-4 text-center text-3xl font-bold tracking-tight text-[#17171D]">
-                        Unlock the
-                    </Text>
-
-                    <Text className="text-center text-3xl font-bold tracking-tight text-[#EC3478]">
-                        Premium Experience
-                    </Text>
-
-                    <Text className="mt-4 text-center text-sm font-medium text-[#777780]">
-                        Connect more. Discover more. Experience more.
-                    </Text>
-                </View>
-
-                {/* Benefits */}
-                <View className="mt-7">
-                    {BENEFITS.map((benefit) => (
-                        <View
-                            className="w-full mx-auto px-4"
-                            key={benefit.title}>
-                            <BenefitItem
-                                benefit={benefit}
-                            />
+                    {/* Hero */}
+                    <View className="items-center">
+                        {/* Crown */}
+                        <View className="mt-[-2px] h-[100px] w-[100px] items-center justify-center rounded-full bg-[#FFF0F7]">
+                            <View className="h-[80px] w-[80px] items-center justify-center rounded-full bg-[#FFE4F0]">
+                                <Text className="text-[48px]">👑</Text>
+                            </View>
                         </View>
-                    ))}
-                </View>
 
-                {/* Plans */}
-                <ScrollView
-                    horizontal
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerClassName="gap-3"
-                    className="my-6"
-                >
-                    {PLANS.map((plan) => (
-                        <PlanCard
-                            key={plan.id}
-                            plan={plan}
-                            selected={selectedPlan === plan.id}
-                            onPress={() => setSelectedPlan(plan.id)}
-                        />
-                    ))}
-                </ScrollView>
+                        <View className="mt-6 flex-row justify-center items-center gap-1">
+                            <Text className="text-center text-3xl font-bold  text-[#17171D]">
+                                Unlock
+                            </Text>
 
-                {/* Trial */}
-                <View className="mt-6 flex-row items-center rounded-[22px] bg-[#FFF0F5] px-5 py-5">
+                            <Text className="text-center text-3xl font-bold  text-[#EC3478]">
+                                Premium
+                            </Text>
+                        </View>
+
+                        <Text className="mt-3 text-center text-sm font-medium text-[#777780]">
+                            Connect more. Discover more. Experience more.
+                        </Text>
+                    </View>
+
+                    {/* Benefits */}
+                    <View className="mt-6">
+                        {BENEFITS.map((benefit) => (
+                            <View
+                                className="w-full mx-auto px-4"
+                                key={benefit.title}>
+                                <BenefitItem
+                                    benefit={benefit}
+                                />
+                            </View>
+                        ))}
+                    </View>
+
+                    {/* Plans */}
+                    <ScrollView
+                        horizontal
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerClassName="gap-3"
+                        className="my-6"
+                    >
+                        {PLANS.map((plan) => (
+                            <PlanCard
+                                key={plan.id}
+                                plan={plan}
+                                selected={selectedPlan === plan.id}
+                                onPress={() => setSelectedPlan(plan.id)}
+                            />
+                        ))}
+                    </ScrollView>
+
+                    {/* Trial */}
+                    {/* <View className="mt-6 flex-row items-center rounded-[22px] bg-[#FFF0F5] px-5 py-5">
                     <View className="h-12 w-12 items-center justify-center rounded-full bg-white">
                         <MaterialCommunityIcons
                             name="gift-outline"
@@ -281,11 +296,43 @@ export default function PremiumScreen() {
                             Cancel anytime. No commitment.
                         </Text>
                     </View>
-                </View>
+                </View> */}
 
-                {/* CTA */}
+                    {/* Security footer */}
+                    <View className="mt-7 flex-row items-center">
+                        <View className="h-10 w-10 items-center justify-center rounded-full bg-[#FFF0F5]">
+                            <MaterialCommunityIcons
+                                name="lock-outline"
+                                size={20}
+                                color={COLORS.primary}
+                            />
+                        </View>
+
+                        <View className="ml-4 flex-1">
+                            <Text className="text-base font-bold text-[#17171D]">
+                                Safe. Secure. Private.
+                            </Text>
+
+                            <Text className="mt-1 text-sm text-[#777780]">
+                                Your privacy and safety matter to us.
+                            </Text>
+                        </View>
+
+                        <View className="h-10 w-10 items-center justify-center rounded-full bg-[#FFF0F5]">
+                            <MaterialCommunityIcons
+                                name="shield-check-outline"
+                                size={20}
+                                color={COLORS.primary}
+                            />
+                        </View>
+                    </View>
+                </View>
+            </ScrollView>
+
+            {/* CTA */}
+            <View className="absolute bottom-0 left-0 right-0 z-10 px-4 pb-10">
                 <Pressable
-                    className="mt-7 py-3 flex-row items-center justify-center rounded-full bg-[#EC3478]"
+                    className=" mt-7 py-3 flex-row items-center justify-center rounded-full bg-[#EC3478]"
                     onPress={() => {
                         // Purchase logic
                     }}
@@ -301,36 +348,7 @@ export default function PremiumScreen() {
                         style={{ marginLeft: 12 }}
                     />
                 </Pressable>
-
-                {/* Security footer */}
-                <View className="mt-7 flex-row items-center">
-                    <View className="h-12 w-12 items-center justify-center rounded-full bg-[#FFF0F5]">
-                        <MaterialCommunityIcons
-                            name="lock-outline"
-                            size={25}
-                            color={COLORS.primary}
-                        />
-                    </View>
-
-                    <View className="ml-4 flex-1">
-                        <Text className="text-lg font-bold text-[#17171D]">
-                            Safe. Secure. Private.
-                        </Text>
-
-                        <Text className="mt-1 text-sm text-[#777780]">
-                            Your privacy and safety matter to us.
-                        </Text>
-                    </View>
-
-                    <View className="h-12 w-12 items-center justify-center rounded-full bg-[#FFF0F5]">
-                        <MaterialCommunityIcons
-                            name="shield-check-outline"
-                            size={27}
-                            color={COLORS.primary}
-                        />
-                    </View>
-                </View>
             </View>
-        </ScrollView>
+        </View>
     );
 }

@@ -261,19 +261,20 @@ export default function ProfileScreen() {
                 {/* Premium */}
                 <Pressable
                     onPress={openPremium}
-                    className="my-7 overflow-hidden rounded-sm border border-[#F4D6A0]/20 bg-[#18131F] px-4 py-4"
+                    className="my-7 overflow-hidden rounded-sm border border-[#F4D6A0]/20 bg-zinc-900 px-4 py-4"
                 >
                     {/* Decorative glow */}
-                    <View className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#F4D6A0]/10" />
+                    {/* <View className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#F4D6A0]/10" /> */}
 
                     <HStack align="center" gap="md">
                         {/* Crown */}
                         <View className="h-12 w-12 items-center justify-center rounded-2xl bg-[#E94B87]/10">
-                            <MaterialCommunityIcons
+                            {/* <MaterialCommunityIcons
                                 name="crown"
                                 size={24}
                                 color="#F4D6A0"
-                            />
+                            /> */}
+                            <Text className="text-xl font-bold">👑</Text>
                         </View>
 
                         {/* Content */}
