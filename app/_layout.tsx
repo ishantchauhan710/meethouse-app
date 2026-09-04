@@ -11,6 +11,8 @@ import {
   Poppins_700Bold,
 } from "@expo-google-fonts/poppins";
 
+import AppSplashScreen from "@/src/components/ui/SplashScreen";
+import { useOnboardingStore } from "@/src/store/onboarding";
 import { useFonts } from "expo-font";
 import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -22,7 +24,6 @@ import {
   SafeAreaView,
 } from "react-native-safe-area-context";
 import Toast from "react-native-toast-message";
-
 import "../global.css";
 
 SplashScreen.preventAutoHideAsync();
@@ -35,10 +36,20 @@ function AppContent() {
     void initializeRemoteConfig();
   }, []);
 
+  const { hasSeenIntroVideo, setHasSeenIntroVideo } = useOnboardingStore();
+
   const statusBarStyle =
-    ["/login", "/premium","/home"].includes(pathname)
+    ["/login", "/premium", "/home"].includes(pathname)
       ? "light-content"
       : theme.barStyle;
+
+  if (!hasSeenIntroVideo) {
+    return (
+      <AppSplashScreen
+        onFinish={() => setHasSeenIntroVideo(true)}
+      />
+    );
+  }
 
   return (
     <>

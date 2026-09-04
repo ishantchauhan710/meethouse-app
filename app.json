@@ -45,7 +45,8 @@
       "@react-native-google-signin/google-signin",
       "expo-build-properties",
       "@react-native-community/datetimepicker",
-      "expo-font"
+      "expo-font",
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,
