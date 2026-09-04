@@ -22,7 +22,7 @@ export default function AuthScreen() {
       />
 
       {/* Dark overlay */}
-      <View className="absolute inset-0 bg-black/55" />
+      <View className="absolute inset-0 bg-black/75" />
 
       {/* Main content */}
       <VStack
@@ -30,7 +30,7 @@ export default function AuthScreen() {
         justify="center"
         full
         gap="md"
-        className="px-8 pb-28"
+        className="px-8 pb-28 mt-28"
       >
         {/* Logo */}
         <Image
@@ -42,15 +42,15 @@ export default function AuthScreen() {
         {/* App name + tagline */}
         <VStack
           align="center"
-          gap="sm"
-          className="items-center"
+          gap="none"
+          className="items-center -mt-4"
         >
-          <Text className="text-center text-[44px] font-bold tracking-tight text-white">
+          <Text className="text-center text-4xl font-bold tracking-tight text-white">
             MeetHouse
           </Text>
 
-          <Text className="max-w-[320px] text-center text-[17px] leading-7 text-white/90">
-           Say Hi! You never know who you’ll meet.
+          <Text className="max-w-[320px] text-center text-base leading-7 text-white/90">
+            Say Hi! You never know who you’ll meet.
           </Text>
         </VStack>
       </VStack>
@@ -83,7 +83,15 @@ export default function AuthScreen() {
         </Button>
 
         {/* Terms */}
-        <TermsAndPrivacy dark />
+        <TermsAndPrivacy dark onPrivacyPress={() => {
+          router.push("https://meethouse.in/privacy-policy")
+        }}
+        onTermsPress={
+          () => {
+          router.push("https://meethouse.in/terms-and-conditions")
+          }
+        }
+        />
       </VStack>
     </View>
   );

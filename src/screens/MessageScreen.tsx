@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Animated, FlatList, View } from "react-native";
 
@@ -13,11 +13,9 @@ import { useAutoScroll } from "../hooks/useAutoScroll";
 import { useChatMessages } from "../hooks/useChatMessages";
 
 import { Message } from "@/src/types/db";
-import { ScrollView } from "react-native-gesture-handler";
 import Pressable from "../components/ui/Pressable";
 import Text from "../components/ui/Text";
 import { useUserStore } from "../store/user";
-import ViewProfileScreen from "./ViewProfileScreen";
 
 export default function MessageScreen() {
     const { chatId } = useLocalSearchParams<{
@@ -125,7 +123,10 @@ export default function MessageScreen() {
                 </Pressable>
 
                 <Pressable
-                    onPress={() => setActiveTab("profile")}
+                    onPress={() => {
+                        // setActiveTab("profile");
+                        router.push(`/profile/${chat?.otherUser?.id}`);
+                    }}
                     className="flex-1 items-center pb-3"
                 >
                     <Text
@@ -263,12 +264,6 @@ export default function MessageScreen() {
                         />
                     </Animated.View>
                 </>
-            )}
-
-            {activeTab === "profile" && (
-                <ScrollView className="px-6">
-                    <ViewProfileScreen id={chat?.otherUser?.id} hideHeader />
-                </ScrollView>
             )}
 
         </AppScreen>
