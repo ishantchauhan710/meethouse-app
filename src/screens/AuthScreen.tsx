@@ -16,7 +16,7 @@ export default function AuthScreen() {
     <View className="flex-1">
       {/* Background */}
       <Image
-        source={require("@/assets/images/app/auth.png")}
+        source={require("@/assets/images/app/IMG_0289.PNG")}
         className="absolute inset-0 h-full w-full"
         resizeMode="cover"
       />
