@@ -1,8 +1,7 @@
 import {
     GENDER_OPTIONS,
-    INTEREST_OPTIONS,
     LOOKING_FOR_OPTIONS,
-    OCCUPATION_OPTIONS,
+    OCCUPATION_OPTIONS
 } from "@/src/constants/data";
 import { pickImage } from "@/src/services/media";
 import { useUserStore } from "@/src/store/user";
@@ -13,6 +12,7 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 
+import InterestInput from "../components/create-profile/InterestInput";
 import LanguagesSpokenBottomSheet from "../components/sheets/LanguagesSpokenBottomSheet";
 import ReligiousBeliefPickerBottomSheet, { ReligiousBelief } from "../components/sheets/ReligiousBeliefs";
 import ZodiacPickerBottomSheet, { ZodiacSign } from "../components/sheets/ZodiacPickerBottomSheet";
@@ -201,15 +201,15 @@ export default function EditProfileScreen() {
                 profilePictureUrl,
             }
 
-            if(religiousBelief !== undefined) {
+            if (religiousBelief !== undefined) {
                 updateObj.religiousBelief = religiousBelief;
             }
 
-            if(zodiac !== undefined) {
+            if (zodiac !== undefined) {
                 updateObj.zodiac = zodiac;
             }
 
-            if(languages.length > 0) {
+            if (languages.length > 0) {
                 updateObj.languages = languages;
             }
 
@@ -349,12 +349,11 @@ export default function EditProfileScreen() {
                                 </Text>
 
                                 <Text className="text-[13px] text-muted-foreground">
-                                    Pick up to 5
+                                    Add up to 5
                                 </Text>
                             </VStack>
 
-                            <ChipGroup
-                                options={INTEREST_OPTIONS}
+                            <InterestInput
                                 value={interests}
                                 onChange={setInterests}
                                 max={5}

@@ -1,6 +1,5 @@
 import {
-  INTEREST_OPTIONS,
-  LOOKING_FOR_OPTIONS,
+  LOOKING_FOR_OPTIONS
 } from "@/src/constants/data";
 
 import { Interest, LookingFor } from "@/src/types/app";
@@ -8,6 +7,7 @@ import ChipGroup from "../ui/ChipGroup";
 import SectionHeader from "../ui/SectionHeader";
 import { VStack } from "../ui/Stack";
 import Text from "../ui/Text";
+import InterestInput from "./InterestInput";
 import OnboardingFooter from "./OnboardingFooter";
 
 interface Step2Props {
@@ -54,8 +54,7 @@ export default function Step2({
           </Text>
         </VStack>
 
-        <ChipGroup
-          options={INTEREST_OPTIONS}
+        <InterestInput
           value={interests}
           onChange={setInterests}
           max={5}

@@ -59,6 +59,9 @@ type TextFieldProps = {
 
   style?: StyleProp<ViewStyle>;
   inputStyle?: StyleProp<TextStyle>;
+
+  onSubmitEditing?: () => void;
+  returnKeyType?: "done" | "go" | "next" | "search" | "send";
 };
 
 export default function TextField({
@@ -96,6 +99,8 @@ export default function TextField({
 
   style,
   inputStyle,
+  onSubmitEditing,
+  returnKeyType
 }: TextFieldProps) {
   const theme = useTheme();
 
@@ -176,6 +181,8 @@ export default function TextField({
           textAlign={textAlign}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
+          onSubmitEditing={onSubmitEditing}
+          returnKeyType={returnKeyType}
           textAlignVertical={multiline ? "top" : "center"}
           className={clsx(
             "flex-1 text-base text-foreground",
