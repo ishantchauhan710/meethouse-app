@@ -12,6 +12,8 @@ import {
 import { Gender, Interest, LookingFor, Occupation } from "@/src/types/app";
 import { User } from "@/src/types/db";
 
+import { RELIGIOUS_BELIEF_OPTIONS } from "../components/sheets/ReligiousBeliefs";
+import { ZODIAC_OPTIONS } from "../components/sheets/ZodiacPickerBottomSheet";
 import AppScreen from "../components/ui/AppScreen";
 import Chip from "../components/ui/Chip";
 import { VStack } from "../components/ui/Stack";
@@ -161,7 +163,7 @@ interface ViewProfileScreenProps {
     id: string
 }
 
-export default function ViewProfileScreen({id}: ViewProfileScreenProps) {
+export default function ViewProfileScreen({ id }: ViewProfileScreenProps) {
 
     const [user, setUser] = useState<User | null>(
         null
@@ -255,6 +257,14 @@ export default function ViewProfileScreen({id}: ViewProfileScreenProps) {
         user.occupation
     );
 
+    const zodiac = ZODIAC_OPTIONS.find(
+        (item) => item.id === user.zodiac
+    );
+
+    const religiousBelief = RELIGIOUS_BELIEF_OPTIONS.find(
+        (item) => item.id === user.religiousBelief
+    );
+
     return (
         <AppScreen
             showHeader
@@ -321,28 +331,52 @@ export default function ViewProfileScreen({id}: ViewProfileScreenProps) {
                 )}
 
                 {/* Details */}
-                {(gender || occupation) && (
-                    <Section title="Details">
-                        <VStack gap="md">
-                            <InfoRow
-                                icon="account-outline"
-                                label="Gender"
-                                value={gender}
-                            />
+                {/* Details */}
+                {(gender ||
+                    occupation ||
+                    zodiac ||
+                    religiousBelief) && (
+                        <Section title="Details">
+                            <VStack gap="md">
+                                <InfoRow
+                                    icon="account-outline"
+                                    label="Gender"
+                                    value={gender}
+                                />
 
-                            {gender &&
-                                occupation && (
+                                {gender && occupation && <Divider />}
+
+                                <InfoRow
+                                    icon="briefcase-outline"
+                                    label="Occupation"
+                                    value={occupation}
+                                />
+
+                                {(gender || occupation) && zodiac && (
                                     <Divider />
                                 )}
 
-                            <InfoRow
-                                icon="briefcase-outline"
-                                label="Occupation"
-                                value={occupation}
-                            />
-                        </VStack>
-                    </Section>
-                )}
+                                <InfoRow
+                                    icon="zodiac-aries"
+                                    label="Zodiac sign"
+                                    value={zodiac?.name}
+                                />
+
+                                {(gender ||
+                                    occupation ||
+                                    zodiac) &&
+                                    religiousBelief && (
+                                        <Divider />
+                                    )}
+
+                                <InfoRow
+                                    icon="hands-pray"
+                                    label="Religious beliefs"
+                                    value={religiousBelief?.name}
+                                />
+                            </VStack>
+                        </Section>
+                    )}
 
                 {/* Interests */}
                 {user.interests?.length > 0 && (

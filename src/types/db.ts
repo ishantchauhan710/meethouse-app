@@ -1,5 +1,7 @@
 import type { User as RNUser } from "@react-native-firebase/auth";
 import { Timestamp } from "@react-native-firebase/firestore";
+import { ReligiousBelief } from "../components/sheets/ReligiousBeliefs";
+import { ZodiacSign } from "../components/sheets/ZodiacPickerBottomSheet";
 import { AccountStatus, Gender, Interest, LookingFor, Occupation } from "./app";
 
 // Firebase Auth User
@@ -25,6 +27,9 @@ export interface User {
     emailVerified: boolean;
     accountVerified: boolean;
     profileCompleted: boolean;
+    religiousBelief?: ReligiousBelief;
+    zodiac?: ZodiacSign;
+    languages?: string[];
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }

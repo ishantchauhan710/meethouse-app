@@ -13,6 +13,9 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 
+import LanguagesSpokenBottomSheet from "../components/sheets/LanguagesSpokenBottomSheet";
+import ReligiousBeliefPickerBottomSheet, { ReligiousBelief } from "../components/sheets/ReligiousBeliefs";
+import ZodiacPickerBottomSheet, { ZodiacSign } from "../components/sheets/ZodiacPickerBottomSheet";
 import AppScreen from "../components/ui/AppScreen";
 import ChipGroup from "../components/ui/ChipGroup";
 import DatePicker from "../components/ui/DatePicker";
@@ -83,6 +86,18 @@ export default function EditProfileScreen() {
         user?.occupation,
     );
 
+    const [zodiac, setZodiac] = useState<ZodiacSign | undefined>(
+        user?.zodiac as ZodiacSign | undefined
+    );
+
+    const [religiousBelief, setReligiousBelief] = useState<ReligiousBelief | undefined>(
+        user?.religiousBelief as ReligiousBelief | undefined
+    );
+
+    const [languages, setLanguages] = useState<string[]>(
+        user?.languages ?? [],
+    );
+
     const [saving, setSaving] = useState(false);
 
     const isDirty = useMemo(() => {
@@ -102,7 +117,10 @@ export default function EditProfileScreen() {
             JSON.stringify(lookingFor) !== JSON.stringify(user?.lookingFor ?? []) ||
             gender !== user?.gender ||
             occupation !== user?.occupation ||
-            currentDob !== originalDob
+            currentDob !== originalDob ||
+            zodiac !== user?.zodiac ||
+            religiousBelief !== user?.religiousBelief ||
+            JSON.stringify(languages) !== JSON.stringify(user?.languages ?? [])
         );
     }, [
         name,
@@ -114,6 +132,9 @@ export default function EditProfileScreen() {
         occupation,
         dob,
         user,
+        zodiac,
+        religiousBelief,
+        languages
     ]);
 
     function calculateAge(date: Date) {
@@ -168,7 +189,7 @@ export default function EditProfileScreen() {
                 );
             }
 
-            await userRepository.updateUser(user.id, {
+            let updateObj: Partial<typeof user> = {
                 displayName: name.trim(),
                 age: Number(age),
                 dateOfBirth: dob?.toISOString(),
@@ -178,7 +199,21 @@ export default function EditProfileScreen() {
                 gender: gender!,
                 occupation: occupation!,
                 profilePictureUrl,
-            });
+            }
+
+            if(religiousBelief !== undefined) {
+                updateObj.religiousBelief = religiousBelief;
+            }
+
+            if(zodiac !== undefined) {
+                updateObj.zodiac = zodiac;
+            }
+
+            if(languages.length > 0) {
+                updateObj.languages = languages;
+            }
+
+            await userRepository.updateUser(user.id, updateObj);
 
             router.back();
         } catch (error) {
@@ -343,6 +378,24 @@ export default function EditProfileScreen() {
                                 value={lookingFor}
                                 onChange={setLookingFor}
                                 max={3}
+                            />
+                        </Section>
+
+                        <Section title="Others">
+                            <ZodiacPickerBottomSheet
+                                value={zodiac}
+                                onChange={setZodiac}
+                            />
+
+                            <LanguagesSpokenBottomSheet
+                                value={languages}
+                                onChange={setLanguages}
+                                max={5}
+                            />
+
+                            <ReligiousBeliefPickerBottomSheet
+                                value={religiousBelief}
+                                onChange={setReligiousBelief}
                             />
                         </Section>
 
