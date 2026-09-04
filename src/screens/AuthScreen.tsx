@@ -50,7 +50,7 @@ export default function AuthScreen() {
           </Text>
 
           <Text className="max-w-[320px] text-center text-[17px] leading-7 text-white/90">
-            Meet real people nearby based on shared interests and activities.
+           Say Hi! You never know who you’ll meet.
           </Text>
         </VStack>
       </VStack>

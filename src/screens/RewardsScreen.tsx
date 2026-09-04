@@ -14,14 +14,14 @@ export default function RewardsScreen() {
                 {/* Gift Image */}
                 <View className="rounded-full overflow-hidden">
                     <Image
-                        source={require("@/assets/images/app/gift.jpg")}
+                        source={require("@/assets/images/app/gift.png")}
                         className="h-48 w-48"
                         resizeMode="cover"
                     />
                 </View>
 
                 {/* Label */}
-                <Text className="mt-3 mb-6 text-2xl font-semibold uppercase tracking-[2px] text-primary">
+                <Text className="mt-3 text-2xl font-semibold uppercase tracking-[2px] text-primary">
                     Coming Soon
                 </Text>
 

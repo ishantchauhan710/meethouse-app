@@ -88,7 +88,7 @@ export default function LanguagesSpokenBottomSheet({
 
                 <Pressable
                     onPress={present}
-                    className="min-h-14 flex-row items-center rounded-2xl border border-border bg-background px-4 py-3"
+                    className="min-h-11 flex-row items-center rounded-2xl border border-border bg-background px-4"
                 >
                     <View className="mr-3 h-9 w-9 items-center justify-center rounded-full bg-primary/10">
                         <MaterialCommunityIcons
@@ -106,7 +106,7 @@ export default function LanguagesSpokenBottomSheet({
                                         key={language}
                                         className="rounded-full bg-primary/10 py-1"
                                     >
-                                        <Text className="text-lg font-medium text-foreground">
+                                        <Text className="text-md font-medium text-foreground">
                                             {language} {i < value.length - 1 && ", "}
                                         </Text>
                                     </View>

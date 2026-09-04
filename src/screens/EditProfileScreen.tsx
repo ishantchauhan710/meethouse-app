@@ -1,11 +1,10 @@
 import {
     GENDER_OPTIONS,
-    LOOKING_FOR_OPTIONS,
-    OCCUPATION_OPTIONS
+    LOOKING_FOR_OPTIONS
 } from "@/src/constants/data";
 import { pickImage } from "@/src/services/media";
 import { useUserStore } from "@/src/store/user";
-import { Gender, Interest, LookingFor, Occupation } from "@/src/types/app";
+import { Gender, Interest, LookingFor } from "@/src/types/app";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -14,7 +13,10 @@ import { View } from "react-native";
 
 import InterestInput from "../components/create-profile/InterestInput";
 import LanguagesSpokenBottomSheet from "../components/sheets/LanguagesSpokenBottomSheet";
+import MeetupFrequencyBottomSheet, { MeetupFrequency } from "../components/sheets/MeetupFrequencyBottomSheet";
+import MeetupPlaceBottomSheet from "../components/sheets/MeetupPlaceBottomSheet";
 import ReligiousBeliefPickerBottomSheet, { ReligiousBelief } from "../components/sheets/ReligiousBeliefs";
+import VibeBottomSheet from "../components/sheets/VibePickerBottomSheet";
 import ZodiacPickerBottomSheet, { ZodiacSign } from "../components/sheets/ZodiacPickerBottomSheet";
 import AppScreen from "../components/ui/AppScreen";
 import ChipGroup from "../components/ui/ChipGroup";
@@ -82,7 +84,7 @@ export default function EditProfileScreen() {
         user?.gender,
     );
 
-    const [occupation, setOccupation] = useState<Occupation | undefined>(
+    const [occupation, setOccupation] = useState<string | undefined>(
         user?.occupation,
     );
 
@@ -94,8 +96,21 @@ export default function EditProfileScreen() {
         user?.religiousBelief as ReligiousBelief | undefined
     );
 
+    const [vibes, setVibes] = useState<string[]>(
+        user?.vibes ?? [],
+    );
+
     const [languages, setLanguages] = useState<string[]>(
         user?.languages ?? [],
+    );
+
+    const [meetupFrequency, setMeetupFrequency] =
+        useState<MeetupFrequency>(
+            user?.meetupFrequency ?? "whenever"
+        )
+
+    const [meetupPlaces, setMeetupPlaces] = useState<string[]>(
+        user?.meetupPlaces ?? []
     );
 
     const [saving, setSaving] = useState(false);
@@ -120,7 +135,9 @@ export default function EditProfileScreen() {
             currentDob !== originalDob ||
             zodiac !== user?.zodiac ||
             religiousBelief !== user?.religiousBelief ||
-            JSON.stringify(languages) !== JSON.stringify(user?.languages ?? [])
+            JSON.stringify(languages) !== JSON.stringify(user?.languages ?? []) ||
+            JSON.stringify(vibes) !== JSON.stringify(user?.vibes ?? []) ||
+            meetupFrequency !== user?.meetupFrequency
         );
     }, [
         name,
@@ -134,7 +151,9 @@ export default function EditProfileScreen() {
         user,
         zodiac,
         religiousBelief,
-        languages
+        languages,
+        vibes,
+        meetupFrequency
     ]);
 
     function calculateAge(date: Date) {
@@ -311,7 +330,7 @@ export default function EditProfileScreen() {
 
                                 <Text className="px-1 text-xs text-muted-foreground">
                                     Keep it natural. A few genuine words are
-                                    better than a perfect introduction.
+                                    better than a perfect introduction. Max 150 chars.
                                 </Text>
                             </VStack>
                         </Section>
@@ -328,7 +347,7 @@ export default function EditProfileScreen() {
 
                             <Divider />
 
-                            <ChipGroup
+                            {/* <ChipGroup
                                 label="What do you do?"
                                 options={OCCUPATION_OPTIONS}
                                 value={occupation}
@@ -338,7 +357,20 @@ export default function EditProfileScreen() {
                                     }
                                 }}
                                 multiple={false}
-                            />
+                            /> */}
+                            <View className="gap-3">
+
+                                <Text className="text-base font-semibold text-foreground">
+                                    What do you do?
+                                </Text>
+                                <TextField
+                                    value={occupation || ""}
+                                    onChangeText={setOccupation}
+                                    placeholder="Eg. Engineer, Student, Artist"
+                                    startIcon="briefcase-outline"
+                                />
+
+                            </View>
                         </Section>
 
                         {/* Interests */}
@@ -396,6 +428,23 @@ export default function EditProfileScreen() {
                                 value={religiousBelief}
                                 onChange={setReligiousBelief}
                             />
+
+                            <VibeBottomSheet
+                                value={vibes}
+                                onChange={setVibes}
+                            />
+
+                            <MeetupFrequencyBottomSheet
+                                value={meetupFrequency}
+                                onChange={setMeetupFrequency}
+                            />
+
+                            <MeetupPlaceBottomSheet
+                                value={meetupPlaces}
+                                onChange={setMeetupPlaces}
+                            />
+
+
                         </Section>
 
                         {/* Bottom save */}

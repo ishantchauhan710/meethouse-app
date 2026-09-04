@@ -139,7 +139,7 @@ function PlanCard({
                 : "border-[#ECECEF] bg-white"
                 }`}
         >
-            {selected && (
+            {/* {selected && ( */}
                 <View className="absolute mt-4 -top-4 left-0 right-0 items-center">
                     <View className="rounded-b-sm bg-[#EC3478] px-2 py-1">
                         <Text className="text-xs font-bold text-white">
@@ -147,7 +147,7 @@ function PlanCard({
                         </Text>
                     </View>
                 </View>
-            )}
+            {/* )} */}
             {/* Check */}
             {selected && (
                 <View className="absolute right-3 top-4 h-4 w-4 items-center justify-center rounded-full bg-[#EC3478]">
@@ -206,9 +206,8 @@ export default function PremiumScreen() {
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 className="bg-[#FFFBFC]"
-                contentContainerClassName="pb-8"
             >
-                <View className="flex-1 bg-[#FFFBFC] px-5 pt-6">
+                <View className="flex-1 bg-[#FFFBFC] px-5 pt-6 pb-16">
                     {/* Close */}
                     <View className="items-end">
                         <Pressable
@@ -251,7 +250,7 @@ export default function PremiumScreen() {
                     <View className="mt-6">
                         {BENEFITS.map((benefit) => (
                             <View
-                                className="w-full mx-auto px-4"
+                                className="w-full mx-auto"
                                 key={benefit.title}>
                                 <BenefitItem
                                     benefit={benefit}
@@ -330,9 +329,9 @@ export default function PremiumScreen() {
             </ScrollView>
 
             {/* CTA */}
-            <View className="absolute bottom-0 left-0 right-0 z-10 px-4 pb-10">
+            <View className="fixed bg-white bottom-0 left-0 right-0 z-10 px-8 py-4">
                 <Pressable
-                    className=" mt-7 py-3 flex-row items-center justify-center rounded-full bg-[#EC3478]"
+                    className="py-3 flex-row items-center justify-center rounded-full bg-[#EC3478]"
                     onPress={() => {
                         // Purchase logic
                     }}

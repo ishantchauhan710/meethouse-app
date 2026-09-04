@@ -1,12 +1,14 @@
 import {
-  GENDER_OPTIONS,
-  OCCUPATION_OPTIONS,
+  GENDER_OPTIONS
 } from "@/src/constants/data";
 
 import { Gender, Occupation } from "@/src/types/app";
+import { View } from "react-native";
 import ChipGroup from "../ui/ChipGroup";
 import SectionHeader from "../ui/SectionHeader";
 import { VStack } from "../ui/Stack";
+import Text from "../ui/Text";
+import TextField from "../ui/TextField";
 import OnboardingFooter from "./OnboardingFooter";
 
 interface Step3Props {
@@ -54,17 +56,18 @@ export default function Step3({
 
       {/* Occupation */}
       <VStack gap="md">
-        <ChipGroup
-          label="What do you do?"
-          options={OCCUPATION_OPTIONS}
-          value={occupation}
-          onChange={(value) => {
-            if (value !== undefined) {
-              setOccupation(value);
-            }
-          }}
-          multiple={false}
-        />
+        <View>
+          <Text className="text-base font-semibold text-foreground">
+            What do you do?
+          </Text>
+          <TextField
+            value={occupation || ""}
+            onChangeText={setOccupation}
+            placeholder="Eg. Engineer, Student, Artist"
+            startIcon="briefcase-outline"
+          />
+
+        </View>
       </VStack>
 
       {/* Footer */}

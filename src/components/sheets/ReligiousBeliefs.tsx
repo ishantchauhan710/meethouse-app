@@ -121,7 +121,7 @@ export default function ReligiousBeliefPickerBottomSheet({
 
                 <Pressable
                     onPress={() => sheetRef.current?.present()}
-                    className="h-14 flex-row items-center rounded-2xl border border-border bg-background px-4"
+                    className="min-h-11 flex-row items-center rounded-2xl border border-border bg-background px-4"
                 >
                     <View className="mr-3 h-9 w-9 items-center justify-center rounded-full bg-primary/10">
                         <MaterialCommunityIcons

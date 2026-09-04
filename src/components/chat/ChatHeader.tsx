@@ -50,7 +50,7 @@ export default function ChatHeader({
 
     return (
         <>
-            <View className="border-b border-border">
+            <View className="border-none border-border">
                 <View className="mt-8 flex-row items-center px-4 py-4">
                     {/* Back */}
                     <Pressable

@@ -30,6 +30,8 @@ export interface User {
     religiousBelief?: ReligiousBelief;
     zodiac?: ZodiacSign;
     languages?: string[];
+    vibes?: string[];
+    meetupFrequency?: string;
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }

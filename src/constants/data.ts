@@ -35,12 +35,21 @@ export const INTEREST_OPTIONS = [
 ] as const;
 
 export const LOOKING_FOR_OPTIONS = [
-  "Networking",
-  "Café",
-  "Concerts",
-  "Club Partner",
-  "New Friends",
-  "Study Buddy",
+    "Networking",
+    "Cafe",
+    "Concerts",
+    "Club Partner",
+    "New Friends",
+    "Study Buddy",
+    "Travel Buddy",
+    "Workout Partner",
+    "Food Partner",
+    "Mentor",
+    "Co-working Buddy",
+    "Sports Partner",
+    "Adventure Buddy",
+    "Local Guide",
+    "Just Meeting People",
 ] as const;
 
 export const GENDER_OPTIONS = ["Male", "Female", "Other", "Prefer not to say"] as const;

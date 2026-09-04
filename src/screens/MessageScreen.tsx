@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from "expo-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Animated, FlatList, View } from "react-native";
 
 import ChatHeader from "../components/chat/ChatHeader";
@@ -13,7 +13,11 @@ import { useAutoScroll } from "../hooks/useAutoScroll";
 import { useChatMessages } from "../hooks/useChatMessages";
 
 import { Message } from "@/src/types/db";
+import { ScrollView } from "react-native-gesture-handler";
+import Pressable from "../components/ui/Pressable";
+import Text from "../components/ui/Text";
 import { useUserStore } from "../store/user";
+import ViewProfileScreen from "./ViewProfileScreen";
 
 export default function MessageScreen() {
     const { chatId } = useLocalSearchParams<{
@@ -85,6 +89,8 @@ export default function MessageScreen() {
         return () => clearTimeout(timer);
     }, [keyboardOffset]);
 
+    const [activeTab, setActiveTab] = useState<"chat" | "profile">("chat");
+
     return (
         <AppScreen showHeader={false} padding={false}>
             <ChatHeader
@@ -94,129 +100,177 @@ export default function MessageScreen() {
                     !!(
                         chat?.otherUser &&
                         chat.typing?.[
-                            chat.otherUser.id
+                        chat.otherUser.id
                         ]
                     )
                 }
             />
+            <View className="flex-row border-b border-border">
+                <Pressable
+                    onPress={() => setActiveTab("chat")}
+                    className="flex-1 items-center pb-3"
+                >
+                    <Text
+                        className={`text-[15px] font-semibold ${activeTab === "chat"
+                            ? "text-foreground"
+                            : "text-foreground"
+                            }`}
+                    >
+                        Chat
+                    </Text>
 
-            {/* Chat area */}
-            <Animated.View
-                style={{
-                    flex: 1,
+                    {activeTab === "chat" && (
+                        <View className="absolute bottom-[-1px] h-[2px] w-12 rounded-full bg-foreground" />
+                    )}
+                </Pressable>
 
-                    /**
-                     * Move the entire chat area above the keyboard.
-                     *
-                     * This prevents the input from covering messages.
-                     */
-                    marginBottom: keyboardOffset,
-                }}
-            >
-                <FlatList
-                    ref={listRef}
-                    data={messages}
-                    keyExtractor={item => item.id}
-                    renderItem={({ item, index }) => {
-                        const mine =
-                            item.senderId ===
-                            authUser?.uid;
+                <Pressable
+                    onPress={() => setActiveTab("profile")}
+                    className="flex-1 items-center pb-3"
+                >
+                    <Text
+                        className={`text-[15px] font-semibold ${activeTab === "profile"
+                            ? "text-primary"
+                            : "text-muted-foreground"
+                            }`}
+                    >
+                        Profile
+                    </Text>
 
-                        const previousMessage =
-                            messages[index - 1];
+                    {activeTab === "profile" && (
+                        <View className="absolute bottom-[-1px] h-[2px] w-12 rounded-full bg-foreground" />
+                    )}
+                </Pressable>
+            </View>
 
-                        const nextMessage =
-                            messages[index + 1];
+            {activeTab === "chat" && (
+                <>
+                    {/* Chat area */}
+                    <Animated.View
+                        style={{
+                            flex: 1,
 
-                        const isFirstInGroup =
-                            !previousMessage ||
-                            previousMessage.senderId !==
-                                item.senderId;
+                            /**
+                             * Move the entire chat area above the keyboard.
+                             *
+                             * This prevents the input from covering messages.
+                             */
+                            marginBottom: keyboardOffset,
+                        }}
+                    >
+                        <FlatList
+                            ref={listRef}
+                            data={messages}
+                            keyExtractor={item => item.id}
+                            renderItem={({ item, index }) => {
+                                const mine =
+                                    item.senderId ===
+                                    authUser?.uid;
 
-                        const isLastInGroup =
-                            !nextMessage ||
-                            nextMessage.senderId !==
-                                item.senderId;
+                                const previousMessage =
+                                    messages[index - 1];
 
-                        return (
-                            <View
-                                style={{
-                                    marginTop:
-                                        isFirstInGroup
-                                            ? 10
-                                            : 0,
-                                    marginBottom:
-                                        isLastInGroup
-                                            ? 10
-                                            : 4,
-                                }}
-                            >
-                                <MessageBubble
-                                    message={item}
-                                    mine={mine}
-                                    user={
-                                        mine
-                                            ? user
-                                            : chat?.otherUser
-                                    }
-                                    showSeen={
-                                        mine &&
-                                        item.id ===
-                                            lastMyMessageId
-                                    }
-                                    seen={
-                                        !!chat?.otherUser &&
-                                        item.seenBy.includes(
-                                            chat.otherUser.id
-                                        )
-                                    }
-                                    showAvatar={
-                                        !mine &&
-                                        isLastInGroup
-                                    }
-                                />
-                            </View>
-                        );
-                    }}
-                    contentContainerStyle={{
-                        paddingHorizontal: 6,
-                        paddingTop: 8,
+                                const nextMessage =
+                                    messages[index + 1];
 
-                        // Space between last message and input
-                        paddingBottom: 16,
+                                const isFirstInGroup =
+                                    !previousMessage ||
+                                    previousMessage.senderId !==
+                                    item.senderId;
 
-                        flexGrow: 1,
-                    }}
-                    showsVerticalScrollIndicator={false}
-                    onScroll={onScroll}
-                    onContentSizeChange={
-                        onContentSizeChange
-                    }
-                    scrollEventThrottle={16}
-                    keyboardShouldPersistTaps="handled"
-                    keyboardDismissMode="none"
-                />
-            </Animated.View>
+                                const isLastInGroup =
+                                    !nextMessage ||
+                                    nextMessage.senderId !==
+                                    item.senderId;
 
-            {/* Input */}
-            <Animated.View
-                style={{
-                    transform: [
-                        {
-                            translateY:
-                                Animated.multiply(
-                                    keyboardOffset,
-                                    -1
-                                ),
-                        },
-                    ],
-                }}
-            >
-                <MessageInput
-                    onSend={send}
-                    onTypingChange={setTyping}
-                />
-            </Animated.View>
+                                return (
+                                    <View
+                                        style={{
+                                            marginTop:
+                                                isFirstInGroup
+                                                    ? 10
+                                                    : 0,
+                                            marginBottom:
+                                                isLastInGroup
+                                                    ? 10
+                                                    : 4,
+                                        }}
+                                    >
+                                        <MessageBubble
+                                            message={item}
+                                            mine={mine}
+                                            user={
+                                                mine
+                                                    ? user
+                                                    : chat?.otherUser
+                                            }
+                                            showSeen={
+                                                mine &&
+                                                item.id ===
+                                                lastMyMessageId
+                                            }
+                                            seen={
+                                                !!chat?.otherUser &&
+                                                item.seenBy.includes(
+                                                    chat.otherUser.id
+                                                )
+                                            }
+                                            showAvatar={
+                                                !mine &&
+                                                isLastInGroup
+                                            }
+                                        />
+                                    </View>
+                                );
+                            }}
+                            contentContainerStyle={{
+                                paddingHorizontal: 6,
+                                paddingTop: 8,
+
+                                // Space between last message and input
+                                paddingBottom: 16,
+
+                                flexGrow: 1,
+                            }}
+                            showsVerticalScrollIndicator={false}
+                            onScroll={onScroll}
+                            onContentSizeChange={
+                                onContentSizeChange
+                            }
+                            scrollEventThrottle={16}
+                            keyboardShouldPersistTaps="handled"
+                            keyboardDismissMode="none"
+                        />
+                    </Animated.View>
+
+                    {/* Input */}
+                    <Animated.View
+                        style={{
+                            transform: [
+                                {
+                                    translateY:
+                                        Animated.multiply(
+                                            keyboardOffset,
+                                            -1
+                                        ),
+                                },
+                            ],
+                        }}
+                    >
+                        <MessageInput
+                            onSend={send}
+                            onTypingChange={setTyping}
+                        />
+                    </Animated.View>
+                </>
+            )}
+
+            {activeTab === "profile" && (
+                <ScrollView className="px-6">
+                    <ViewProfileScreen id={chat?.otherUser?.id} hideHeader />
+                </ScrollView>
+            )}
+
         </AppScreen>
     );
 }

@@ -82,7 +82,7 @@ export default function ZodiacPickerBottomSheet({
 
                 <Pressable
                     onPress={() => sheetRef.current?.present()}
-                    className="h-14 flex-row items-center rounded-2xl border border-border bg-background px-4"
+                    className="min-h-11 flex-row items-center rounded-2xl border border-border bg-background px-4"
                 >
                     <View className="mr-3 h-9 w-9 items-center justify-center rounded-full bg-primary/10">
                         <Text className="text-[21px]">
@@ -94,8 +94,8 @@ export default function ZodiacPickerBottomSheet({
                         <Text
                             className={
                                 selected
-                                    ? "text-[15px] font-medium text-foreground"
-                                    : "text-[15px] text-muted-foreground"
+                                    ? "text-sm font-medium text-foreground"
+                                    : "text-sm text-muted-foreground"
                             }
                         >
                             {selected?.name ?? "Select your zodiac sign"}

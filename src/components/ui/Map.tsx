@@ -75,7 +75,7 @@ export default function Map({
         showsBuildings
         showsIndoors
         showsIndoorLevelPicker
-        toolbarEnabled
+        toolbarEnabled={false}
         zoomEnabled
         zoomControlEnabled
         rotateEnabled
