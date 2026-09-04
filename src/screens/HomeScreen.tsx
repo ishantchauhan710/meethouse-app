@@ -16,7 +16,7 @@ import { useAuthStore } from "../store/auth";
 import { useUserStore } from "../store/user";
 import { LocationData } from "../types/app";
 import { User, UserLocation } from "../types/db";
-import { getMapRegion, spiderfyNearbyUsers } from "../util/location";
+import { formatDistance, getMapRegion, spiderfyNearbyUsers } from "../util/location";
 import { showError, showSuccess } from "../util/toast";
 
 
@@ -421,7 +421,7 @@ export default function HomeScreen() {
         <View className="absolute bottom-0 left-0 right-0 z-10">
           <ChatCard
             user={selectedUserLocation}
-            distance="33m"
+            distance={selectedUserLocation.distance ? formatDistance(selectedUserLocation.distance) : "Nearby"}
             onChatRequest={sendChatRequest}
             onClose={() => setSelectedUserLocation(null)}
           />

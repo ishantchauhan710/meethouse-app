@@ -10,7 +10,7 @@ const COLORS = {
     tabBackground: "#000000",
 
     // Premium dating-app red
-    active: "#FF4458",
+    active: "#f9a8d4",
     activeBorder: "#FF4458",
 
     // Soft inactive gray

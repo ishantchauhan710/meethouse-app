@@ -75,7 +75,7 @@ export default function ChatCard({
           {/* Distance + Online */}
           <View className="mt-1 flex-row items-center">
             <Ionicons name="location-outline" size={15} color="#6b7280" />
-            <Text className="ml-1 text-sm text-neutral-500">{distance} away</Text>
+            <Text className="ml-1 text-sm text-neutral-500">{distance}</Text>
           </View>
 
           {/* Occupation */}

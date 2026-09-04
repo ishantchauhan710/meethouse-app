@@ -29,6 +29,7 @@ import UserMarker from "../components/ui/UserMarker";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 
 import InitialLocationLoader from "../components/home/InitialLocationLoader";
+import { useTheme } from "../providers/ThemeProvider";
 import { User } from "../types/db";
 import { getMapRegion } from "../util/location";
 
@@ -162,6 +163,8 @@ export default function LiveLocationMapScreen({
         [locations]
     );
 
+    const theme = useTheme()
+
     return (
         <View className="flex-1">
             <MapView
@@ -169,11 +172,31 @@ export default function LiveLocationMapScreen({
                 region={region}
                 onRegionChangeComplete={setRegion}
                 showsUserLocation={false}
-                showsCompass={false}
-                showsScale={false}
+                // showsCompass={false}
+                // showsScale={false}
+                // showsTraffic={false}
+                // toolbarEnabled={false}
+
+                // showsUserLocation={false}
+                showsMyLocationButton={false}
+                // showsCompass
+                showsScale
                 showsTraffic={false}
-                toolbarEnabled={false}
-                userInterfaceStyle="light"
+                showsBuildings
+                showsIndoors
+                showsIndoorLevelPicker
+                toolbarEnabled
+                zoomEnabled
+                zoomControlEnabled
+                rotateEnabled
+                scrollEnabled
+                pitchEnabled
+                loadingEnabled
+                loadingIndicatorColor={theme.primary}
+                loadingBackgroundColor={theme.background}
+                userInterfaceStyle="dark"
+                moveOnMarkerPress
+                cacheEnabled={false}
             >
                 {markers.map((marker) => (
                     <UserMarker
@@ -199,7 +222,7 @@ export default function LiveLocationMapScreen({
                         }
                         size={56}
                         borderWidth={2}
-                        onItemSelected={() => {}}
+                        onItemSelected={() => { }}
                     />
                 ))}
             </MapView>
