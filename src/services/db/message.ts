@@ -207,8 +207,8 @@ export async function markAllMessagesSeen(
                 ),
                 {
                     seenBy: arrayUnion(uid),
-                    updatedAt:
-                        serverTimestamp(),
+                    // updatedAt:
+                    //     serverTimestamp(),
                 }
             )
         ),
@@ -217,7 +217,7 @@ export async function markAllMessagesSeen(
             doc(db, CHATS_COLLECTION, chatId),
             {
                 [`unreadCounts.${uid}`]: 0,
-                updatedAt: serverTimestamp(),
+                // updatedAt: serverTimestamp(),
             }
         ),
     ]);
