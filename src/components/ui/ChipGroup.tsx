@@ -76,7 +76,7 @@ export default function ChipGroup<T>(
   return (
     <View className="gap-3">
       {label && (
-        <Text className="text-base font-semibold text-foreground">
+        <Text className="text-sm font-semibold text-foreground">
           {label}
         </Text>
       )}

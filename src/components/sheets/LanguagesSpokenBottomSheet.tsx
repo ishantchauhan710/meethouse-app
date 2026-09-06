@@ -82,7 +82,7 @@ export default function LanguagesSpokenBottomSheet({
         <>
             {/* Trigger */}
             <View className="gap-2">
-                <Text className="text-[15px] font-semibold text-foreground">
+                <Text className="text-sm font-semibold text-foreground">
                     {label}
                 </Text>
 
@@ -106,7 +106,7 @@ export default function LanguagesSpokenBottomSheet({
                                         key={language}
                                         className="rounded-full bg-primary/10 py-1"
                                     >
-                                        <Text className="text-md font-medium text-foreground">
+                                        <Text className="text-sm font-medium text-foreground">
                                             {language} {i < value.length - 1 && ", "}
                                         </Text>
                                     </View>

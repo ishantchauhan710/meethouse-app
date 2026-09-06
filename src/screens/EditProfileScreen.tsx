@@ -658,7 +658,7 @@ export default function EditProfileScreen() {
 
                                 <Text className="px-1 text-xs text-muted-foreground">
                                     Keep it natural. A few genuine words are
-                                    better than a perfect introduction. Max 150 chars.
+                                    better than a perfect introduction. Max 150 characters.
                                 </Text>
                             </VStack>
                         </Section>
@@ -688,7 +688,7 @@ export default function EditProfileScreen() {
                             /> */}
                             <View className="gap-3">
 
-                                <Text className="text-base font-semibold text-foreground">
+                                <Text className="text-sm font-semibold text-foreground">
                                     What do you do?
                                 </Text>
                                 <TextField
@@ -704,7 +704,7 @@ export default function EditProfileScreen() {
                         {/* Interests */}
                         <Section title="Interests">
                             <VStack gap="xs">
-                                <Text className="text-[15px] font-semibold text-foreground">
+                                <Text className="text-sm font-semibold text-foreground">
                                     What you're into
                                 </Text>
 
@@ -723,7 +723,7 @@ export default function EditProfileScreen() {
                         {/* Looking for */}
                         <Section title="Looking for">
                             <VStack gap="xs">
-                                <Text className="text-[15px] font-semibold text-foreground">
+                                <Text className="text-sm font-semibold text-foreground">
                                     What brings you here?
                                 </Text>
 

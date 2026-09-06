@@ -115,7 +115,7 @@ export default function ReligiousBeliefPickerBottomSheet({
         <>
             {/* Trigger */}
             <View className="gap-2">
-                <Text className="text-[15px] font-semibold text-foreground">
+                <Text className="text-sm font-semibold text-foreground">
                     {label}
                 </Text>
 
@@ -138,8 +138,8 @@ export default function ReligiousBeliefPickerBottomSheet({
                         <Text
                             className={
                                 selected
-                                    ? "text-[15px] font-medium text-foreground"
-                                    : "text-[15px] text-muted-foreground"
+                                    ? "text-sm font-medium text-foreground"
+                                    : "text-sm text-muted-foreground"
                             }
                         >
                             {selected?.name ??

@@ -107,15 +107,15 @@ export default function MessageBubble({
                     {/* Message */}
                     <View
                         className={`${mine
-                                ? "rounded-[22px] rounded-br-[7px] bg-primary"
-                                : "rounded-[22px] rounded-bl-[7px] bg-neutral-100"
+                                ? "rounded-[22px] rounded-br-[7px] bg-neutral-100"
+                                : "rounded-[22px] rounded-bl-[7px] bg-primary"
                             } px-4 py-3`}
                     >
                         <Text
                             selectable
                             className={`text-[15px] leading-[21px] ${mine
-                                    ? "text-white"
-                                    : "text-neutral-900"
+                                    ? "text-foreground"
+                                    : "text-white"
                                 }`}
                         >
                             {message.text ?? ""}
@@ -131,8 +131,8 @@ export default function MessageBubble({
                             >
                                 <Text
                                     className={`text-[10px] ${mine
-                                            ? "text-white/60"
-                                            : "text-neutral-400"
+                                            ? "text-foreground/60"
+                                            : "text-white"
                                         }`}
                                 >
                                     {time}

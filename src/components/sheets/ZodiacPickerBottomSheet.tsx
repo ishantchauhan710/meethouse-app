@@ -4,6 +4,7 @@ import {
 } from "react";
 import { View } from "react-native";
 
+import { useTheme } from "@/src/providers/ThemeProvider";
 import AppBottomSheet, {
     AppBottomSheetRef,
 } from "../ui/AppBottomSheet";
@@ -29,27 +30,27 @@ export const ZODIAC_OPTIONS: {
     name: string;
     symbol: string;
 }[] = [
-    { id: "aries", name: "Aries", symbol: "♈" },
-    { id: "taurus", name: "Taurus", symbol: "♉" },
-    { id: "gemini", name: "Gemini", symbol: "♊" },
-    { id: "cancer", name: "Cancer", symbol: "♋" },
-    { id: "leo", name: "Leo", symbol: "♌" },
-    { id: "virgo", name: "Virgo", symbol: "♍" },
-    { id: "libra", name: "Libra", symbol: "♎" },
-    { id: "scorpio", name: "Scorpio", symbol: "♏" },
-    {
-        id: "sagittarius",
-        name: "Sagittarius",
-        symbol: "♐",
-    },
-    {
-        id: "capricorn",
-        name: "Capricorn",
-        symbol: "♑",
-    },
-    { id: "aquarius", name: "Aquarius", symbol: "♒" },
-    { id: "pisces", name: "Pisces", symbol: "♓" },
-];
+        { id: "aries", name: "Aries", symbol: "♈" },
+        { id: "taurus", name: "Taurus", symbol: "♉" },
+        { id: "gemini", name: "Gemini", symbol: "♊" },
+        { id: "cancer", name: "Cancer", symbol: "♋" },
+        { id: "leo", name: "Leo", symbol: "♌" },
+        { id: "virgo", name: "Virgo", symbol: "♍" },
+        { id: "libra", name: "Libra", symbol: "♎" },
+        { id: "scorpio", name: "Scorpio", symbol: "♏" },
+        {
+            id: "sagittarius",
+            name: "Sagittarius",
+            symbol: "♐",
+        },
+        {
+            id: "capricorn",
+            name: "Capricorn",
+            symbol: "♑",
+        },
+        { id: "aquarius", name: "Aquarius", symbol: "♒" },
+        { id: "pisces", name: "Pisces", symbol: "♓" },
+    ];
 
 type ZodiacPickerBottomSheetProps = {
     value?: ZodiacSign;
@@ -73,16 +74,23 @@ export default function ZodiacPickerBottomSheet({
         sheetRef.current?.dismiss();
     };
 
+    const theme = useTheme();
+
     return (
         <>
             <View className="gap-2">
-                <Text className="text-[15px] font-semibold text-foreground">
+                <Text className="text-sm font-semibold text-foreground">
                     {label}
                 </Text>
 
                 <Pressable
                     onPress={() => sheetRef.current?.present()}
-                    className="min-h-11 flex-row items-center rounded-2xl border border-border bg-background px-4"
+                    className={`min-h-11 flex-row items-center rounded-2xl border px-4 ${selected ? "border-accent" : "border-border"}`}
+                    style={{
+                        backgroundColor: selected
+                            ? theme.accent + "18"
+                            : theme.card,
+                    }}
                 >
                     <View className="mr-3 h-9 w-9 items-center justify-center rounded-full bg-primary/10">
                         <Text className="text-[21px]">
@@ -136,10 +144,9 @@ export default function ZodiacPickerBottomSheet({
                                     border
                                     px-2
                                     py-4
-                                    ${
-                                        isSelected
-                                            ? "border-primary bg-primary/10"
-                                            : "border-border bg-background"
+                                    ${isSelected
+                                        ? "border-primary bg-primary/10"
+                                        : "border-border bg-background"
                                     }
                                 `}
                             >
@@ -152,10 +159,9 @@ export default function ZodiacPickerBottomSheet({
                                         text-center
                                         text-[13px]
                                         font-semibold
-                                        ${
-                                            isSelected
-                                                ? "text-primary"
-                                                : "text-foreground"
+                                        ${isSelected
+                                            ? "text-primary"
+                                            : "text-foreground"
                                         }
                                     `}
                                 >

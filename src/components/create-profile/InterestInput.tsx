@@ -2,6 +2,7 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { Interest } from "@/src/types/app";
+import { showError } from "@/src/util/toast";
 import RemovableChipGroup from "../ui/RemovableChipGroup";
 import Text from "../ui/Text";
 import TextField from "../ui/TextField";
@@ -53,6 +54,13 @@ export default function InterestInput({
   };
 
   const handleChange = (text: string) => {
+
+    // max limit check
+    if (value.length >= max) {
+      showError(`You can only add up to ${max} interests.`);
+      return;
+    }
+
     if (text.includes(",")) {
       addInterests(text);
       return;
@@ -73,7 +81,7 @@ export default function InterestInput({
         onSubmitEditing={handleSubmit}
         placeholder="e.g. Music, Travel, Photography"
         returnKeyType="done"
-        readOnly={value.length >= max}
+        // readOnly={value.length >= max}
       />
 
       <Text className="text-xs text-muted-foreground">

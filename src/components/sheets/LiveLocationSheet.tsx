@@ -1,6 +1,6 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { forwardRef, useImperativeHandle, useRef } from "react";
-import { View } from "react-native";
+import { Image, View } from "react-native";
 
 import { useTheme } from "@/src/providers/ThemeProvider";
 
@@ -37,15 +37,19 @@ const LiveLocationSheet = forwardRef<AppBottomSheetRef, Props>(
                 <VStack gap="xl">
                     <VStack className="items-center" gap="sm">
                         <View className="items-center">
-                            <MaterialCommunityIcons
+                            {/* <MaterialCommunityIcons
                                 name="map-marker-account-outline"
                                 size={56}
                                 color={theme.accent}
+                            /> */}
+                            <Image 
+                            source={require("@/assets/images/icon.png")}
+                                style={{ width: 56, height: 56 }}
                             />
                         </View>
 
                         <Text className="text-center text-2xl font-semibold">
-                            Live Meet Map
+                            Let's Meet
                         </Text>
 
                         <Text className="text-center text-base text-neutral-500">

@@ -60,7 +60,7 @@ export default function MeetupPlaceBottomSheet({
     return (
         <>
             <View className="gap-2">
-                <Text className="text-[15px] font-semibold text-foreground">
+                <Text className="text-sm font-semibold text-foreground">
                     {label}
                 </Text>
 
