@@ -25,6 +25,7 @@ import Pressable from "../components/ui/Pressable";
 import { VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 import TextField from "../components/ui/TextField";
+import { useImagePreview } from "../providers/ImageViewProvider";
 import { userRepository } from "../repository";
 import { deleteProfilePhoto, uploadProfilePhoto, uploadProfilePhotos } from "../services/db/storage";
 
@@ -449,6 +450,8 @@ export default function EditProfileScreen() {
         );
     }
 
+    const { openImagePreview } = useImagePreview();
+
     return (
         <AppScreen
             showHeader
@@ -537,25 +540,29 @@ export default function EditProfileScreen() {
 
                                         if (uri) {
                                             return (
-                                                <View
+                                                <Pressable
                                                     key={index}
+                                                    onPress={() => openImagePreview(photos)}
+
                                                     className="relative aspect-square w-[31.8%] overflow-hidden rounded-[18px] bg-muted"
+
                                                 >
-                                                    <Image
-                                                        source={{ uri }}
-                                                        contentFit="cover"
-                                                        transition={150}
-                                                        style={{
-                                                            width: "100%",
-                                                            height: "100%",
-                                                        }}
-                                                    />
+                                                    <View>
+                                                        <Image
+                                                            source={{ uri }}
+                                                            contentFit="cover"
+                                                            transition={150}
+                                                            style={{
+                                                                width: "100%",
+                                                                height: "100%",
+                                                            }}
+                                                        />
 
-                                                    {/* Subtle image overlay */}
-                                                    <View className="absolute inset-0 bg-black/5" />
+                                                        {/* Subtle image overlay */}
+                                                        <View className="absolute inset-0 bg-black/5" />
 
-                                                    {/* Main photo badge */}
-                                                    {/* {isMain && (
+                                                        {/* Main photo badge */}
+                                                        {/* {isMain && (
                                                         <View className="absolute bottom-2 left-2 flex-row items-center rounded-full bg-black/70 px-2.5 py-1.5">
                                                             <MaterialCommunityIcons
                                                                 name="star"
@@ -569,19 +576,20 @@ export default function EditProfileScreen() {
                                                         </View>
                                                     )} */}
 
-                                                    {/* Delete button */}
-                                                    <Pressable
-                                                        onPress={() => removePhoto(index)}
-                                                        hitSlop={8}
-                                                        className="absolute right-2 top-2 h-7 w-7 items-center justify-center rounded-full bg-black/65"
-                                                    >
-                                                        <MaterialCommunityIcons
-                                                            name="close"
-                                                            size={15}
-                                                            color="white"
-                                                        />
-                                                    </Pressable>
-                                                </View>
+                                                        {/* Delete button */}
+                                                        <Pressable
+                                                            onPress={() => removePhoto(index)}
+                                                            hitSlop={8}
+                                                            className="absolute right-2 top-2 h-7 w-7 items-center justify-center rounded-full bg-black/65"
+                                                        >
+                                                            <MaterialCommunityIcons
+                                                                name="close"
+                                                                size={15}
+                                                                color="white"
+                                                            />
+                                                        </Pressable>
+                                                    </View>
+                                                </Pressable>
                                             );
                                         }
 
@@ -792,7 +800,7 @@ export default function EditProfileScreen() {
                         </Text> */}
                     </VStack>
                 </View>
-            </View>
-        </AppScreen>
+            </View >
+        </AppScreen >
     );
 }

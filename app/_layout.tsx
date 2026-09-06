@@ -12,6 +12,7 @@ import {
 } from "@expo-google-fonts/poppins";
 
 import AppSplashScreen from "@/src/components/ui/SplashScreen";
+import ImagePreviewProvider from "@/src/providers/ImageViewProvider";
 import { useOnboardingStore } from "@/src/store/onboarding";
 import { useFonts } from "expo-font";
 import { Stack, usePathname } from "expo-router";
@@ -66,12 +67,14 @@ function AppContent() {
             className="bg-background"
             edges={["bottom"]}
           >
-            <Stack screenOptions={{ headerShown: false }} />
+            <ImagePreviewProvider>
+              <Stack screenOptions={{ headerShown: false }} />
 
-            <Toast
-              config={toastConfig}
-              position="bottom"
-            />
+              <Toast
+                config={toastConfig}
+                position="bottom"
+              />
+            </ImagePreviewProvider>
           </SafeAreaView>
         </SafeAreaProvider>
       </AuthProvider>
