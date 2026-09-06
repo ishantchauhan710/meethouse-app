@@ -1,201 +1,29 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
+import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 
-import {
-    GENDER_OPTIONS,
-    OCCUPATION_OPTIONS
-} from "@/src/constants/data";
-import { Gender, Occupation } from "@/src/types/app";
 import { User } from "@/src/types/db";
 
-import { RELIGIOUS_BELIEF_OPTIONS } from "../components/sheets/ReligiousBeliefs";
-import { ZODIAC_OPTIONS } from "../components/sheets/ZodiacPickerBottomSheet";
 import AppScreen from "../components/ui/AppScreen";
 import Chip from "../components/ui/Chip";
 import Pressable from "../components/ui/Pressable";
-import { VStack } from "../components/ui/Stack";
+import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
+import { useImagePreview } from "../providers/ImageViewProvider";
 import { getUser } from "../repository/user";
-
-function Section({
-    title,
-    icon,
-    children,
-}: {
-    title?: string;
-    icon?: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
-    children: React.ReactNode;
-}) {
-    return (
-        <VStack gap="md" className="mt-8">
-            {title && (
-                <View className="flex-row items-center gap-2">
-                    {icon && (
-                        <MaterialCommunityIcons
-                            name={icon}
-                            size={18}
-                            className="text-muted-foreground"
-                        />
-                    )}
-
-                    <Text className="text-base font-bold uppercase tracking-wider text-muted-foreground">
-                        {title}
-                    </Text>
-                </View>
-            )}
-
-            <VStack gap="md">{children}</VStack>
-        </VStack>
-    );
-}
-
-function Divider() {
-    return <View className="h-px bg-border/50" />;
-}
-
-function getLabel<T>(
-    options: readonly T[],
-    value: T | undefined
-) {
-    if (value === undefined) return undefined;
-
-    const item = options.find((option) => option === value);
-
-    return item !== undefined ? String(item) : undefined;
-}
-
-function calculateAge(
-    dateOfBirth?: string,
-    fallbackAge?: number
-) {
-    if (!dateOfBirth) return fallbackAge;
-
-    const dob = new Date(dateOfBirth);
-
-    if (Number.isNaN(dob.getTime())) {
-        return fallbackAge;
-    }
-
-    const today = new Date();
-
-    let age =
-        today.getFullYear() -
-        dob.getFullYear();
-
-    const monthDifference =
-        today.getMonth() -
-        dob.getMonth();
-
-    if (
-        monthDifference < 0 ||
-        (monthDifference === 0 &&
-            today.getDate() < dob.getDate())
-    ) {
-        age--;
-    }
-
-    return age;
-}
-
-function ChipList<T>({
-    items,
-    options,
-}: {
-    items: T[];
-    options?: readonly T[];
-}) {
-    if (!items?.length) return null;
-
-    return (
-        <View className="flex-row flex-wrap gap-2">
-            {items.map((item, index) => {
-                const label = options
-                    ? getLabel(options, item)
-                    : String(item);
-
-                if (!label) return null;
-
-                return (
-                    <Chip
-                        key={`${label}-${index}`}
-                        label={label}
-                        showCheck={false}
-                    />
-                );
-            })}
-        </View>
-    );
-}
-
-function InfoRow({
-    icon,
-    label,
-    value,
-}: {
-    icon: React.ComponentProps<
-        typeof MaterialCommunityIcons
-    >["name"];
-    label: string;
-    value?: string;
-}) {
-    if (!value) return null;
-
-    return (
-        <View className="flex-row items-center gap-3">
-            <View className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card">
-                <MaterialCommunityIcons
-                    name={icon}
-                    size={19}
-                />
-            </View>
-
-            <View className="flex-1">
-                <Text className="text-xs text-muted-foreground">
-                    {label}
-                </Text>
-
-                <Text className="mt-0.5 text-[15px] font-medium text-foreground">
-                    {value}
-                </Text>
-            </View>
-        </View>
-    );
-}
-
-function Badge({
-    icon,
-    label,
-}: {
-    icon: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
-    label: string;
-}) {
-    return (
-        <View className="flex-row items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5">
-            <MaterialCommunityIcons
-                name={icon}
-                size={14}
-            />
-
-            <Text className="text-xs font-medium text-foreground">
-                {label}
-            </Text>
-        </View>
-    );
-}
 
 interface ViewProfileScreenProps {
     id: string;
-    hideHeader?: boolean;
 }
 
 export default function ViewProfileScreen({
     id,
-    hideHeader = false,
 }: ViewProfileScreenProps) {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
+
+    const { openImagePreview } = useImagePreview();
 
     useEffect(() => {
         if (!id) return;
@@ -212,10 +40,7 @@ export default function ViewProfileScreen({
                     setUser(result ?? null);
                 }
             } catch (error) {
-                console.error(
-                    "Failed to fetch user:",
-                    error
-                );
+                console.error("Failed to fetch user:", error);
 
                 if (mounted) {
                     setUser(null);
@@ -234,22 +59,28 @@ export default function ViewProfileScreen({
         };
     }, [id]);
 
-    if (loading) {
-        return (
-            <AppScreen
-                showHeader
-                showBackButton
-                headerTitle="Profile"
-                padding
-            >
-                <View className="flex-1 items-center justify-center">
-                    <Text className="text-muted-foreground">
-                        Loading profile…
-                    </Text>
-                </View>
-            </AppScreen>
-        );
-    }
+    const photos = useMemo(
+        () =>
+            [
+                user?.profilePictureUrl,
+                ...(user?.profilePictureUrls ?? []),
+            ].filter(
+                (url, index, array) =>
+                    !!url && array.indexOf(url) === index
+            ),
+        [user]
+    );
+
+    const openPhotos = (index: number) => {
+        if (!photos.length) return;
+
+        // Provider currently starts at imageIndex 0.
+        // Pass reordered photos so the tapped image opens first.
+        openImagePreview([
+            ...photos.slice(index),
+            ...photos.slice(0, index),
+        ]);
+    };
 
     if (!user) {
         return (
@@ -258,729 +89,515 @@ export default function ViewProfileScreen({
                 showBackButton
                 headerTitle="Profile"
                 padding
+                loading={loading}
             >
                 <View className="flex-1 items-center justify-center">
-                    <Text className="text-muted-foreground">
+                    <Ionicons
+                        name="person-outline"
+                        size={48}
+                        className="mb-4 text-muted-foreground"
+                    />
+
+                    <Text className="text-lg font-semibold">
                         User not found
+                    </Text>
+
+                    <Text className="mt-1 text-center text-muted-foreground">
+                        This profile may no longer be available.
                     </Text>
                 </View>
             </AppScreen>
         );
     }
 
-    const age = calculateAge(
-        user.dateOfBirth,
-        user.age
-    );
+    return (
+        <AppScreen
+            showHeader
+            showBackButton
+            headerTitle=""
+            scrollable
+            padding={false}
+            loading={loading}
+        >
+            <VStack gap="none" className="pb-12">
+                {/* ═══════════════════════════════════════
+                    PHOTO GALLERY
+                ═══════════════════════════════════════ */}
 
-    const gender = getLabel<Gender>(
-        GENDER_OPTIONS,
-        user.gender
-    );
-
-    const occupation = getLabel<Occupation>(
-        OCCUPATION_OPTIONS,
-        user.occupation
-    );
-
-    const zodiac = ZODIAC_OPTIONS.find(
-        (item) => item.id === user.zodiac
-    );
-
-    const religiousBelief =
-        RELIGIOUS_BELIEF_OPTIONS.find(
-            (item) => item.id === user.religiousBelief
-        );
-
-    const hasDetails =
-        gender ||
-        occupation ||
-        zodiac ||
-        religiousBelief;
-
-    const hasVerification =
-        user.accountVerified ||
-        user.emailVerified;
-
-    function ProfileAction({
-        icon,
-        label,
-        active = false,
-    }: {
-        icon: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
-        label: string;
-        active?: boolean;
-    }) {
-        return (
-            <View className="flex-1 items-center">
-                <View
-                    className={`h-14 w-[78px] items-center justify-center rounded-full ${active ? "bg-pink-50" : "bg-muted"
-                        }`}
-                >
-                    <MaterialCommunityIcons
-                        name={icon}
-                        size={23}
-                        color={active ? "#db2777" : "#111827"}
+                {photos.length > 0 && (
+                    <PhotoGallery
+                        photos={photos}
+                        onPress={openPhotos}
                     />
-                </View>
+                )}
 
-                <Text
-                    className={`mt-2 text-xs font-medium ${active
-                        ? "text-pink-600"
-                        : "text-muted-foreground"
-                        }`}
+                {/* ═══════════════════════════════════════
+                    IDENTITY
+                ═══════════════════════════════════════ */}
+
+                <VStack
+                    gap="sm"
+                    className="px-6 pt-6"
                 >
-                    {label}
-                </Text>
-            </View>
-        );
-    }
-
-    function ProfileCard({
-        title,
-        subtitle,
-        icon,
-        action,
-        children,
-    }: {
-        title: string;
-        subtitle?: string;
-        icon: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
-        action?: string;
-        children: React.ReactNode;
-    }) {
-        return (
-            <View className="mt-4 rounded-[22px] border border-border bg-background px-4 py-4">
-
-                {/* Card header */}
-                <View className="mb-4 flex-row items-center">
-
-                    <MaterialCommunityIcons
-                        name={icon}
-                        size={25}
-                        color="#111827"
-                    />
-
-                    <View className="ml-3 flex-1">
-                        <Text className="text-[19px] font-bold text-foreground">
-                            {title}
+                    <HStack
+                        align="center"
+                        className="gap-2"
+                    >
+                        <Text className="text-[30px] font-bold tracking-tight">
+                            {user.displayName}
                         </Text>
 
-                        {subtitle && (
-                            <Text className="mt-0.5 text-sm text-muted-foreground">
-                                {subtitle}
-                            </Text>
-                        )}
-                    </View>
+                        <Text className="text-[30px]">
+                            {user.age}
+                        </Text>
 
-                    {action && (
-                        <View className="flex-row items-center">
-                            <Text className="text-sm font-semibold text-pink-500">
-                                {action}
-                            </Text>
+                        {/* {user.accountVerified && (
+                            <View className="ml-1 h-6 w-6 items-center justify-center rounded-full bg-verified">
+                                <Ionicons
+                                    name="checkmark"
+                                    size={15}
+                                    color="white"
+                                />
+                            </View>
+                        )} */}
+                    </HStack>
 
-                            <MaterialCommunityIcons
-                                name="chevron-right"
-                                size={21}
-                                color="#111827"
+                    {/* Occupation */}
+
+                    {!!user.occupation && (
+                        <HStack
+                            align="center"
+                            className="gap-2"
+                        >
+                            <Ionicons
+                                name="briefcase-outline"
+                                size={17}
+                                className="text-muted-foreground"
                             />
-                        </View>
-                    )}
-                </View>
 
-                {children}
-            </View>
+                            <Text className="text-[15px] text-muted-foreground">
+                                {String(user.occupation)}
+                            </Text>
+                        </HStack>
+                    )}
+
+                    {/* Verification */}
+
+                    {/* {user.accountVerified && (
+                        <View className="self-start rounded-full bg-verified/10 px-3 py-1.5">
+                            <HStack
+                                align="center"
+                                className="gap-1.5"
+                            >
+                                <Ionicons
+                                    name="shield-checkmark"
+                                    size={14}
+                                    className="text-verified"
+                                />
+
+                                <Text className="text-xs font-semibold text-verified">
+                                    Verified profile
+                                </Text>
+                            </HStack>
+                        </View>
+                    )} */}
+
+                    {/* Bio */}
+
+                    {!!user.bio && (
+                        <Text className="pt-3 text-[16px] leading-7">
+                            {user.bio}
+                        </Text>
+                    )}
+                </VStack>
+
+                {/* ═══════════════════════════════════════
+                    ABOUT
+                ═══════════════════════════════════════ */}
+
+                {(user.gender ||
+                    user.occupation ||
+                    user.religiousBelief ||
+                    user.zodiac) && (
+                    <ProfileSection title="About">
+                        <View className="overflow-hidden rounded-2xl border border-border bg-card">
+                            {!!user.gender && (
+                                <InfoRow
+                                    icon="person-outline"
+                                    label="Gender"
+                                    value={String(user.gender)}
+                                />
+                            )}
+
+                            {!!user.occupation && (
+                                <InfoRow
+                                    icon="briefcase-outline"
+                                    label="Occupation"
+                                    value={String(user.occupation)}
+                                />
+                            )}
+
+                            {!!user.religiousBelief && (
+                                <InfoRow
+                                    icon="heart-outline"
+                                    label="Religious belief"
+                                    value={String(
+                                        user.religiousBelief
+                                    )}
+                                />
+                            )}
+
+                            {!!user.zodiac && (
+                                <InfoRow
+                                    icon="sparkles-outline"
+                                    label="Zodiac"
+                                    value={String(user.zodiac)}
+                                    last
+                                />
+                            )}
+                        </View>
+                    </ProfileSection>
+                )}
+
+                {/* ═══════════════════════════════════════
+                    LOOKING FOR
+                ═══════════════════════════════════════ */}
+
+                {!!user.lookingFor?.length && (
+                    <ProfileSection
+                        title="Looking for"
+                        description="What they are hoping to find"
+                    >
+                        <ChipList
+                            items={user.lookingFor.map(String)}
+                        />
+                    </ProfileSection>
+                )}
+
+                {/* ═══════════════════════════════════════
+                    INTERESTS
+                ═══════════════════════════════════════ */}
+
+                {!!user.interests?.length && (
+                    <ProfileSection
+                        title="Interests"
+                        description="Things they enjoy"
+                    >
+                        <ChipList
+                            items={user.interests.map(String)}
+                        />
+                    </ProfileSection>
+                )}
+
+                {/* ═══════════════════════════════════════
+                    VIBES
+                ═══════════════════════════════════════ */}
+
+                {!!user.vibes?.length && (
+                    <ProfileSection
+                        title="Vibes"
+                        description="What they are like"
+                    >
+                        <ChipList items={user.vibes} />
+                    </ProfileSection>
+                )}
+
+                {/* ═══════════════════════════════════════
+                    LANGUAGES
+                ═══════════════════════════════════════ */}
+
+                {!!user.languages?.length && (
+                    <ProfileSection title="Languages">
+                        <ChipList items={user.languages} />
+                    </ProfileSection>
+                )}
+
+                {/* ═══════════════════════════════════════
+                    SOCIAL STYLE
+                ═══════════════════════════════════════ */}
+
+                {!!user.meetupFrequency && (
+                    <ProfileSection title="Social style">
+                        <View className="rounded-2xl border border-border bg-card p-4">
+                            <HStack
+                                align="center"
+                                className="gap-3"
+                            >
+                                <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
+                                    <Ionicons
+                                        name="people-outline"
+                                        size={21}
+                                        className="text-primary"
+                                    />
+                                </View>
+
+                                <VStack gap="none" className="flex-1">
+                                    <Text className="text-xs text-muted-foreground">
+                                        Meetup frequency
+                                    </Text>
+
+                                    <Text className="mt-1 text-[15px] font-semibold">
+                                        {user.meetupFrequency}
+                                    </Text>
+                                </VStack>
+                            </HStack>
+                        </View>
+                    </ProfileSection>
+                )}
+
+                {/* ═══════════════════════════════════════
+                    PROFILE DETAILS
+                ═══════════════════════════════════════ */}
+
+                <ProfileSection title="Profile details">
+                    <View className="flex-row gap-3">
+                        <Stat
+                            icon="images-outline"
+                            value={photos.length}
+                            label="Photos"
+                        />
+
+                        <Stat
+                            icon="heart-outline"
+                            value={user.interests?.length ?? 0}
+                            label="Interests"
+                        />
+
+                        <Stat
+                            icon="chatbubble-ellipses-outline"
+                            value={user.languages?.length ?? 0}
+                            label="Languages"
+                        />
+                    </View>
+                </ProfileSection>
+            </VStack>
+        </AppScreen>
+    );
+}
+
+/* ═══════════════════════════════════════════════════
+   PHOTO GALLERY
+═══════════════════════════════════════════════════ */
+
+function PhotoGallery({
+    photos,
+    onPress,
+}: {
+    photos: string[];
+    onPress: (index: number) => void;
+}) {
+    if (photos.length === 1) {
+        return (
+            <Pressable
+                onPress={() => onPress(0)}
+                className="overflow-hidden"
+            >
+                <Image
+                    source={{ uri: photos[0] }}
+                    contentFit="cover"
+                    cachePolicy="memory-disk"
+                    style={{
+                        width: "100%",
+                        height: 460,
+                    }}
+                />
+            </Pressable>
         );
     }
 
-    function DetailItem({
-        icon,
-        label,
-        value,
-        color,
-    }: {
-        icon: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
-        label: string;
-        value?: string;
-        color: "pink" | "blue" | "purple";
-    }) {
-        if (!value) return null;
+    const remaining = photos.length - 1;
 
-        const backgrounds = {
-            pink: "bg-pink-50",
-            blue: "bg-blue-50",
-            purple: "bg-purple-50",
-        };
+    return (
+        <View className="flex-row gap-1">
+            {/* Main */}
 
-        const iconColors = {
-            pink: "#ec4899",
-            blue: "#3b82f6",
-            purple: "#7c3aed",
-        };
+            <Pressable
+                onPress={() => onPress(0)}
+                className="flex-1 overflow-hidden"
+            >
+                <Image
+                    source={{ uri: photos[0] }}
+                    contentFit="cover"
+                    cachePolicy="memory-disk"
+                    style={{
+                        width: "100%",
+                        height: 500,
+                    }}
+                />
+            </Pressable>
 
-        return (
-            <View className="flex-1">
+            {/* Side photos */}
 
-                <View
-                    className={`mb-2 h-11 w-11 items-center justify-center rounded-full ${backgrounds[color]}`}
-                >
-                    <MaterialCommunityIcons
-                        name={icon}
-                        size={21}
-                        color={iconColors[color]}
-                    />
-                </View>
+            <VStack gap="xs" className="w-[34%]">
+                {photos.slice(1, 3).map((photo, index) => {
+                    const actualIndex = index + 1;
 
+                    const isLast =
+                        actualIndex === 2 &&
+                        remaining > 2;
+
+                    return (
+                        <Pressable
+                            key={photo}
+                            onPress={() =>
+                                onPress(actualIndex)
+                            }
+                            className="relative flex-1 overflow-hidden"
+                        >
+                            <Image
+                                source={{ uri: photo }}
+                                contentFit="cover"
+                                cachePolicy="memory-disk"
+                                style={{
+                                    width: "100%",
+                                    height: "100%",
+                                }}
+                            />
+
+                            {isLast && (
+                                <View className="absolute inset-0 items-center justify-center bg-black/40">
+                                    <Text className="text-base font-semibold text-white">
+                                        +{remaining - 2}
+                                    </Text>
+
+                                    <Text className="text-xs text-white/90">
+                                        more photos
+                                    </Text>
+                                </View>
+                            )}
+                        </Pressable>
+                    );
+                })}
+            </VStack>
+        </View>
+    );
+}
+
+/* ═══════════════════════════════════════════════════
+   SECTION
+═══════════════════════════════════════════════════ */
+
+function ProfileSection({
+    title,
+    description,
+    children,
+}: {
+    title: string;
+    description?: string;
+    children: React.ReactNode;
+}) {
+    return (
+        <VStack gap="sm" className="px-6 pt-9">
+            <VStack gap="none">
+                <Text className="text-xl font-bold tracking-tight">
+                    {title}
+                </Text>
+
+                {!!description && (
+                    <Text className="mt-1 text-sm text-muted-foreground">
+                        {description}
+                    </Text>
+                )}
+            </VStack>
+
+            {children}
+        </VStack>
+    );
+}
+
+/* ═══════════════════════════════════════════════════
+   CHIPS
+═══════════════════════════════════════════════════ */
+
+function ChipList({
+    items,
+}: {
+    items: string[];
+}) {
+    return (
+        <View className="flex-row flex-wrap gap-2">
+            {items.map((item, index) => (
+                <Chip
+                    key={`${item}-${index}`}
+                    label={item}
+                    showCheck={false}
+                />
+            ))}
+        </View>
+    );
+}
+
+/* ═══════════════════════════════════════════════════
+   INFO ROW
+═══════════════════════════════════════════════════ */
+
+function InfoRow({
+    icon,
+    label,
+    value,
+    last = false,
+}: {
+    icon: React.ComponentProps<typeof Ionicons>["name"];
+    label: string;
+    value: string;
+    last?: boolean;
+}) {
+    return (
+        <HStack
+            align="center"
+            className={`px-4 py-4 ${
+                !last ? "border-b border-border" : ""
+            }`}
+        >
+            <View className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-muted">
+                <Ionicons
+                    name={icon}
+                    size={19}
+                    className="text-foreground"
+                />
+            </View>
+
+            <VStack gap="none" className="flex-1">
                 <Text className="text-xs text-muted-foreground">
                     {label}
                 </Text>
 
-                <Text
-                    numberOfLines={1}
-                    className="mt-1 text-[15px] font-semibold text-foreground"
-                >
+                <Text className="mt-1 text-[15px] font-medium">
                     {value}
                 </Text>
-            </View>
-        );
-    }
-
-    function ProfileChip({
-        label,
-        icon,
-        variant = 0,
-    }: {
-        label: string;
-        icon?: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
-        variant?: number;
-    }) {
-        const variants = [
-            {
-                bg: "bg-pink-50",
-                text: "text-pink-600",
-                icon: "#db2777",
-            },
-            {
-                bg: "bg-blue-50",
-                text: "text-blue-600",
-                icon: "#2563eb",
-            },
-            {
-                bg: "bg-purple-50",
-                text: "text-purple-600",
-                icon: "#7c3aed",
-            },
-            {
-                bg: "bg-green-50",
-                text: "text-green-600",
-                icon: "#16a34a",
-            },
-        ];
-
-        const style = variants[variant % variants.length];
-
-        return (
-            <View
-                className={`flex-row items-center rounded-full px-3.5 py-2.5 ${style.bg}`}
-            >
-                {icon && (
-                    <MaterialCommunityIcons
-                        name={icon}
-                        size={17}
-                        color={style.icon}
-                    />
-                )}
-
-                <Text
-                    className={`${icon ? "ml-1.5" : ""
-                        } text-sm font-medium ${style.text}`}
-                >
-                    {label}
-                </Text>
-            </View>
-        );
-    }
-
-    function StatusItem({
-        icon,
-        label,
-        value,
-        description,
-        variant,
-    }: {
-        icon: React.ComponentProps<typeof MaterialCommunityIcons>["name"];
-        label: string;
-        value: string;
-        description: string;
-        variant: "pink" | "green";
-    }) {
-        const isPink = variant === "pink";
-
-        return (
-            <View className="flex-1 flex-row items-center">
-
-                <View
-                    className={`h-12 w-12 items-center justify-center rounded-full ${isPink ? "bg-pink-50" : "bg-green-50"
-                        }`}
-                >
-                    <MaterialCommunityIcons
-                        name={icon}
-                        size={23}
-                        color={isPink ? "#ec4899" : "#22c55e"}
-                    />
-                </View>
-
-                <View className="ml-3 flex-1">
-                    <Text className="text-xs text-muted-foreground">
-                        {label}
-                    </Text>
-
-                    <Text className="mt-0.5 text-[15px] font-bold text-foreground">
-                        {value}
-                    </Text>
-
-                    <Text className="mt-0.5 text-xs text-muted-foreground">
-                        {description}
-                    </Text>
-                </View>
-            </View>
-        );
-    }
-    function getInterestIcon(
-        interest: string
-    ): React.ComponentProps<typeof MaterialCommunityIcons>["name"] {
-        const icons: Record<
-            string,
-            React.ComponentProps<typeof MaterialCommunityIcons>["name"]
-        > = {
-            Photography: "camera-outline",
-            Art: "palette-outline",
-            Travel: "airplane-outline",
-            Cafés: "coffee-outline",
-            Music: "music-note",
-            "Club Partner": "account-multiple-outline",
-            Networking: "briefcase-outline",
-            Concerts: "music-box-outline",
-            Sports: "basketball",
-            "New Friends": "account-multiple-outline",
-        };
-
-        return icons[interest] ?? "star-outline";
-    }
-
-    function getChipVariant(index: number) {
-        return index % 4;
-    }
-
-    const Component = hideHeader
-        ? View
-        : AppScreen;
-
-    return (
-        <Component
-            showHeader
-            showBackButton
-            scrollable
-            padding
-            headerTitle="Profile"
-        >
-            <VStack gap="none" className="pb-28">
-
-                {/* ───────────────── Profile Header ───────────────── */}
-
-                <View className="pt-3">
-                    <View className="flex-row items-center">
-
-                        {/* Avatar */}
-                        <View className="relative">
-                            <View className="h-[112px] w-[112px] overflow-hidden rounded-full border-[3px] border-pink-100 bg-muted">
-                                <Image
-                                    source={
-                                        user.profilePictureUrl
-                                            ? { uri: user.profilePictureUrl }
-                                            : require("@/assets/images/avatar-placeholder.png")
-                                    }
-                                    contentFit="cover"
-                                    style={{
-                                        width: "100%",
-                                        height: "100%",
-                                    }}
-                                />
-                            </View>
-
-                            {/* Online indicator */}
-                            <View className="absolute bottom-1 right-1 h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-green-500" />
-                        </View>
-
-                        {/* Basic info */}
-                        <View className="ml-4 flex-1">
-
-                            <View className="flex-row items-center">
-                                <Text className="text-[27px] font-bold tracking-tight text-foreground">
-                                    {user.displayName}
-                                </Text>
-
-                                {age !== undefined && (
-                                    <Text className="ml-1.5 text-[25px] font-normal text-foreground">
-                                        {age}
-                                    </Text>
-                                )}
-
-                                {user.accountVerified && (
-                                    <MaterialCommunityIcons
-                                        name="check-decagram"
-                                        size={23}
-                                        className="ml-2"
-                                        color="#ec4899"
-                                    />
-                                )}
-                            </View>
-
-                            {/* Occupation */}
-                            {occupation && (
-                                <View className="mt-1 flex-row items-center">
-                                    <MaterialCommunityIcons
-                                        name="briefcase-outline"
-                                        size={16}
-                                        color="#6b7280"
-                                    />
-
-                                    <Text className="ml-1.5 text-[15px] text-muted-foreground">
-                                        {occupation}
-                                    </Text>
-                                </View>
-                            )}
-
-                            {/* Location */}
-                            {user.location && (
-                                <View className="mt-1 flex-row items-center">
-                                    <MaterialCommunityIcons
-                                        name="map-marker-outline"
-                                        size={16}
-                                        color="#6b7280"
-                                    />
-
-                                    <Text className="ml-1 text-[15px] text-muted-foreground">
-                                        {user.location}
-                                    </Text>
-                                </View>
-                            )}
-
-                            {/* Email verification */}
-                            {user.emailVerified && (
-                                <View className="mt-2.5 self-start flex-row items-center rounded-full bg-green-50 px-2.5 py-1">
-                                    <MaterialCommunityIcons
-                                        name="email-check-outline"
-                                        size={15}
-                                        color="#16a34a"
-                                    />
-
-                                    <Text className="ml-1 text-xs font-medium text-green-700">
-                                        Email verified
-                                    </Text>
-
-                                    <MaterialCommunityIcons
-                                        name="check-circle"
-                                        size={14}
-                                        color="#22c55e"
-                                        className="ml-1"
-                                    />
-                                </View>
-                            )}
-                        </View>
-                    </View>
-
-                    {/* Bio */}
-                    {user.bio && (
-                        <Text className="mt-4 text-[15px] leading-[22px] text-muted-foreground">
-                            {user.bio}
-                        </Text>
-                    )}
-                </View>
-
-                {/* ───────────────── Quick Actions ───────────────── */}
-
-                <View className="mt-5 flex-row justify-between">
-
-                    <ProfileAction
-                        icon="send-outline"
-                        label="Share"
-                        active
-                    />
-
-                    <ProfileAction
-                        icon="pencil-outline"
-                        label="Edit"
-                    />
-
-                    <ProfileAction
-                        icon="link-variant"
-                        label="Copy Link"
-                    />
-
-                    <ProfileAction
-                        icon="bookmark-outline"
-                        label="Favorite"
-                    />
-                </View>
-
-                {/* ───────────────── Details ───────────────── */}
-
-                {hasDetails && (
-                    <ProfileCard
-                        title="Details"
-                        icon="account-outline"
-                        action="Edit"
-                    >
-                        <View className="flex-row">
-
-                            <DetailItem
-                                icon="gender-male-female"
-                                label="Gender"
-                                value={gender}
-                                color="pink"
-                            />
-
-                            <View className="mx-2 w-px bg-border" />
-
-                            <DetailItem
-                                icon="briefcase-outline"
-                                label="Occupation"
-                                value={occupation}
-                                color="blue"
-                            />
-
-                            {age !== undefined && (
-                                <>
-                                    <View className="mx-2 w-px bg-border" />
-
-                                    <DetailItem
-                                        icon="calendar-account-outline"
-                                        label="Age"
-                                        value={`${age} years`}
-                                        color="purple"
-                                    />
-                                </>
-                            )}
-                        </View>
-
-                        {(zodiac?.name || religiousBelief?.name) && (
-                            <View className="mt-4 flex-row border-t border-border pt-4">
-
-                                {zodiac?.name && (
-                                    <View className="flex-1">
-                                        <Text className="text-xs text-muted-foreground">
-                                            Zodiac
-                                        </Text>
-
-                                        <Text className="mt-1 text-sm font-semibold text-foreground">
-                                            {zodiac.name}
-                                        </Text>
-                                    </View>
-                                )}
-
-                                {religiousBelief?.name && (
-                                    <View className="flex-1">
-                                        <Text className="text-xs text-muted-foreground">
-                                            Beliefs
-                                        </Text>
-
-                                        <Text className="mt-1 text-sm font-semibold text-foreground">
-                                            {religiousBelief.name}
-                                        </Text>
-                                    </View>
-                                )}
-                            </View>
-                        )}
-                    </ProfileCard>
-                )}
-
-                {/* ───────────────── Interests ───────────────── */}
-
-                {user.interests?.length > 0 && (
-                    <ProfileCard
-                        title="Interests"
-                        subtitle="What they're into"
-                        icon="heart-outline"
-                        action="Edit"
-                    >
-                        <View className="flex-row flex-wrap gap-2">
-                            {user.interests.map((interest, index) => (
-                                <ProfileChip
-                                    key={`${interest}-${index}`}
-                                    label={interest}
-                                    icon={getInterestIcon(interest)}
-                                    variant={getChipVariant(index)}
-                                />
-                            ))}
-                        </View>
-                    </ProfileCard>
-                )}
-
-                {/* ───────────────── Looking For ───────────────── */}
-
-                {user.lookingFor?.length > 0 && (
-                    <ProfileCard
-                        title="Looking For"
-                        subtitle="What they're looking for"
-                        icon="account-multiple-outline"
-                        action="Edit"
-                    >
-                        <View className="flex-row flex-wrap gap-2">
-                            {user.lookingFor.map((item, index) => (
-                                <ProfileChip
-                                    key={`${item}-${index}`}
-                                    label={item}
-                                    icon="account-outline"
-                                    variant={index % 3}
-                                />
-                            ))}
-                        </View>
-                    </ProfileCard>
-                )}
-
-                {/* ───────────────── Vibes ───────────────── */}
-
-                {user.vibes?.length > 0 && (
-                    <ProfileCard
-                        title="Vibes"
-                        subtitle="Their personality"
-                        icon="sparkles"
-                    >
-                        <View className="flex-row flex-wrap gap-2">
-                            {user.vibes.map((vibe, index) => (
-                                <ProfileChip
-                                    key={`${vibe}-${index}`}
-                                    label={vibe}
-                                    icon="sparkles"
-                                    variant={index % 4}
-                                />
-                            ))}
-                        </View>
-                    </ProfileCard>
-                )}
-
-                {/* ───────────────── Languages ───────────────── */}
-
-                {user.languages?.length > 0 && (
-                    <ProfileCard
-                        title="Languages"
-                        subtitle="Languages they speak"
-                        icon="translate"
-                    >
-                        <View className="flex-row flex-wrap gap-2">
-                            {user.languages.map((language, index) => (
-                                <View
-                                    key={`${language}-${index}`}
-                                    className="rounded-full bg-muted px-4 py-2"
-                                >
-                                    <Text className="text-sm font-medium text-foreground">
-                                        {language}
-                                    </Text>
-                                </View>
-                            ))}
-                        </View>
-                    </ProfileCard>
-                )}
-
-                {/* ───────────────── Meetup ───────────────── */}
-
-                {user.meetupFrequency && (
-                    <ProfileCard
-                        title="Meetup"
-                        subtitle="How often they like to meet"
-                        icon="calendar-heart"
-                    >
-                        <View className="flex-row items-center rounded-2xl bg-pink-50 px-4 py-3.5">
-                            <View className="h-10 w-10 items-center justify-center rounded-full bg-pink-100">
-                                <MaterialCommunityIcons
-                                    name="calendar-sync"
-                                    size={21}
-                                    color="#ec4899"
-                                />
-                            </View>
-
-                            <View className="ml-3 flex-1">
-                                <Text className="text-xs text-muted-foreground">
-                                    Meetup frequency
-                                </Text>
-
-                                <Text className="mt-0.5 text-[15px] font-semibold text-foreground">
-                                    {user.meetupFrequency}
-                                </Text>
-                            </View>
-                        </View>
-                    </ProfileCard>
-                )}
-
-                {/* ───────────────── Profile Status ───────────────── */}
-
-                {(user.profileCompleted || user.accountStatus) && (
-                    <ProfileCard
-                        title="Profile Status"
-                        icon="shield-check-outline"
-                    >
-                        <View className="flex-row">
-
-                            {user.profileCompleted && (
-                                <StatusItem
-                                    icon="check-circle"
-                                    label="Profile"
-                                    value="Complete"
-                                    description="Great job!"
-                                    variant="pink"
-                                />
-                            )}
-
-                            {user.accountStatus && (
-                                <StatusItem
-                                    icon="check-circle"
-                                    label="Account status"
-                                    value={String(user.accountStatus)}
-                                    description="Visible to others"
-                                    variant="green"
-                                />
-                            )}
-                        </View>
-                    </ProfileCard>
-                )}
             </VStack>
+        </HStack>
+    );
+}
 
-            {/* ───────────────── Bottom Actions ───────────────── */}
+/* ═══════════════════════════════════════════════════
+   STAT
+═══════════════════════════════════════════════════ */
 
-            <View className="absolute bottom-0 left-0 right-0 border-t border-border bg-background px-4 pb-5 pt-3">
-                <View className="flex-row gap-3">
+function Stat({
+    icon,
+    value,
+    label,
+}: {
+    icon: React.ComponentProps<typeof Ionicons>["name"];
+    value: number;
+    label: string;
+}) {
+    return (
+        <View className="flex-1 items-center rounded-2xl border border-border bg-card px-3 py-4">
+            <Ionicons
+                name={icon}
+                size={20}
+                className="mb-2 text-primary"
+            />
 
-                    <Pressable
-                        className="h-14 flex-1 flex-row items-center justify-center rounded-full border border-pink-200 bg-pink-50"
-                    >
-                        <MaterialCommunityIcons
-                            name="message-outline"
-                            size={23}
-                            color="#db2777"
-                        />
+            <Text className="text-lg font-bold">
+                {value}
+            </Text>
 
-                        <Text className="ml-2 text-base font-bold text-pink-600">
-                            Message
-                        </Text>
-                    </Pressable>
-
-                    <Pressable
-                        className="h-14 flex-1 flex-row items-center justify-center rounded-full bg-pink-500"
-                    >
-                        <MaterialCommunityIcons
-                            name="account-plus-outline"
-                            size={23}
-                            color="white"
-                        />
-
-                        <Text className="ml-2 text-base font-bold text-white">
-                            Connect
-                        </Text>
-                    </Pressable>
-
-                </View>
-            </View>
-        </Component>
+            <Text className="mt-1 text-xs text-muted-foreground">
+                {label}
+            </Text>
+        </View>
     );
 }

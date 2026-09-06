@@ -5,6 +5,7 @@ import { View } from "react-native";
 
 import { Message, User } from "@/src/types/db";
 
+import { router } from "expo-router";
 import UserProfileBottomSheet from "../sheets/UserProfileBottomSheet";
 import { AppBottomSheetRef } from "../ui/AppBottomSheet";
 import Pressable from "../ui/Pressable";
@@ -46,28 +47,26 @@ export default function MessageBubble({
     return (
         <>
             <View
-                className={`w-full px-4 ${
-                    mine ? "items-end" : "items-start"
-                }`}
+                className={`w-full px-4 ${mine ? "items-end" : "items-start"
+                    }`}
             >
                 <View
-                    className={`max-w-[82%] flex-row ${
-                        mine
+                    className={`max-w-[82%] flex-row ${mine
                             ? "flex-row-reverse"
                             : "flex-row"
-                    }`}
+                        }`}
                 >
                     {/* Avatar */}
                     {!mine && (
                         <View
-                            className={`mr-2.5 w-8 justify-end ${
-                                showAvatar ? "" : "opacity-0"
-                            }`}
+                            className={`mr-2.5 w-8 justify-end ${showAvatar ? "" : "opacity-0"
+                                }`}
                         >
                             {showAvatar && user ? (
                                 <Pressable
                                     onPress={() =>
-                                        profileSheetRef.current?.present()
+                                        // profileSheetRef.current?.present()
+                                        router.push(`/profile/${user?.id}`)
                                     }
                                     className="h-[30px] w-[30px]"
                                 >
@@ -107,19 +106,17 @@ export default function MessageBubble({
 
                     {/* Message */}
                     <View
-                        className={`${
-                            mine
+                        className={`${mine
                                 ? "rounded-[22px] rounded-br-[7px] bg-primary"
                                 : "rounded-[22px] rounded-bl-[7px] bg-neutral-100"
-                        } px-4 py-3`}
+                            } px-4 py-3`}
                     >
                         <Text
                             selectable
-                            className={`text-[15px] leading-[21px] ${
-                                mine
+                            className={`text-[15px] leading-[21px] ${mine
                                     ? "text-white"
                                     : "text-neutral-900"
-                            }`}
+                                }`}
                         >
                             {message.text ?? ""}
                         </Text>
@@ -127,18 +124,16 @@ export default function MessageBubble({
                         {/* Time + Seen */}
                         {time ? (
                             <View
-                                className={`mt-1 flex-row items-center ${
-                                    mine
+                                className={`mt-1 flex-row items-center ${mine
                                         ? "justify-end"
                                         : "justify-start"
-                                }`}
+                                    }`}
                             >
                                 <Text
-                                    className={`text-[10px] ${
-                                        mine
+                                    className={`text-[10px] ${mine
                                             ? "text-white/60"
                                             : "text-neutral-400"
-                                    }`}
+                                        }`}
                                 >
                                     {time}
                                 </Text>

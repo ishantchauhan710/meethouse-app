@@ -101,6 +101,10 @@ export default function ProfileScreen() {
         router.push("/edit-profile");
     }
 
+    function openViewProfile() {
+        router.push(`/profile/${user?.id}`);
+    }
+
     function openPremium() {
         router.push("/premium");
     }
@@ -209,31 +213,23 @@ export default function ProfileScreen() {
                     className="pt-2"
                 >
                     <View className="relative">
-                        <View className="overflow-hidden rounded-full border border-border">
-                            <Image
-                                source={
-                                    user?.profilePictureUrl
-                                        ? { uri: user.profilePictureUrl }
-                                        : require("@/assets/images/avatar-placeholder.png")
-                                }
-                                style={{
-                                    width: 100,
-                                    height: 100,
-                                }}
-                                contentFit="cover"
-                            />
-                        </View>
-
-                        <Pressable
-                            onPress={openEditProfile}
-                            className="absolute bottom-1 right-1 h-10 w-10 items-center justify-center rounded-full border-[3px] border-background bg-foreground"
-                        >
-                            <Ionicons
-                                name="pencil"
-                                size={16}
-                                color="white"
-                            />
+                        <Pressable className="overflow-hidden rounded-full border border-border" onPress={openViewProfile}>
+                            <View>
+                                <Image
+                                    source={
+                                        user?.profilePictureUrl
+                                            ? { uri: user.profilePictureUrl }
+                                            : require("@/assets/images/avatar-placeholder.png")
+                                    }
+                                    style={{
+                                        width: 100,
+                                        height: 100,
+                                    }}
+                                    contentFit="cover"
+                                />
+                            </View>
                         </Pressable>
+
                     </View>
 
                     <HStack
