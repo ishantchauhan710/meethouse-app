@@ -22,6 +22,26 @@ export async function pickImage(): Promise<string | null> {
     return result.assets[0].uri;
 }
 
+export async function pickImages(
+    limit = 6
+): Promise<string[]> {
+    const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permission.granted) return [];
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsMultipleSelection: true,
+        selectionLimit: limit,
+        quality: 0.8,
+    });
+
+    if (result.canceled) return [];
+
+    return result.assets.map((a) => a.uri);
+}
+
 export async function captureSelfie(): Promise<string | null> {
     const permission =
         await ImagePicker.requestCameraPermissionsAsync();

@@ -20,6 +20,7 @@ export interface User {
     gender: Gender;
     occupation: Occupation;
     profilePictureUrl: string;
+    profilePictureUrls: string[];
     email: string;
     phoneNumber?: string;
     fcmToken?: string;

@@ -2,7 +2,7 @@ import {
     GENDER_OPTIONS,
     LOOKING_FOR_OPTIONS
 } from "@/src/constants/data";
-import { pickImage } from "@/src/services/media";
+import { pickImage, pickImages } from "@/src/services/media";
 import { useUserStore } from "@/src/store/user";
 import { Gender, Interest, LookingFor } from "@/src/types/app";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
@@ -26,7 +26,7 @@ import { VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 import TextField from "../components/ui/TextField";
 import { userRepository } from "../repository";
-import { uploadProfilePhoto } from "../services/db/storage";
+import { deleteProfilePhoto, uploadProfilePhoto, uploadProfilePhotos } from "../services/db/storage";
 
 function Section({
     title,
@@ -113,6 +113,10 @@ export default function EditProfileScreen() {
         user?.meetupPlaces ?? []
     );
 
+    const [photos, setPhotos] = useState<string[]>(
+        user?.profilePictureUrls ?? []
+    );
+
     const [saving, setSaving] = useState(false);
 
     const isDirty = useMemo(() => {
@@ -124,10 +128,14 @@ export default function EditProfileScreen() {
             ? dob.getTime()
             : null;
 
+        // console.log("Old photos:", user?.profilePictureUrls);
+        // console.log("New photos:", photos);
+
         return (
             name !== (user?.displayName ?? "") ||
             bio !== (user?.bio ?? "") ||
             photo !== user?.profilePictureUrl ||
+            JSON.stringify(photos) !== JSON.stringify(user?.profilePictureUrls ?? []) ||
             JSON.stringify(interests) !== JSON.stringify(user?.interests ?? []) ||
             JSON.stringify(lookingFor) !== JSON.stringify(user?.lookingFor ?? []) ||
             gender !== user?.gender ||
@@ -143,6 +151,7 @@ export default function EditProfileScreen() {
         name,
         bio,
         photo,
+        photos,
         interests,
         lookingFor,
         gender,
@@ -190,6 +199,58 @@ export default function EditProfileScreen() {
     }
 
 
+    // async function handleSave() {
+    //     if (!user?.id || !name.trim() || !bio.trim()) {
+    //         return;
+    //     }
+
+    //     try {
+    //         setSaving(true);
+
+    //         let profilePictureUrl = user.profilePictureUrl;
+
+    //         // Upload only when the profile photo was changed.
+    //         if (photo && photo !== user.profilePictureUrl) {
+    //             profilePictureUrl = await uploadProfilePhoto(
+    //                 user.id,
+    //                 photo
+    //             );
+    //         }
+
+    //         let updateObj: Partial<typeof user> = {
+    //             displayName: name.trim(),
+    //             age: Number(age),
+    //             dateOfBirth: dob?.toISOString(),
+    //             bio: bio.trim(),
+    //             interests: interests,
+    //             lookingFor: lookingFor,
+    //             gender: gender!,
+    //             occupation: occupation!,
+    //             profilePictureUrl,
+    //         }
+
+    //         if (religiousBelief !== undefined) {
+    //             updateObj.religiousBelief = religiousBelief;
+    //         }
+
+    //         if (zodiac !== undefined) {
+    //             updateObj.zodiac = zodiac;
+    //         }
+
+    //         if (languages.length > 0) {
+    //             updateObj.languages = languages;
+    //         }
+
+    //         await userRepository.updateUser(user.id, updateObj);
+
+    //         router.back();
+    //     } catch (error) {
+    //         console.error("Failed to update profile:", error);
+    //     } finally {
+    //         setSaving(false);
+    //     }
+    // }
+
     async function handleSave() {
         if (!user?.id || !name.trim() || !bio.trim()) {
             return;
@@ -198,48 +259,194 @@ export default function EditProfileScreen() {
         try {
             setSaving(true);
 
-            let profilePictureUrl = user.profilePictureUrl;
+            /*
+             * ─────────────────────────────────────
+             * PRIMARY PROFILE PHOTO
+             * ─────────────────────────────────────
+             */
 
-            // Upload only when the profile photo was changed.
-            if (photo && photo !== user.profilePictureUrl) {
-                profilePictureUrl = await uploadProfilePhoto(
-                    user.id,
-                    photo
-                );
+            let profilePictureUrl =
+                user.profilePictureUrl ?? "";
+
+            const primaryPhotoChanged =
+                photo &&
+                photo !== user.profilePictureUrl &&
+                !photo.startsWith("http");
+
+            if (primaryPhotoChanged) {
+                profilePictureUrl =
+                    await uploadProfilePhoto(
+                        user.id,
+                        photo
+                    );
+
+                // Delete old primary photo after
+                // successful upload.
+                if (user.profilePictureUrl) {
+                    try {
+                        await deleteProfilePhoto(
+                            user.profilePictureUrl
+                        );
+                    } catch (error) {
+                        console.warn(
+                            "Failed to delete old profile photo:",
+                            error
+                        );
+                    }
+                }
             }
 
-            let updateObj: Partial<typeof user> = {
+            /*
+             * ─────────────────────────────────────
+             * ADDITIONAL PHOTOS
+             * ─────────────────────────────────────
+             */
+
+            const originalPhotos =
+                user.profilePictureUrls ?? [];
+
+            /*
+             * Firebase URLs already uploaded.
+             * Local URIs need to be uploaded.
+             */
+            const existingPhotos =
+                photos.filter(
+                    (url) =>
+                        url.startsWith("http://") ||
+                        url.startsWith("https://")
+                );
+
+            const newLocalPhotos =
+                photos.filter(
+                    (url) =>
+                        !url.startsWith("http://") &&
+                        !url.startsWith("https://")
+                );
+
+            /*
+             * Upload newly selected photos.
+             */
+            const uploadedPhotos =
+                await uploadProfilePhotos(
+                    user.id,
+                    newLocalPhotos
+                );
+
+            /*
+             * Final additional photo list.
+             */
+            const finalPhotos = [
+                ...existingPhotos,
+                ...uploadedPhotos,
+            ].slice(0, MAX_ADDITIONAL_PHOTOS);
+
+            /*
+             * Find additional photos removed
+             * from the editor.
+             */
+            const removedPhotos =
+                originalPhotos.filter(
+                    (url) =>
+                        !finalPhotos.includes(url)
+                );
+
+            /*
+             * Delete removed additional photos.
+             */
+            await Promise.allSettled(
+                removedPhotos.map((url) =>
+                    deleteProfilePhoto(url)
+                )
+            );
+
+            /*
+             * ─────────────────────────────────────
+             * FIRESTORE UPDATE
+             * ─────────────────────────────────────
+             */
+
+            const updateObj: Partial<typeof user> = {
                 displayName: name.trim(),
                 age: Number(age),
                 dateOfBirth: dob?.toISOString(),
                 bio: bio.trim(),
-                interests: interests,
-                lookingFor: lookingFor,
+
+                interests,
+                lookingFor,
+
                 gender: gender!,
                 occupation: occupation!,
+
+                // Primary photo
                 profilePictureUrl,
-            }
 
-            if (religiousBelief !== undefined) {
-                updateObj.religiousBelief = religiousBelief;
-            }
+                // ONLY additional photos
+                profilePictureUrls: finalPhotos,
 
-            if (zodiac !== undefined) {
-                updateObj.zodiac = zodiac;
-            }
+                religiousBelief,
+                zodiac,
+                languages,
+                vibes,
+                meetupFrequency,
+                meetupPlaces,
+            };
 
-            if (languages.length > 0) {
-                updateObj.languages = languages;
-            }
+            await userRepository.updateUser(
+                user.id,
+                updateObj
+            );
 
-            await userRepository.updateUser(user.id, updateObj);
+            /*
+             * Update local Zustand state.
+             */
+            useUserStore.setState((state) => ({
+                user: state.user
+                    ? {
+                        ...state.user,
+                        ...updateObj,
+                    }
+                    : state.user,
+            }));
 
             router.back();
         } catch (error) {
-            console.error("Failed to update profile:", error);
+            console.error(
+                "Failed to update profile:",
+                error
+            );
         } finally {
             setSaving(false);
         }
+    }
+
+    const MAX_ADDITIONAL_PHOTOS = 6;
+
+    async function handleAddPhotos() {
+        const remaining =
+            MAX_ADDITIONAL_PHOTOS - photos.length;
+
+        if (remaining <= 0) {
+            return;
+        }
+
+        const selected = await pickImages(remaining);
+
+        if (!selected.length) {
+            return;
+        }
+
+        setPhotos((current) =>
+            [...current, ...selected].slice(
+                0,
+                MAX_ADDITIONAL_PHOTOS
+            )
+        );
+    }
+
+    function removePhoto(index: number) {
+        setPhotos((current) =>
+            current.filter((_, i) => i !== index)
+        );
     }
 
     return (
@@ -300,6 +507,119 @@ export default function EditProfileScreen() {
                             <Text className="text-center text-[13px] text-muted-foreground">
                                 Tap to change your profile photo
                             </Text>
+                        </Section>
+
+                        <Section>
+                            <VStack gap="md">
+                                {/* Header */}
+                                <View className="flex-row items-center justify-between">
+                                    <View>
+                                        <Text className="text-base font-semibold text-foreground">
+                                            Your photos
+                                        </Text>
+
+                                        <Text className="mt-0.5 text-xs text-muted-foreground">
+                                            Add up to 6 photos
+                                        </Text>
+                                    </View>
+
+                                    <View className="rounded-full bg-muted px-3 py-1.5">
+                                        <Text className="text-xs font-semibold text-muted-foreground">
+                                            {photos.length} / 6
+                                        </Text>
+                                    </View>
+                                </View>
+
+                                {/* Photo Grid */}
+                                <View className="flex-row flex-wrap justify-between gap-y-2.5">
+                                    {Array.from({ length: 6 }).map((_, index) => {
+                                        const uri = photos[index];
+
+                                        if (uri) {
+                                            return (
+                                                <View
+                                                    key={index}
+                                                    className="relative aspect-square w-[31.8%] overflow-hidden rounded-[18px] bg-muted"
+                                                >
+                                                    <Image
+                                                        source={{ uri }}
+                                                        contentFit="cover"
+                                                        transition={150}
+                                                        style={{
+                                                            width: "100%",
+                                                            height: "100%",
+                                                        }}
+                                                    />
+
+                                                    {/* Subtle image overlay */}
+                                                    <View className="absolute inset-0 bg-black/5" />
+
+                                                    {/* Main photo badge */}
+                                                    {/* {isMain && (
+                                                        <View className="absolute bottom-2 left-2 flex-row items-center rounded-full bg-black/70 px-2.5 py-1.5">
+                                                            <MaterialCommunityIcons
+                                                                name="star"
+                                                                size={11}
+                                                                color="white"
+                                                            />
+
+                                                            <Text className="ml-1 text-[10px] font-semibold text-white">
+                                                                Main
+                                                            </Text>
+                                                        </View>
+                                                    )} */}
+
+                                                    {/* Delete button */}
+                                                    <Pressable
+                                                        onPress={() => removePhoto(index)}
+                                                        hitSlop={8}
+                                                        className="absolute right-2 top-2 h-7 w-7 items-center justify-center rounded-full bg-black/65"
+                                                    >
+                                                        <MaterialCommunityIcons
+                                                            name="close"
+                                                            size={15}
+                                                            color="white"
+                                                        />
+                                                    </Pressable>
+                                                </View>
+                                            );
+                                        }
+
+                                        return (
+                                            <Pressable
+                                                key={index}
+                                                onPress={handleAddPhotos}
+                                                className="aspect-square w-[31.8%] items-center justify-center rounded-[18px] border border-dashed border-border bg-muted/20 active:opacity-70"
+                                            >
+                                                <View className="h-9 w-9 items-center justify-center rounded-full bg-muted">
+                                                    <MaterialCommunityIcons
+                                                        name="plus"
+                                                        size={21}
+                                                        color="#8B8B8B"
+                                                    />
+                                                </View>
+
+                                                <Text className="mt-1.5 text-[11px] font-medium text-muted-foreground">
+                                                    Add photo
+                                                </Text>
+                                            </Pressable>
+                                        );
+                                    })}
+                                </View>
+
+                                {/* Footer hint */}
+                                <View className="flex-row items-center justify-center">
+                                    <MaterialCommunityIcons
+                                        name="information-outline"
+                                        size={14}
+                                        color="#9CA3AF"
+                                    />
+
+                                    <Text className="ml-1.5 text-xs text-muted-foreground">
+                                        Your first photo will be your profile picture
+                                    </Text>
+                                </View>
+                            </VStack>
                         </Section>
 
                         {/* Basic information */}
