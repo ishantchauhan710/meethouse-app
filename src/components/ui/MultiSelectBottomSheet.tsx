@@ -146,7 +146,11 @@ export default function MultiSelectBottomSheet<T extends string>({
 
                 <Pressable
                     onPress={present}
-                    className="h-16 flex-row items-center rounded-2xl border border-border bg-card px-4"
+                    className="h-16 flex-row items-center rounded-2xl border border-border px-4"
+                    style={{
+                        backgroundColor: theme.accent + "18",
+                        borderColor: theme.accent
+                    }}
                 >
                     {/* Leading icon */}
                     <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full">
@@ -163,8 +167,8 @@ export default function MultiSelectBottomSheet<T extends string>({
                             numberOfLines={1}
                             className={
                                 hasValue
-                                    ? "text-base font-medium text-foreground"
-                                    : "text-base text-muted-foreground"
+                                    ? "text-sm font-medium text-foreground"
+                                    : "text-sm text-muted-foreground"
                             }
                         >
                             {displayValue}
@@ -321,7 +325,7 @@ export default function MultiSelectBottomSheet<T extends string>({
                                                         ? "mb-2 text-[28px]"
                                                         : "mr-3 text-2xl"
                                                 }
-                                                
+
                                             >
                                                 {option.symbol}
                                             </Text>

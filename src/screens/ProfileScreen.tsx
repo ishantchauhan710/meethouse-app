@@ -1,8 +1,8 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
+import * as StoreReview from "expo-store-review";
 import { Text as NativeText, View } from "react-native";
-
 import AppScreen from "../components/ui/AppScreen";
 import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
@@ -165,6 +165,16 @@ export default function ProfileScreen() {
                     title: "Crisis Support",
                     subtitle: "Get help and support when you need it.",
                     onPress: openCrisisHotline,
+                },
+                {
+                    icon: "star-outline",
+                    title: "Rate Us",
+                    subtitle: "Enjoying the app? Leave us a rating.",
+                    onPress: async () => {
+                        if (await StoreReview.isAvailableAsync()) {
+                            await StoreReview.requestReview();
+                        }
+                    },
                 },
             ],
         },

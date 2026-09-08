@@ -114,7 +114,7 @@ export default function Map({
       {currentUserLocation && (
         <Pressable
           onPress={jumpToCurrentLocation}
-          className="absolute bottom-6 right-4 mb-24 h-12 w-12 items-center justify-center rounded-full border border-neutral-200 bg-white shadow-lg"
+          className="absolute bottom-6 right-3 mb-24 h-12 w-12 items-center justify-center rounded-full border border-neutral-200 bg-white shadow-lg"
           style={({ pressed }) => ({
             opacity: pressed ? 0.7 : 1,
           })}
