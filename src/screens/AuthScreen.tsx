@@ -15,11 +15,11 @@ export default function AuthScreen() {
   return (
     <View className="flex-1">
       {/* Background */}
-      {/* <Image
-        source={require("@/assets/images/app/IMG_0289.PNG")}
+      <Image
+        source={require("@/assets/images/app/auth.jpeg")}
         className="absolute inset-0 h-full w-full"
         resizeMode="cover"
-      /> */}
+      />
 
       {/* Dark overlay */}
       <View className="absolute inset-0 bg-black" />
