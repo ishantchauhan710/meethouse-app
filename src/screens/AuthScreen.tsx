@@ -22,7 +22,7 @@ export default function AuthScreen() {
       />
 
       {/* Dark overlay */}
-      <View className="absolute inset-0 bg-black" />
+      <View className="absolute inset-0 bg-black/50" />
 
       {/* Main content */}
       <VStack

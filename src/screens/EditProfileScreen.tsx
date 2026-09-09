@@ -11,6 +11,9 @@ import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 
+import Sortable, {
+    type SortableGridRenderItem,
+} from "react-native-sortables";
 import InterestInput from "../components/create-profile/InterestInput";
 import LanguagesSpokenBottomSheet from "../components/sheets/LanguagesSpokenBottomSheet";
 import MeetupFrequencyBottomSheet, { MeetupFrequency } from "../components/sheets/MeetupFrequencyBottomSheet";
@@ -266,8 +269,7 @@ export default function EditProfileScreen() {
              * ─────────────────────────────────────
              */
 
-            let profilePictureUrl =
-                user.profilePictureUrl ?? "";
+            let profilePictureUrl = user.profilePictureUrl;
 
             const primaryPhotoChanged =
                 photo &&
@@ -275,14 +277,12 @@ export default function EditProfileScreen() {
                 !photo.startsWith("http");
 
             if (primaryPhotoChanged) {
-                profilePictureUrl =
-                    await uploadProfilePhoto(
-                        user.id,
-                        photo
-                    );
+                profilePictureUrl = await uploadProfilePhoto(
+                    user.id,
+                    photo
+                );
 
-                // Delete old primary photo after
-                // successful upload.
+                // Delete old primary photo after successful upload.
                 if (user.profilePictureUrl) {
                     try {
                         await deleteProfilePhoto(
@@ -306,19 +306,22 @@ export default function EditProfileScreen() {
             const originalPhotos =
                 user.profilePictureUrls ?? [];
 
-            /*
-             * Firebase URLs already uploaded.
-             * Local URIs need to be uploaded.
-             */
+            // Remove blank/invalid values first.
+            const cleanedPhotos = photos.filter(
+                (url) =>
+                    typeof url === "string" &&
+                    url.trim().length > 0
+            );
+
             const existingPhotos =
-                photos.filter(
+                cleanedPhotos.filter(
                     (url) =>
                         url.startsWith("http://") ||
                         url.startsWith("https://")
                 );
 
             const newLocalPhotos =
-                photos.filter(
+                cleanedPhotos.filter(
                     (url) =>
                         !url.startsWith("http://") &&
                         !url.startsWith("https://")
@@ -328,10 +331,12 @@ export default function EditProfileScreen() {
              * Upload newly selected photos.
              */
             const uploadedPhotos =
-                await uploadProfilePhotos(
-                    user.id,
-                    newLocalPhotos
-                );
+                newLocalPhotos.length > 0
+                    ? await uploadProfilePhotos(
+                        user.id,
+                        newLocalPhotos
+                    )
+                    : [];
 
             /*
              * Final additional photo list.
@@ -339,7 +344,13 @@ export default function EditProfileScreen() {
             const finalPhotos = [
                 ...existingPhotos,
                 ...uploadedPhotos,
-            ].slice(0, MAX_ADDITIONAL_PHOTOS);
+            ]
+                .filter(
+                    (url) =>
+                        typeof url === "string" &&
+                        url.trim().length > 0
+                )
+                .slice(0, MAX_ADDITIONAL_PHOTOS);
 
             /*
              * Find additional photos removed
@@ -348,6 +359,8 @@ export default function EditProfileScreen() {
             const removedPhotos =
                 originalPhotos.filter(
                     (url) =>
+                        typeof url === "string" &&
+                        url.trim().length > 0 &&
                         !finalPhotos.includes(url)
                 );
 
@@ -362,35 +375,113 @@ export default function EditProfileScreen() {
 
             /*
              * ─────────────────────────────────────
-             * FIRESTORE UPDATE
+             * CLEAN OPTIONAL VALUES
              * ─────────────────────────────────────
              */
 
-            const updateObj: Partial<typeof user> = {
-                displayName: name.trim(),
-                age: Number(age),
-                dateOfBirth: dob?.toISOString(),
-                bio: bio.trim(),
-
-                interests,
-                lookingFor,
-
-                gender: gender!,
-                occupation: occupation!,
-
-                // Primary photo
-                profilePictureUrl,
-
-                // ONLY additional photos
-                profilePictureUrls: finalPhotos,
-
-                religiousBelief,
-                zodiac,
-                languages,
-                vibes,
-                meetupFrequency,
-                meetupPlaces,
+            const cleanString = (
+                value: string | undefined | null
+            ) => {
+                const cleaned = value?.trim();
+                return cleaned ? cleaned : undefined;
             };
+
+            const cleanArray = <T,>(value: T[] | undefined | null) => {
+                if (!value) return undefined;
+
+                const cleaned = value.filter((item) => {
+                    if (typeof item === "string") {
+                        return item.trim().length > 0;
+                    }
+
+                    return item !== undefined && item !== null;
+                });
+
+                return cleaned.length > 0 ? cleaned : undefined;
+            };
+
+            const cleanName = cleanString(name);
+            const cleanBio = cleanString(bio);
+            const cleanOccupation = cleanString(occupation);
+            const cleanProfilePictureUrl =
+                cleanString(profilePictureUrl);
+
+            /*
+             * ─────────────────────────────────────
+             * FIRESTORE UPDATE
+             * ─────────────────────────────────────
+             *
+             * Only non-empty values are added.
+             */
+
+            const updateObj: Partial<typeof user> = {
+                displayName: cleanName!,
+                bio: cleanBio!,
+                age: Number(age),
+                interests: cleanArray(interests),
+                lookingFor: cleanArray(lookingFor),
+                profilePictureUrls: finalPhotos,
+            };
+
+            // Only add dateOfBirth when it exists.
+            if (dob) {
+                updateObj.dateOfBirth = dob.toISOString();
+            }
+
+            // Only add optional string values when non-empty.
+            if (cleanOccupation) {
+                updateObj.occupation = cleanOccupation;
+            }
+
+            if (gender) {
+                updateObj.gender = gender;
+            }
+
+            if (cleanProfilePictureUrl) {
+                updateObj.profilePictureUrl =
+                    cleanProfilePictureUrl;
+            }
+
+            if (zodiac) {
+                updateObj.zodiac = zodiac;
+            }
+
+            if (religiousBelief) {
+                updateObj.religiousBelief =
+                    religiousBelief;
+            }
+
+            // Only save non-empty arrays.
+            const cleanLanguages = cleanArray(languages);
+            if (cleanLanguages) {
+                updateObj.languages = cleanLanguages;
+            }
+
+            const cleanVibes = cleanArray(vibes);
+            if (cleanVibes) {
+                updateObj.vibes = cleanVibes;
+            }
+
+            const cleanMeetupPlaces =
+                cleanArray(meetupPlaces);
+
+            if (cleanMeetupPlaces) {
+                updateObj.meetupPlaces =
+                    cleanMeetupPlaces;
+            }
+
+            // meetupFrequency has a valid default in your state,
+            // so only save it when actually present.
+            if (meetupFrequency) {
+                updateObj.meetupFrequency =
+                    meetupFrequency;
+            }
+
+            /*
+             * ─────────────────────────────────────
+             * FIRESTORE UPDATE
+             * ─────────────────────────────────────
+             */
 
             await userRepository.updateUser(
                 user.id,
@@ -449,6 +540,72 @@ export default function EditProfileScreen() {
             current.filter((_, i) => i !== index)
         );
     }
+
+    const photoGridData = Array.from(
+        { length: 6 },
+        (_, index) => photos[index] ?? null
+    );
+
+    const renderPhotoItem: SortableGridRenderItem<string | null> = ({
+        item,
+        index,
+    }) => {
+        if (item) {
+            return (
+                <Pressable
+                    onPress={() => openImagePreview(photos)}
+                    className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-muted"
+                >
+                    <Image
+                        source={{ uri: item }}
+                        contentFit="cover"
+                        transition={150}
+                        style={{
+                            width: "100%",
+                            height: "100%",
+                        }}
+                    />
+
+                    <View className="absolute inset-0 bg-black/5" />
+
+                    <Pressable
+                        onPress={() => {
+                            setPhotos((current) =>
+                                current.filter((photo) => photo !== item)
+                            );
+                        }}
+                        hitSlop={8}
+                        className="absolute right-2 top-2 h-7 w-7 items-center justify-center rounded-full bg-black/65"
+                    >
+                        <MaterialCommunityIcons
+                            name="close"
+                            size={15}
+                            color="white"
+                        />
+                    </Pressable>
+                </Pressable>
+            );
+        }
+
+        return (
+            <Pressable
+                onPress={handleAddPhotos}
+                className="aspect-square w-full items-center justify-center rounded-[18px] border border-dashed border-border bg-muted/20 active:opacity-70"
+            >
+                <View className="h-9 w-9 items-center justify-center rounded-full bg-muted">
+                    <MaterialCommunityIcons
+                        name="plus"
+                        size={21}
+                        color="#8B8B8B"
+                    />
+                </View>
+
+                <Text className="mt-1.5 text-[11px] font-medium text-muted-foreground">
+                    Add photo
+                </Text>
+            </Pressable>
+        );
+    };
 
     const { openImagePreview } = useImagePreview();
 
@@ -534,86 +691,21 @@ export default function EditProfileScreen() {
                                 </View>
 
                                 {/* Photo Grid */}
-                                <View className="flex-row flex-wrap justify-between gap-y-2.5">
-                                    {Array.from({ length: 6 }).map((_, index) => {
-                                        const uri = photos[index];
-
-                                        if (uri) {
-                                            return (
-                                                <Pressable
-                                                    key={index}
-                                                    onPress={() => openImagePreview(photos)}
-
-                                                    className="relative aspect-square w-[31.8%] overflow-hidden rounded-[18px] bg-muted"
-
-                                                >
-                                                    <View>
-                                                        <Image
-                                                            source={{ uri }}
-                                                            contentFit="cover"
-                                                            transition={150}
-                                                            style={{
-                                                                width: "100%",
-                                                                height: "100%",
-                                                            }}
-                                                        />
-
-                                                        {/* Subtle image overlay */}
-                                                        <View className="absolute inset-0 bg-black/5" />
-
-                                                        {/* Main photo badge */}
-                                                        {/* {isMain && (
-                                                        <View className="absolute bottom-2 left-2 flex-row items-center rounded-full bg-black/70 px-2.5 py-1.5">
-                                                            <MaterialCommunityIcons
-                                                                name="star"
-                                                                size={11}
-                                                                color="white"
-                                                            />
-
-                                                            <Text className="ml-1 text-[10px] font-semibold text-white">
-                                                                Main
-                                                            </Text>
-                                                        </View>
-                                                    )} */}
-
-                                                        {/* Delete button */}
-                                                        <Pressable
-                                                            onPress={() => removePhoto(index)}
-                                                            hitSlop={8}
-                                                            className="absolute right-2 top-2 h-7 w-7 items-center justify-center rounded-full bg-black/65"
-                                                        >
-                                                            <MaterialCommunityIcons
-                                                                name="close"
-                                                                size={15}
-                                                                color="white"
-                                                            />
-                                                        </Pressable>
-                                                    </View>
-                                                </Pressable>
-                                            );
-                                        }
-
-                                        return (
-                                            <Pressable
-                                                key={index}
-                                                onPress={handleAddPhotos}
-                                                className="aspect-square w-[31.8%] items-center justify-center rounded-[18px] border border-dashed border-border bg-muted/20 active:opacity-70"
-                                            >
-                                                <View className="h-9 w-9 items-center justify-center rounded-full bg-muted">
-                                                    <MaterialCommunityIcons
-                                                        name="plus"
-                                                        size={21}
-                                                        color="#8B8B8B"
-                                                    />
-                                                </View>
-
-                                                <Text className="mt-1.5 text-[11px] font-medium text-muted-foreground">
-                                                    Add photo
-                                                </Text>
-                                            </Pressable>
+                                <Sortable.Grid
+                                    columns={3}
+                                    data={photoGridData}
+                                    renderItem={renderPhotoItem}
+                                    rowGap={10}
+                                    columnGap={10}
+                                    onDragEnd={({ data }) => {
+                                        setPhotos(
+                                            data.filter(
+                                                (item): item is string =>
+                                                    typeof item === "string" && item.length > 0
+                                            )
                                         );
-                                    })}
-                                </View>
+                                    }}
+                                />
 
                                 {/* Footer hint */}
                                 <View className="flex-row items-center justify-center">
