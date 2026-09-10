@@ -146,7 +146,7 @@ export default function MultiSelectBottomSheet<T extends string>({
 
                 <Pressable
                     onPress={present}
-                    className="h-16 flex-row items-center rounded-2xl border border-border px-4"
+                    className="flex-row items-center rounded-2xl border border-border px-4 py-1"
                     style={{
                         backgroundColor: theme.accent + "18",
                         borderColor: theme.accent

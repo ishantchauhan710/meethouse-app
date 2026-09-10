@@ -1,13 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { View } from "react-native";
 
 import { usePresenceStore } from "@/src/store/presence";
 import { User } from "@/src/types/db";
 import { formatLastSeen } from "@/src/util/date";
 
-import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import LiveLocationSheet from "../sheets/LiveLocationSheet";
 import UserProfileBottomSheet from "../sheets/UserProfileBottomSheet";
 import { AppBottomSheetRef } from "../ui/AppBottomSheet";
@@ -48,28 +47,6 @@ export default function ChatHeader({
             : lastSeen
                 ? formatLastSeen(lastSeen)
                 : "Offline";
-
-    const pulse = useSharedValue(0);
-
-    useEffect(() => {
-        pulse.value = withRepeat(
-            withSequence(
-                withTiming(1, { duration: 1200 }),
-                withTiming(0, { duration: 1200 }),
-            ),
-            -1,
-            false,
-        );
-    }, []);
-
-    const pulseStyle = useAnimatedStyle(() => ({
-        transform: [
-            {
-                scale: 1 + pulse.value * 0.35,
-            },
-        ],
-        opacity: 0.25 - pulse.value * 0.2,
-    }));
 
     return (
         <>
@@ -141,14 +118,8 @@ export default function ChatHeader({
                     {/* Location */}
                     <Pressable
                         onPress={() => locationSheetRef.current?.present()}
-                        className="ml-2 h-10 w-10 items-center justify-center rounded-full mr-20"
+                        className="ml-2 h-10 w-10 items-center justify-center rounded-full"
                     >
-                        <Animated.View
-                            pointerEvents="none"
-                            style={pulseStyle}
-                            className="absolute h-10 w-10 rounded-full bg-primary"
-                        />
-
                         <View className="h-10 w-10 items-center justify-center rounded-full">
                             <Ionicons
                                 name="compass-outline"

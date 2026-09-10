@@ -134,7 +134,7 @@ export default function TextField({
         className={clsx(
           "flex-row items-center rounded-2xl border bg-card",
           focused ? "border-primary" : "border-border",
-          multiline ? "items-start" : "h-16"
+          multiline ? "items-start" : "py-0.5"
         )}
       >
         {/* Start icon */}

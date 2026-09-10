@@ -1,6 +1,7 @@
 import { useAuthStore } from "@/src/store/auth";
 import { User, UserLocation } from "@/src/types/db";
 import { Ionicons } from "@expo/vector-icons";
+import { router } from "expo-router";
 import { useRef } from "react";
 import { Image, View } from "react-native";
 import ChatRequestBottomSheet from "../sheets/ChatRequestBottomSheet";
@@ -27,7 +28,8 @@ export default function ChatCard({
   const chatRequestSheetRef = useRef<AppBottomSheetRef>(null);
 
   function showProfile() {
-    profileSheetRef.current?.present();
+    router.push(`/profile/${user.user?.id}`);
+    // profileSheetRef.current?.present();
   }
 
   const authUser = useAuthStore((state) => state.authUser);

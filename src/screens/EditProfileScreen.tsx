@@ -619,7 +619,7 @@ export default function EditProfileScreen() {
             headerRight={
                 <Pressable onPress={handleSave}
                     disabled={!isDirty || saving}
-                    className="px-1 py-2" >
+                    className="px-1 py-2">
                     <Text className={`text-[15px] font-bold 
             ${isDirty && !saving ? "text-primary" : "text-muted-foreground"}`}>
                         {saving ? "Saving…" : "Save"} </Text>
