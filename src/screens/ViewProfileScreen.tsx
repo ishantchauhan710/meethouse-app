@@ -5,6 +5,9 @@ import { View } from "react-native";
 
 import { User } from "@/src/types/db";
 
+import { MEETUP_FREQUENCY_OPTIONS } from "../components/sheets/MeetupFrequencyBottomSheet";
+import { RELIGIOUS_BELIEF_OPTIONS } from "../components/sheets/ReligiousBeliefs";
+import { ZODIAC_OPTIONS } from "../components/sheets/ZodiacPickerBottomSheet";
 import AppScreen from "../components/ui/AppScreen";
 import Chip from "../components/ui/Chip";
 import Pressable from "../components/ui/Pressable";
@@ -205,7 +208,7 @@ export default function ViewProfileScreen({
                     {/* Bio */}
 
                     {!!user.bio && (
-                        <Text className="pt-3 text-[16px] leading-7">
+                        <Text className="pt-3 text-base leading-7">
                             {user.bio}
                         </Text>
                     )}
@@ -218,46 +221,66 @@ export default function ViewProfileScreen({
                 {(user.gender ||
                     user.occupation ||
                     user.religiousBelief ||
-                    user.zodiac) && (
-                    <ProfileSection title="About">
-                        <View className="overflow-hidden rounded-2xl border border-border bg-card">
-                            {!!user.gender && (
-                                <InfoRow
-                                    icon="person-outline"
-                                    label="Gender"
-                                    value={String(user.gender)}
-                                />
-                            )}
+                    user.zodiac || user.meetupFrequency) && (
+                        <ProfileSection title="About">
+                            <View className="overflow-hidden rounded-sm border border-border bg-card">
+                                {!!user.gender && (
+                                    <InfoRow
+                                        icon="person-outline"
+                                        label="Gender"
+                                        value={String(user.gender)}
+                                    />
+                                )}
 
-                            {!!user.occupation && (
-                                <InfoRow
-                                    icon="briefcase-outline"
-                                    label="Occupation"
-                                    value={String(user.occupation)}
-                                />
-                            )}
+                                {!!user.occupation && (
+                                    <InfoRow
+                                        icon="briefcase-outline"
+                                        label="Occupation"
+                                        value={String(user.occupation)}
+                                    />
+                                )}
 
-                            {!!user.religiousBelief && (
-                                <InfoRow
-                                    icon="heart-outline"
-                                    label="Religious belief"
-                                    value={String(
-                                        user.religiousBelief
-                                    )}
-                                />
-                            )}
+                                {!!user.religiousBelief && (
+                                    <InfoRow
+                                        icon="heart-outline"
+                                        label="Religious belief"
+                                        value={RELIGIOUS_BELIEF_OPTIONS.find(
+                                            (option) =>
+                                                option.id ===
+                                                user.religiousBelief
+                                        )?.name ?? String(user.religiousBelief)}
+                                    />
+                                )}
 
-                            {!!user.zodiac && (
-                                <InfoRow
-                                    icon="sparkles-outline"
-                                    label="Zodiac"
-                                    value={String(user.zodiac)}
-                                    last
-                                />
-                            )}
-                        </View>
-                    </ProfileSection>
-                )}
+                                {!!user.zodiac && (
+                                    <InfoRow
+                                        icon="sparkles-outline"
+                                        label="Zodiac"
+                                        value={ZODIAC_OPTIONS.find(
+                                            (option) =>
+                                                option.id === user.zodiac
+                                        )?.name ?? String(user.zodiac)
+                                        }
+                                    />
+                                )}
+
+                                {!!user.meetupFrequency && (
+                                    <InfoRow
+                                        icon="calendar-outline"
+                                        label="Meetup frequency"
+                                        value={MEETUP_FREQUENCY_OPTIONS.find(
+                                            (option) =>
+                                                option.id ===
+                                                user.meetupFrequency
+                                        )?.label ?? String(user.meetupFrequency)
+                                        }
+                                        last
+                                    />
+                                )}
+
+                            </View>
+                        </ProfileSection>
+                    )}
 
                 {/* ═══════════════════════════════════════
                     LOOKING FOR
@@ -313,43 +336,10 @@ export default function ViewProfileScreen({
                 )}
 
                 {/* ═══════════════════════════════════════
-                    SOCIAL STYLE
-                ═══════════════════════════════════════ */}
-
-                {!!user.meetupFrequency && (
-                    <ProfileSection title="Social style">
-                        <View className="rounded-2xl border border-border bg-card p-4">
-                            <HStack
-                                align="center"
-                                className="gap-3"
-                            >
-                                <View className="h-11 w-11 items-center justify-center rounded-full bg-primary/10">
-                                    <Ionicons
-                                        name="people-outline"
-                                        size={21}
-                                        className="text-primary"
-                                    />
-                                </View>
-
-                                <VStack gap="none" className="flex-1">
-                                    <Text className="text-xs text-muted-foreground">
-                                        Meetup frequency
-                                    </Text>
-
-                                    <Text className="mt-1 text-[15px] font-semibold">
-                                        {user.meetupFrequency}
-                                    </Text>
-                                </VStack>
-                            </HStack>
-                        </View>
-                    </ProfileSection>
-                )}
-
-                {/* ═══════════════════════════════════════
                     PROFILE DETAILS
                 ═══════════════════════════════════════ */}
 
-                <ProfileSection title="Profile details">
+                {/* <ProfileSection title="Profile details">
                     <View className="flex-row gap-3">
                         <Stat
                             icon="images-outline"
@@ -369,7 +359,7 @@ export default function ViewProfileScreen({
                             label="Languages"
                         />
                     </View>
-                </ProfileSection>
+                </ProfileSection> */}
             </VStack>
         </AppScreen>
     );
@@ -545,9 +535,8 @@ function InfoRow({
     return (
         <HStack
             align="center"
-            className={`px-4 py-4 ${
-                !last ? "border-b border-border" : ""
-            }`}
+            className={`px-2 py-2 ${!last ? "border-b border-border" : ""
+                }`}
         >
             <View className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-muted">
                 <Ionicons
@@ -584,18 +573,20 @@ function Stat({
     label: string;
 }) {
     return (
-        <View className="flex-1 items-center rounded-2xl border border-border bg-card px-3 py-4">
-            <Ionicons
-                name={icon}
-                size={20}
-                className="mb-2 text-primary"
-            />
+        <View className="flex-1 items-center rounded-2xl border border-border bg-card px-3 py-3.5">
+            <View className="mb-2.5 h-9 w-9 items-center justify-center rounded-full bg-muted">
+                <Ionicons
+                    name={icon}
+                    size={18}
+                    className="text-primary"
+                />
+            </View>
 
-            <Text className="text-lg font-bold">
+            <Text className="text-xl font-bold leading-6">
                 {value}
             </Text>
 
-            <Text className="mt-1 text-xs text-muted-foreground">
+            <Text className="mt-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                 {label}
             </Text>
         </View>

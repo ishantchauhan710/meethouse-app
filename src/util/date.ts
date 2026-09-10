@@ -1,6 +1,6 @@
 import { Timestamp } from "@react-native-firebase/firestore";
 
-export function getRelativeTime(date: Date | null) {
+export function getRelativeTime(date: Date | null | undefined) {
     if (!date) return "";
 
     const diff = Math.floor((Date.now() - date.getTime()) / 1000);
