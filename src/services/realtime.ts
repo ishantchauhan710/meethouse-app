@@ -1,6 +1,7 @@
 import { getAuth } from "@react-native-firebase/auth";
 import {
     collection,
+    doc,
     getFirestore,
     onSnapshot,
     orderBy,
@@ -18,11 +19,14 @@ import {
     Chat,
     ChatRequest,
     Message,
+    User,
 } from "@/src/types/db";
 
+import { useUserStore } from "../store/user";
 import { CHATS_COLLECTION } from "./db/chat";
 import { CHAT_REQUESTS_COLLECTION } from "./db/chatrequest";
 import { MESSAGES_SUBCOLLECTION } from "./db/message";
+import { USERS_COLLECTION } from "./db/user";
 
 const db = getFirestore();
 
@@ -40,19 +44,64 @@ const messageListeners = new Map<
 >();
 
 export function listenChats() {
-    const uid =
-        getAuth().currentUser!.uid;
+    const uid = getAuth().currentUser!.uid;
 
     console.log(
         "[Realtime] Listening to chats..."
     );
 
-    chatsUnsubscribe = onSnapshot(
+    let latestChats: Chat[] = [];
+
+    // Apply current blocked list to chats
+    const updateChatStore = async (
+        blockedUserIds: string[]
+    ) => {
+        const chats = latestChats.filter(chat => {
+            const otherUserId =
+                chat.members.find(
+                    id => id !== uid
+                );
+
+            return (
+                otherUserId !== undefined &&
+                !blockedUserIds.includes(otherUserId)
+            );
+        });
+
+        const otherUserIds = chats.map(
+            chat =>
+                chat.members.find(
+                    id => id !== uid
+                )!
+        );
+
+        const users =
+            await userRepository.getUsersByIds(
+                otherUserIds
+            );
+
+        useChatStore
+            .getState()
+            .setChats(
+                chats.map(chat => {
+                    const otherUserId =
+                        chat.members.find(
+                            id => id !== uid
+                        )!;
+
+                    return {
+                        ...chat,
+                        otherUser:
+                            users.get(otherUserId),
+                    };
+                })
+            );
+    };
+
+    // Listen to chats
+    const unsubscribeChats = onSnapshot(
         query(
-            collection(
-                db,
-                CHATS_COLLECTION
-            ),
+            collection(db, CHATS_COLLECTION),
             where(
                 "members",
                 "array-contains",
@@ -68,46 +117,19 @@ export function listenChats() {
                 `[Realtime] Chats updated • ${snapshot.size} chats`
             );
 
-            const chats =
-                snapshot.docs.map(
-                    doc =>
-                        doc.data() as Chat
-                );
+            latestChats = snapshot.docs.map(
+                doc => doc.data() as Chat
+            );
 
-            const otherUserIds =
-                chats.map(
-                    chat =>
-                        chat.members.find(
-                            id =>
-                                id !== uid
-                        )!
-                );
+            const blockedUserIds =
+                useUserStore
+                    .getState()
+                    .user
+                    ?.blockedUserIds ?? [];
 
-            const users =
-                await userRepository.getUsersByIds(
-                    otherUserIds
-                );
-
-            useChatStore
-                .getState()
-                .setChats(
-                    chats.map(chat => {
-                        const otherUserId =
-                            chat.members.find(
-                                id =>
-                                    id !==
-                                    uid
-                            )!;
-
-                        return {
-                            ...chat,
-                            otherUser:
-                                users.get(
-                                    otherUserId
-                                ),
-                        };
-                    })
-                );
+            await updateChatStore(
+                blockedUserIds
+            );
         },
         error => {
             console.error(
@@ -116,6 +138,49 @@ export function listenChats() {
             );
         }
     );
+
+    // Listen to current user's blocked list
+    const unsubscribeUser = onSnapshot(
+        doc(db, USERS_COLLECTION, uid),
+        async snapshot => {
+            if (!snapshot.exists()) return;
+
+            const user =
+                snapshot.data() as User;
+
+            const blockedUserIds =
+                user.blockedUserIds ?? [];
+
+            console.log(
+                "[Realtime] Block list updated",
+                blockedUserIds
+            );
+
+            // Keep UserStore in sync
+            useUserStore
+                .getState()
+                .updateUser({
+                    blockedUserIds,
+                });
+
+            // Re-filter existing chats
+            await updateChatStore(
+                blockedUserIds
+            );
+        },
+        error => {
+            console.error(
+                "[Realtime] User listener failed",
+                error
+            );
+        }
+    );
+
+    // Store both listeners in one unsubscribe
+    chatsUnsubscribe = () => {
+        unsubscribeChats();
+        unsubscribeUser();
+    };
 }
 
 export function listenRequests() {

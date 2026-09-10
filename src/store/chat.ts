@@ -6,6 +6,7 @@ type ChatStore = {
     chats: Chat[];
 
     setChats: (chats: Chat[]) => void;
+    removeChat: (chatId: string) => void;
 
     clear: () => void;
 };
@@ -16,6 +17,13 @@ export const useChatStore =
 
         setChats: chats =>
             set({ chats }),
+
+        removeChat: chatId =>
+            set(state => ({
+                chats: state.chats.filter(
+                    chat => chat.id !== chatId
+                ),
+            })),
 
         clear: () =>
             set({ chats: [] }),

@@ -82,7 +82,25 @@ export async function getChats(): Promise<Chat[]> {
         doc => doc.data() as Chat
     );
 
-    const otherUserIds = chats.map(
+    // Filter blocked users
+    const currentUser =
+        await userRepository.getUser(uid);
+
+    const blockedUserIds =
+        currentUser?.blockedUserIds ?? [];
+
+    const filteredChats = chats.filter(chat => {
+        const otherUserId = chat.members.find(
+            id => id !== uid
+        );
+
+        return (
+            otherUserId &&
+            !blockedUserIds.includes(otherUserId)
+        );
+    });
+
+    const otherUserIds = filteredChats.map(
         chat =>
             chat.members.find(
                 id => id !== uid
@@ -94,7 +112,7 @@ export async function getChats(): Promise<Chat[]> {
             otherUserIds
         );
 
-    return chats.map(chat => {
+    return filteredChats.map(chat => {
         const otherUserId =
             chat.members.find(
                 id => id !== uid

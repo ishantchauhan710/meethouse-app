@@ -110,7 +110,7 @@ export default function ProfileScreen() {
     }
 
     function openBlockList() {
-        // router.push("/profile/block-list");
+        router.push("/blocked");
     }
 
     function openContactSync() {

@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Animated, FlatList, View } from "react-native";
 
 import ChatHeader from "../components/chat/ChatHeader";
@@ -13,9 +13,14 @@ import { useAutoScroll } from "../hooks/useAutoScroll";
 import { useChatMessages } from "../hooks/useChatMessages";
 
 import { Message } from "@/src/types/db";
+import { AppBottomSheetRef } from "../components/ui/AppBottomSheet";
+import ConfirmationDialog, { ConfirmationDialogRef } from "../components/ui/ConfirmationDialog";
+import MenuBottomSheet, { MenuAction } from "../components/ui/MenuBottomSheet";
 import Pressable from "../components/ui/Pressable";
 import Text from "../components/ui/Text";
+import { userRepository } from "../repository";
 import { useUserStore } from "../store/user";
+import { showSuccess } from "../util/toast";
 
 export default function MessageScreen() {
     const { chatId } = useLocalSearchParams<{
@@ -89,6 +94,37 @@ export default function MessageScreen() {
 
     const [activeTab, setActiveTab] = useState<"chat" | "profile">("chat");
 
+    const menuRef = useRef<AppBottomSheetRef>(null);
+
+    const actions: MenuAction[] = [
+        {
+            label: "View Profile",
+            onClick: () => router.push(`/profile/${user?.id}`),
+        },
+        {
+            label: "Block",
+            variant: "danger",
+            onClick: () => {
+                confirmationRef.current?.present();
+            },
+        },
+        {
+            label: "Archive",
+            onClick: () => {
+                // archive chat
+            }
+        },
+        {
+            label: "Report",
+            onClick: () => {
+                // report user
+            },
+        },
+    ];
+
+    const confirmationRef =
+        useRef<ConfirmationDialogRef>(null);
+
     return (
         <AppScreen showHeader={false} padding={false}>
             <ChatHeader
@@ -102,6 +138,7 @@ export default function MessageScreen() {
                         ]
                     )
                 }
+                onMoreClick={() => menuRef.current?.present()}
             />
             <View className="flex-row border-b border-border">
                 <Pressable
@@ -265,6 +302,29 @@ export default function MessageScreen() {
                     </Animated.View>
                 </>
             )}
+
+            <MenuBottomSheet
+                ref={menuRef}
+                title="Options"
+                actions={actions}
+            />
+
+            <ConfirmationDialog
+                ref={confirmationRef}
+                title="Block this user?"
+                description="They won't be able to send you messages or interact with you."
+                actionText="Block"
+                cancelText="Cancel"
+                actionVariant="danger"
+                onAction={async () => {
+                    if (!chat?.otherUser) return;
+
+                    await userRepository.blockUser(chat?.otherUser?.id);
+                    useChatStore.getState().removeChat(chat.id);
+                    router.back();
+                    showSuccess("User blocked");
+                }}
+            />
 
         </AppScreen>
     );

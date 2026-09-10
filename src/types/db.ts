@@ -33,6 +33,7 @@ export interface User {
     languages?: string[];
     vibes?: string[];
     meetupFrequency?: string;
+    blockedUserIds?: string[];
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }

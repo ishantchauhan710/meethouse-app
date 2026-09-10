@@ -18,12 +18,14 @@ type Props = {
     user?: User;
     typing?: boolean;
     chatId?: string;
+    onMoreClick?: () => void;
 };
 
 export default function ChatHeader({
     user,
     typing,
     chatId,
+    onMoreClick,
 }: Props) {
     const router = useRouter();
 
@@ -120,14 +122,28 @@ export default function ChatHeader({
                         onPress={() => locationSheetRef.current?.present()}
                         className="ml-2 h-10 w-10 items-center justify-center rounded-full"
                     >
-                        <View className="h-10 w-10 items-center justify-center rounded-full">
-                            <Ionicons
-                                name="compass-outline"
-                                size={32}
-                                color="#262626"
-                            />
-                        </View>
+                        <Ionicons
+                            name="compass-outline"
+                            size={28}
+                            color="#262626"
+                        />
                     </Pressable>
+
+                    {/* More */}
+                    <Pressable
+                        onPress={() => {
+                            onMoreClick?.();
+                        }}
+                        className="ml-1 h-10 w-10 items-center justify-center rounded-full active:bg-neutral-100"
+                    >
+                        <Ionicons
+                            name="ellipsis-vertical"
+                            size={24}
+                            color="#262626"
+                        />
+                    </Pressable>
+
+
                 </View>
             </View>
 

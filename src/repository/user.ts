@@ -23,3 +23,23 @@ export function userExists(id: string) {
 export function getUsersByIds(ids: string[]) {
   return userService.getUsersByIds(ids);
 }
+
+export function removeUserFromCache(id: string) {
+  userService.removeUserFromCache(id);
+}
+
+export function unblockUser(targetUserId: string) {
+  return userService.unblockUser(targetUserId);
+}
+
+export function blockUser(targetUserId: string) {
+  return userService.blockUser(targetUserId);
+}
+
+export function isUserBlocked(targetUserId: string) {
+  return userService.isUserBlocked(targetUserId);
+}
+
+export function getBlockedUsers() {
+  return userService.getBlockedUsers();
+}

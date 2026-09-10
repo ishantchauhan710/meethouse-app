@@ -1,4 +1,6 @@
 import {
+  arrayRemove,
+  arrayUnion,
   collection,
   doc,
   documentId,
@@ -13,11 +15,12 @@ import {
 } from "@react-native-firebase/firestore";
 
 import { useUserStore } from "@/src/store/user";
+import { getAuth } from "@react-native-firebase/auth";
 import { User } from "../../types/db";
 
 const db = getFirestore();
 
-const USERS_COLLECTION = "users";
+export const USERS_COLLECTION = "users";
 
 // In-memory cache
 const userCache = new Map<string, User>();
@@ -151,4 +154,117 @@ export function clearUserCache() {
 
 export function removeUserFromCache(id: string) {
   userCache.delete(id);
+}
+
+export async function blockUser(
+  targetUserId: string
+): Promise<void> {
+  const uid = getAuth().currentUser?.uid;
+
+  if (!uid) {
+    throw new Error("User is not authenticated.");
+  }
+
+  if (uid === targetUserId) {
+    throw new Error("You cannot block yourself.");
+  }
+
+  await updateDoc(
+    doc(db, USERS_COLLECTION, uid),
+    {
+      blockedUserIds: arrayUnion(targetUserId),
+      updatedAt: serverTimestamp(),
+    }
+  );
+
+  const currentUser =
+    useUserStore.getState().user;
+
+  const blockedUserIds = [
+    ...new Set([
+      ...(currentUser?.blockedUserIds ?? []),
+      targetUserId,
+    ]),
+  ];
+
+  // Update Zustand
+  useUserStore.getState().updateUser({
+    blockedUserIds,
+  });
+
+  // Update repository cache
+  const cached = userCache.get(uid);
+
+  if (cached) {
+    userCache.set(uid, {
+      ...cached,
+      blockedUserIds,
+    });
+  }
+}
+export async function unblockUser(
+  targetUserId: string
+): Promise<void> {
+  const uid = getAuth().currentUser?.uid;
+
+  if (!uid) {
+    throw new Error("User is not authenticated.");
+  }
+
+  await updateDoc(
+    doc(db, USERS_COLLECTION, uid),
+    {
+      blockedUserIds: arrayRemove(targetUserId),
+      updatedAt: serverTimestamp(),
+    }
+  );
+
+  const cached = userCache.get(uid);
+
+  if (cached) {
+    userCache.set(uid, {
+      ...cached,
+      blockedUserIds: (
+        cached.blockedUserIds ?? []
+      ).filter(id => id !== targetUserId),
+    });
+  }
+
+  const currentUser =
+    useUserStore.getState().user;
+
+  if (currentUser) {
+    useUserStore.getState().updateUser({
+      blockedUserIds: (
+        currentUser.blockedUserIds ?? []
+      ).filter(id => id !== targetUserId),
+    });
+  }
+}
+
+export function isUserBlocked(
+  targetUserId: string
+): boolean {
+  return (
+    useUserStore
+      .getState()
+      .user
+      ?.blockedUserIds
+      ?.includes(targetUserId) ?? false
+  );
+}
+
+export async function getBlockedUsers(): Promise<User[]> {
+  const blockedUserIds =
+    useUserStore.getState().user?.blockedUserIds ?? [];
+
+  if (blockedUserIds.length === 0) {
+    return [];
+  }
+
+  const users = await getUsersByIds(blockedUserIds);
+
+  return blockedUserIds
+    .map(id => users.get(id))
+    .filter((user): user is User => user !== undefined);
 }
