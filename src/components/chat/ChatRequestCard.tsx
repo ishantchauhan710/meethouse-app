@@ -1,6 +1,7 @@
 import { HStack, VStack } from "@/src/components/ui/Stack";
 import Text from "@/src/components/ui/Text";
 import { useTheme } from "@/src/providers/ThemeProvider";
+import { chatRequestRepository } from "@/src/repository";
 import { ChatRequest } from "@/src/types/db";
 import { getRelativeTime } from "@/src/util/date";
 import { Ionicons } from "@expo/vector-icons";
@@ -179,7 +180,14 @@ export default function ChatRequestCard({
               </HStack>
             ) : (
               <Pressable
-                onPress={() => onCancel?.(request)}
+                onPress={() => {
+                  onCancel?.(request)
+
+                  chatRequestRepository.setChatStatusCache(
+                    request.receiverId,
+                    { status: "none" }
+                  )
+                }}
                 className="mt-2 self-start px-0.5 py-1"
                 accessibilityRole="button"
                 accessibilityLabel="Cancel request"
@@ -191,10 +199,10 @@ export default function ChatRequestCard({
             )}
           </VStack>
         </HStack>
-      </View>
+      </View >
 
       {/* Profile Sheet */}
-      <UserProfileBottomSheet
+      < UserProfileBottomSheet
         ref={profileSheetRef}
         user={user}
         distance=""

@@ -344,6 +344,12 @@ export default function HomeScreen() {
         message
       );
 
+      chatRequestRepository.setChatStatusCache(
+        user.id,
+        { status: "request_sent" }
+      );
+
+
       showSuccess(
         "Chat request sent"
       );

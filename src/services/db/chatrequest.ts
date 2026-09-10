@@ -3,6 +3,7 @@ import {
     collection,
     deleteDoc,
     doc,
+    getDoc,
     getDocs,
     getFirestore,
     query,
@@ -258,5 +259,113 @@ export async function acceptChatRequest(
             updatedAt:
                 serverTimestamp(),
         });
+    });
+}
+export type ChatStatus =
+    | "conversation"
+    | "request_sent"
+    | "request_received"
+    | "none";
+
+export type ChatStatusResult = {
+    status: ChatStatus;
+    chatId?: string;
+};
+
+const chatStatusCache = new Map<
+    string,
+    {
+        result: ChatStatusResult;
+        expiresAt: number;
+    }
+>();
+
+const CHAT_STATUS_CACHE_TTL = 30_000; // 30 seconds
+
+export async function getChatStatus(
+    targetUserId: string
+): Promise<ChatStatusResult> {
+    const uid = getAuth().currentUser!.uid;
+    const cacheKey = `${uid}:${targetUserId}`;
+
+    const cached = chatStatusCache.get(cacheKey);
+
+    if (cached && cached.expiresAt > Date.now()) {
+        return cached.result;
+    }
+
+    const chatId = getChatId(uid, targetUserId);
+
+    // 1 DB read: conversation is the most definitive state.
+    const chatSnap = await getDoc(
+        doc(db, CHATS_COLLECTION, chatId)
+    );
+
+    let result: ChatStatusResult;
+
+    if (chatSnap.exists()) {
+        result = {
+            status: "conversation",
+            chatId,
+        };
+    } else {
+        // 2 DB reads in parallel only if no conversation exists.
+        const [sent, received] = await Promise.all([
+            getDocs(
+                query(
+                    collection(db, CHAT_REQUESTS_COLLECTION),
+                    where("senderId", "==", uid),
+                    where("receiverId", "==", targetUserId),
+                    where("status", "==", "pending")
+                )
+            ),
+            getDocs(
+                query(
+                    collection(db, CHAT_REQUESTS_COLLECTION),
+                    where("senderId", "==", targetUserId),
+                    where("receiverId", "==", uid),
+                    where("status", "==", "pending")
+                )
+            ),
+        ]);
+
+        if (!sent.empty) {
+            result = { status: "request_sent" };
+        } else if (!received.empty) {
+            result = { status: "request_received" };
+        } else {
+            result = { status: "none" };
+        }
+    }
+
+    chatStatusCache.set(cacheKey, {
+        result,
+        expiresAt: Date.now() + CHAT_STATUS_CACHE_TTL,
+    });
+
+    return result;
+}
+
+export function invalidateChatStatusCache(
+    targetUserId: string
+): void {
+    const uid = getAuth().currentUser?.uid;
+
+    if (!uid) return;
+
+    chatStatusCache.delete(`${uid}:${targetUserId}`);
+}
+
+export function setChatStatusCache(
+    targetUserId: string,
+    result: ChatStatusResult
+): void {
+    const uid = getAuth().currentUser?.uid;
+
+    if (!uid) return;
+
+    chatStatusCache.set(`${uid}:${targetUserId}`, {
+        result,
+        expiresAt: Date.now() + CHAT_STATUS_CACHE_TTL,
     });
 }

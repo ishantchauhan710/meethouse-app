@@ -1,8 +1,9 @@
+import { chatRequestRepository } from "@/src/repository";
 import { useAuthStore } from "@/src/store/auth";
 import { User, UserLocation } from "@/src/types/db";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Image, View } from "react-native";
 import ChatRequestBottomSheet from "../sheets/ChatRequestBottomSheet";
 import UserProfileBottomSheet from "../sheets/UserProfileBottomSheet";
@@ -15,8 +16,17 @@ interface ChatCardProps {
   user: UserLocation;
   distance: string;
   onClose?: () => void;
-  onChatRequest?: (user: User, message: string) => void;
+  onChatRequest?: (
+    user: User,
+    message: string
+  ) => Promise<void>;
 }
+
+type ChatStatus =
+  | "conversation"
+  | "request_sent"
+  | "request_received"
+  | "none";
 
 export default function ChatCard({
   user,
@@ -27,44 +37,112 @@ export default function ChatCard({
   const profileSheetRef = useRef<AppBottomSheetRef>(null);
   const chatRequestSheetRef = useRef<AppBottomSheetRef>(null);
 
-  function showProfile() {
-    router.push(`/profile/${user.user?.id}`);
-    // profileSheetRef.current?.present();
-  }
-
   const authUser = useAuthStore((state) => state.authUser);
   const isMe = authUser?.uid === user.user?.id;
+  const targetUserId = user.user?.id;
+  const [chatId, setChatId] = useState<string | null>(null);
+
+  const [chatStatus, setChatStatus] =
+    useState<ChatStatus | null>(null);
+
+  useEffect(() => {
+    if (!targetUserId || isMe) {
+      setChatStatus(null);
+      return;
+    }
+
+    let cancelled = false;
+
+    const loadStatus = async () => {
+      setChatStatus(null);
+
+      try {
+        const { status, chatId: id } =
+          await chatRequestRepository.getChatStatus(
+            targetUserId
+          );
+
+        if (!cancelled) {
+          setChatStatus(status);
+          setChatId(id || null);
+        }
+      } catch (error) {
+        console.error(
+          "Failed to get chat status:",
+          error
+        );
+
+        if (!cancelled) {
+          setChatStatus("none");
+        }
+      }
+    };
+
+    loadStatus();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [targetUserId, isMe]);
+
+  function showProfile() {
+    if (!targetUserId) return;
+
+    router.push(`/profile/${targetUserId}`);
+  }
+
+  function handleChat() {
+    if (!targetUserId || !chatStatus) return;
+
+    if (chatStatus === "conversation") {
+      router.push(`/messages/${chatId}`);
+      return;
+    }
+
+    // Don't allow another request if one is already sent.
+    if (chatStatus === "request_sent") {
+      return;
+    }
+
+    chatRequestSheetRef.current?.present();
+  }
 
   return (
-    <View
-      className="mx-4 mb-6 rounded-3xl bg-white p-6 shadow-2xl border border-border" 
-    >
-      {/* Close Button */}
+    <View className="mx-4 mb-6 rounded-3xl border border-border bg-white p-6 shadow-2xl">
       {!!onClose && (
         <Pressable
           onPress={onClose}
           className="absolute right-3 top-3 z-10 h-8 w-8 items-center justify-center rounded-full bg-neutral-100"
         >
-          <Ionicons name="close" size={18} color="#555" />
+          <Ionicons
+            name="close"
+            size={18}
+            color="#555"
+          />
         </Pressable>
       )}
 
-      {/* Header */}
       <View className="flex-row items-center">
-        <Pressable onPress={showProfile} className="active:opacity-80">
+        <Pressable
+          onPress={showProfile}
+          className="active:opacity-80"
+        >
           <Image
-            source={{ uri: user?.user?.profilePictureUrl }}
+            source={{
+              uri: user.user?.profilePictureUrl,
+            }}
             className="h-20 w-20 rounded-2xl border border-neutral-200 bg-neutral-200"
           />
         </Pressable>
 
         <View className="ml-4 flex-1">
-          {/* Name + Verified */}
           <View className="flex-row items-center">
             <Text className="text-xl font-bold text-neutral-900">
-              {user?.user?.displayName}, {user?.user?.age}
+              {user.user?.displayName},{" "}
+              {user.user?.age}
             </Text>
-            {user?.user?.emailVerified && (
+
+            {user.user?.emailVerified && (
               <Ionicons
                 name="checkmark-circle"
                 size={18}
@@ -74,32 +152,35 @@ export default function ChatCard({
             )}
           </View>
 
-          {/* Distance + Online */}
           <View className="mt-1 flex-row items-center">
-            <Ionicons name="location-outline" size={15} color="#6b7280" />
-            <Text className="ml-1 text-sm text-neutral-500">{distance}</Text>
+            <Ionicons
+              name="location-outline"
+              size={15}
+              color="#6b7280"
+            />
+
+            <Text className="ml-1 text-sm text-neutral-500">
+              {distance}
+            </Text>
           </View>
 
-          {/* Occupation */}
-          {user?.user?.occupation && (
+          {user.user?.occupation && (
             <Text className="mt-2 text-sm font-medium text-neutral-700">
-              {user?.user?.occupation}
+              {user.user.occupation}
             </Text>
           )}
         </View>
       </View>
 
-      {/* Bio */}
       {user.user?.bio && (
         <Text
           numberOfLines={2}
           className="mt-4 text-sm leading-5 text-neutral-700"
         >
-          {user?.user?.bio}
+          {user.user.bio}
         </Text>
       )}
 
-      {/* Action Buttons */}
       <View className="mt-6 flex-row">
         <Button
           className="mr-2 flex-1"
@@ -107,35 +188,56 @@ export default function ChatCard({
           variant="outline"
           startIcon="person"
         >
-        Profile
+          Profile
         </Button>
+
         {!isMe && (
           <Button
             className="ml-2 flex-1"
-            onPress={() => chatRequestSheetRef.current?.present()}
+            onPress={handleChat}
             startIcon="chatbubble"
+            disabled={
+              chatStatus === null ||
+              chatStatus === "request_sent"
+            }
           >
-            Chat
+            {chatStatus === null
+              ? "..."
+              : chatStatus === "conversation"
+                ? "Chat"
+                : chatStatus === "request_sent"
+                  ? "Sent"
+                  : "Send"}
           </Button>
         )}
       </View>
 
-      {/* Bottom Sheets */}
       <UserProfileBottomSheet
         ref={profileSheetRef}
-        user={user?.user}
+        user={user.user}
         distance={distance}
-        onChat={() => chatRequestSheetRef.current?.present()}
-        onClose={() => profileSheetRef.current?.dismiss()}
+        onChat={handleChat}
+        onClose={() =>
+          profileSheetRef.current?.dismiss()
+        }
         disableChat={isMe}
       />
+
       <ChatRequestBottomSheet
         ref={chatRequestSheetRef}
-        user={user?.user}
-        onSend={(message) => {
-          if (user?.user && onChatRequest) {
-            onChatRequest(user.user, message);
+        user={user.user}
+        onSend={async (message) => {
+          if (!user.user || !onChatRequest) {
+            return;
           }
+
+          await onChatRequest(
+            user.user,
+            message
+          );
+
+          setChatStatus("request_sent");
+
           chatRequestSheetRef.current?.dismiss();
         }}
       />

@@ -52,3 +52,31 @@ export function hasPendingChatRequest(
         otherUserId
     );
 }
+
+export function getChatStatus(
+    targetUserId: string
+) {
+    return chatRequestService.getChatStatus(
+        targetUserId
+    );
+}
+
+export function invalidateChatStatusCache(
+    targetUserId: string
+) {
+    return chatRequestService.invalidateChatStatusCache(
+        targetUserId
+    );
+}
+
+export function setChatStatusCache(
+    targetUserId: string,
+    result: Parameters<
+        typeof chatRequestService.setChatStatusCache
+    >[1]
+) {
+    return chatRequestService.setChatStatusCache(
+        targetUserId,
+        result
+    );
+}
