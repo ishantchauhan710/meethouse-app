@@ -268,3 +268,98 @@ export async function getBlockedUsers(): Promise<User[]> {
     .map(id => users.get(id))
     .filter((user): user is User => user !== undefined);
 }
+
+export async function archiveChat(
+  chatId: string
+): Promise<void> {
+  const uid = getAuth().currentUser?.uid;
+
+  if (!uid) {
+    throw new Error("User is not authenticated.");
+  }
+
+  await updateDoc(
+    doc(db, USERS_COLLECTION, uid),
+    {
+      archivedChatIds: arrayUnion(chatId),
+      updatedAt: serverTimestamp(),
+    }
+  );
+
+  const currentUser =
+    useUserStore.getState().user;
+
+  const archivedChatIds = [
+    ...new Set([
+      ...(currentUser?.archivedChatIds ?? []),
+      chatId,
+    ]),
+  ];
+
+  // Update Zustand
+  useUserStore.getState().updateUser({
+    archivedChatIds,
+  });
+
+  // Update repository cache
+  const cached = userCache.get(uid);
+
+  if (cached) {
+    userCache.set(uid, {
+      ...cached,
+      archivedChatIds,
+    });
+  }
+}
+
+export async function unarchiveChat(
+  chatId: string
+): Promise<void> {
+  const uid = getAuth().currentUser?.uid;
+
+  if (!uid) {
+    throw new Error("User is not authenticated.");
+  }
+
+  await updateDoc(
+    doc(db, USERS_COLLECTION, uid),
+    {
+      archivedChatIds: arrayRemove(chatId),
+      updatedAt: serverTimestamp(),
+    }
+  );
+
+  const currentUser =
+    useUserStore.getState().user;
+
+  const archivedChatIds = (
+    currentUser?.archivedChatIds ?? []
+  ).filter(id => id !== chatId);
+
+  // Update Zustand
+  useUserStore.getState().updateUser({
+    archivedChatIds,
+  });
+
+  // Update repository cache
+  const cached = userCache.get(uid);
+
+  if (cached) {
+    userCache.set(uid, {
+      ...cached,
+      archivedChatIds,
+    });
+  }
+}
+
+export function isChatArchived(
+  chatId: string
+): boolean {
+  return (
+    useUserStore
+      .getState()
+      .user
+      ?.archivedChatIds
+      ?.includes(chatId) ?? false
+  );
+}

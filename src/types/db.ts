@@ -34,6 +34,7 @@ export interface User {
     vibes?: string[];
     meetupFrequency?: string;
     blockedUserIds?: string[];
+    archivedChatIds?: string[];
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }

@@ -96,10 +96,15 @@ export default function MessageScreen() {
 
     const menuRef = useRef<AppBottomSheetRef>(null);
 
+    const isArchived =
+        !!chatId &&
+        user?.archivedChatIds?.includes(chatId);
+
     const actions: MenuAction[] = [
         {
             label: "View Profile",
-            onClick: () => router.push(`/profile/${user?.id}`),
+            onClick: () =>
+                router.push(`/profile/${user?.id}`),
         },
         {
             label: "Block",
@@ -109,10 +114,28 @@ export default function MessageScreen() {
             },
         },
         {
-            label: "Archive",
-            onClick: () => {
-                // archive chat
-            }
+            label: isArchived
+                ? "Unarchive"
+                : "Archive",
+            onClick: async () => {
+                if (!chatId) return;
+
+                if (isArchived) {
+                    await userRepository.unarchiveChat(
+                        chatId
+                    );
+
+                    showSuccess("Chat unarchived");
+                    router.back();
+                } else {
+                    await userRepository.archiveChat(
+                        chatId
+                    );
+
+                    showSuccess("Chat archived");
+                    router.back();
+                }
+            },
         },
         {
             label: "Report",

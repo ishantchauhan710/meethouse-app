@@ -1,5 +1,6 @@
 import { router } from "expo-router";
-import { FlatList, View } from "react-native";
+import { useMemo, useState } from "react";
+import { FlatList, Pressable, View } from "react-native";
 
 import ChatListItem from "../components/chat/ChatListItem";
 import AppScreen from "../components/ui/AppScreen";
@@ -8,8 +9,12 @@ import Text from "../components/ui/Text";
 
 import { useAuthStore } from "../store/auth";
 import { useChatStore } from "../store/chat";
+import { useUserStore } from "../store/user";
 
 export default function ChatScreen() {
+    const [showArchived, setShowArchived] =
+        useState(false);
+
     const authUser = useAuthStore(
         state => state.authUser
     );
@@ -18,10 +23,77 @@ export default function ChatScreen() {
         state => state.chats
     );
 
+    const archivedChatIds = useUserStore(
+        state => state.user?.archivedChatIds ?? []
+    );
+
+    console.log("ARCHIVED CHATS", archivedChatIds);
+
+    // Split chats locally based on archivedChatIds
+    const {
+        activeChats,
+        archivedChats,
+    } = useMemo(() => {
+        const archivedIds = new Set(
+            archivedChatIds
+        );
+
+        return {
+            activeChats: chats.filter(
+                chat => !archivedIds.has(chat.id)
+            ),
+
+            archivedChats: chats.filter(
+                chat => archivedIds.has(chat.id)
+            ),
+        };
+    }, [chats, archivedChatIds]);
+
+    console.log("ACTIVE CHATS", activeChats);
+    console.log("ARCHIVED CHATS", archivedChats);
+
+    const renderChat = ({
+        item,
+    }: {
+        item: (typeof chats)[number];
+    }) => {
+        const user = item.otherUser;
+
+        if (!user) return null;
+
+        const unread = authUser
+            ? item.unreadCounts?.[
+                  authUser.uid
+              ] ?? 0
+            : 0;
+
+        return (
+            <ChatListItem
+                id={user.id}
+                image={user.profilePictureUrl}
+                name={user.displayName}
+                subtitle={
+                    item.lastMessage ||
+                    "Say hi 👋"
+                }
+                time={item.lastMessageAt}
+                unread={unread}
+                // online={user.online}
+                onPress={() =>
+                    router.push({
+                        pathname:
+                            "/messages/[chatId]",
+                        params: {
+                            chatId: item.id,
+                        },
+                    })
+                }
+            />
+        );
+    };
+
     return (
-        <AppScreen
-            scrollable={false}
-        >
+        <AppScreen scrollable={false}>
             <VStack className="flex-1">
                 {/* Header */}
                 <View>
@@ -29,7 +101,7 @@ export default function ChatScreen() {
                         Messages
                     </Text>
 
-                    {chats.length > 0 && (
+                    {activeChats.length > 0 && (
                         <Text className="mt-1 text-base text-muted-foreground">
                             Your conversations
                         </Text>
@@ -38,56 +110,14 @@ export default function ChatScreen() {
 
                 {/* Conversations */}
                 <FlatList
-                    data={chats}
+                    data={activeChats}
                     keyExtractor={item => item.id}
                     showsVerticalScrollIndicator={false}
                     contentContainerStyle={{
                         flexGrow: 1,
                         paddingBottom: 24,
                     }}
-                    renderItem={({ item, index }) => {
-                        const user = item.otherUser;
-
-                        if (!user) return null;
-
-                        const unread =
-                            authUser
-                                ? item.unreadCounts?.[
-                                authUser.uid
-                                ] ?? 0
-                                : 0;
-
-                        return (
-                            <ChatListItem
-                                id={user.id}
-                                image={
-                                    user.profilePictureUrl
-                                }
-                                name={
-                                    user.displayName
-                                }
-                                subtitle={
-                                    item.lastMessage ||
-                                    "Say hi 👋"
-                                }
-                                time={
-                                    item.lastMessageAt
-                                }
-                                unread={unread}
-                                online={user.online}
-                                onPress={() =>
-                                    router.push({
-                                        pathname:
-                                            "/messages/[chatId]",
-                                        params: {
-                                            chatId:
-                                                item.id,
-                                        },
-                                    })
-                                }
-                            />
-                        );
-                    }}
+                    renderItem={renderChat}
                     ListEmptyComponent={
                         <VStack
                             align="center"
@@ -99,11 +129,58 @@ export default function ChatScreen() {
                             </Text>
 
                             <Text className="mt-2 max-w-[260px] text-center text-[13px] leading-[19px] text-muted-foreground">
-                                Start a conversation with
-                                someone nearby and your
-                                messages will appear here.
+                                Start a conversation
+                                with someone nearby
+                                and your messages
+                                will appear here.
                             </Text>
                         </VStack>
+                    }
+                    ListFooterComponent={
+                        archivedChats.length > 0 ? (
+                            <View>
+                                {/* Archived toggle */}
+                                <Pressable
+                                    onPress={() =>
+                                        setShowArchived(
+                                            value =>
+                                                !value
+                                        )
+                                    }
+                                    className="mt-2 flex-row items-center justify-center py-4 active:opacity-60"
+                                >
+                                    <Text className="text-[15px] font-medium text-primary">
+                                        {showArchived
+                                            ? "Hide Archived"
+                                            : `Archived (${archivedChats.length})`}
+                                    </Text>
+
+                                    {/* <Text className="ml-1 text-[18px] text-primary">
+                                        {showArchived
+                                            ? "⌃"
+                                            : "⌄"}
+                                    </Text> */}
+                                </Pressable>
+
+                                {/* Archived chats */}
+                                {showArchived &&
+                                    archivedChats.map(
+                                        chat => (
+                                            <View
+                                                key={
+                                                    chat.id
+                                                }
+                                            >
+                                                {renderChat(
+                                                    {
+                                                        item: chat,
+                                                    }
+                                                )}
+                                            </View>
+                                        )
+                                    )}
+                            </View>
+                        ) : null
                     }
                 />
             </VStack>

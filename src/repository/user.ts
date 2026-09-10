@@ -43,3 +43,15 @@ export function isUserBlocked(targetUserId: string) {
 export function getBlockedUsers() {
   return userService.getBlockedUsers();
 }
+
+export function isChatArchived(chatId: string) {
+  return userService.isChatArchived(chatId);
+}
+
+export function archiveChat(chatId: string) {
+  return userService.archiveChat(chatId);
+}
+
+export function unarchiveChat(chatId: string) {
+  return userService.unarchiveChat(chatId);
+}
