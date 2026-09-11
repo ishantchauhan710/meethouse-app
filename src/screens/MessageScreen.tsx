@@ -137,12 +137,12 @@ export default function MessageScreen() {
                 }
             },
         },
-        {
-            label: "Report",
-            onClick: () => {
-                // report user
-            },
-        },
+        // {
+        //     label: "Report",
+        //     onClick: () => {
+        //         // report user
+        //     },
+        // },
     ];
 
     const confirmationRef =

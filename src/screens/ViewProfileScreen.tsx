@@ -5,6 +5,7 @@ import { View } from "react-native";
 
 import { User } from "@/src/types/db";
 
+import { ScrollView } from "react-native-gesture-handler";
 import { MEETUP_FREQUENCY_OPTIONS } from "../components/sheets/MeetupFrequencyBottomSheet";
 import { RELIGIOUS_BELIEF_OPTIONS } from "../components/sheets/ReligiousBeliefs";
 import { ZODIAC_OPTIONS } from "../components/sheets/ZodiacPickerBottomSheet";
@@ -221,64 +222,78 @@ export default function ViewProfileScreen({
                 {(user.gender ||
                     user.occupation ||
                     user.religiousBelief ||
-                    user.zodiac || user.meetupFrequency) && (
+                    user.zodiac ||
+                    user.meetupFrequency) && (
                         <ProfileSection title="About">
-                            <View className="overflow-hidden rounded-sm border border-border bg-card">
+                            <ScrollView
+                                horizontal
+                                showsHorizontalScrollIndicator={false}
+                                contentContainerStyle={{ gap: 8 }}
+                            >
                                 {!!user.gender && (
-                                    <InfoRow
-                                        icon="person-outline"
-                                        label="Gender"
-                                        value={String(user.gender)}
-                                    />
+                                    <View className="w-48 overflow-hidden rounded-sm border border-border bg-card">
+                                        <InfoRow
+                                            icon="person-outline"
+                                            label="Gender"
+                                            value={String(user.gender)}
+                                        />
+                                    </View>
                                 )}
 
                                 {!!user.occupation && (
-                                    <InfoRow
-                                        icon="briefcase-outline"
-                                        label="Occupation"
-                                        value={String(user.occupation)}
-                                    />
+                                    <View className="w-48 overflow-hidden rounded-sm border border-border bg-card">
+                                        <InfoRow
+                                            icon="briefcase-outline"
+                                            label="Occupation"
+                                            value={String(user.occupation)}
+                                        />
+                                    </View>
                                 )}
 
                                 {!!user.religiousBelief && (
-                                    <InfoRow
-                                        icon="heart-outline"
-                                        label="Religious belief"
-                                        value={RELIGIOUS_BELIEF_OPTIONS.find(
-                                            (option) =>
-                                                option.id ===
-                                                user.religiousBelief
-                                        )?.name ?? String(user.religiousBelief)}
-                                    />
+                                    <View className="w-48 overflow-hidden rounded-sm border border-border bg-card">
+                                        <InfoRow
+                                            icon="heart-outline"
+                                            label="Religious belief"
+                                            value={
+                                                RELIGIOUS_BELIEF_OPTIONS.find(
+                                                    (option) =>
+                                                        option.id === user.religiousBelief
+                                                )?.name ?? String(user.religiousBelief)
+                                            }
+                                        />
+                                    </View>
                                 )}
 
                                 {!!user.zodiac && (
-                                    <InfoRow
-                                        icon="sparkles-outline"
-                                        label="Zodiac"
-                                        value={ZODIAC_OPTIONS.find(
-                                            (option) =>
-                                                option.id === user.zodiac
-                                        )?.name ?? String(user.zodiac)
-                                        }
-                                    />
+                                    <View className="w-48 overflow-hidden rounded-sm border border-border bg-card">
+                                        <InfoRow
+                                            icon="sparkles-outline"
+                                            label="Zodiac"
+                                            value={
+                                                ZODIAC_OPTIONS.find(
+                                                    (option) => option.id === user.zodiac
+                                                )?.name ?? String(user.zodiac)
+                                            }
+                                        />
+                                    </View>
                                 )}
 
                                 {!!user.meetupFrequency && (
-                                    <InfoRow
-                                        icon="calendar-outline"
-                                        label="Meetup frequency"
-                                        value={MEETUP_FREQUENCY_OPTIONS.find(
-                                            (option) =>
-                                                option.id ===
-                                                user.meetupFrequency
-                                        )?.label ?? String(user.meetupFrequency)
-                                        }
-                                        last
-                                    />
+                                    <View className="w-48 overflow-hidden rounded-sm border border-border bg-card">
+                                        <InfoRow
+                                            icon="calendar-outline"
+                                            label="Meetup frequency"
+                                            value={
+                                                MEETUP_FREQUENCY_OPTIONS.find(
+                                                    (option) =>
+                                                        option.id === user.meetupFrequency
+                                                )?.label ?? String(user.meetupFrequency)
+                                            }
+                                        />
+                                    </View>
                                 )}
-
-                            </View>
+                            </ScrollView>
                         </ProfileSection>
                     )}
 
@@ -535,10 +550,9 @@ function InfoRow({
     return (
         <HStack
             align="center"
-            className={`px-2 py-2 ${!last ? "border-b border-border" : ""
-                }`}
+            className={`px-2 py-2`}
         >
-            <View className="mr-3 h-10 w-10 items-center justify-center rounded-full bg-muted">
+            <View className="h-10 w-10 items-center justify-center rounded-full bg-muted">
                 <Ionicons
                     name={icon}
                     size={19}

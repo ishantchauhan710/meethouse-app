@@ -63,8 +63,8 @@ export default function ChatScreen() {
 
         const unread = authUser
             ? item.unreadCounts?.[
-                  authUser.uid
-              ] ?? 0
+            authUser.uid
+            ] ?? 0
             : 0;
 
         return (
@@ -73,21 +73,23 @@ export default function ChatScreen() {
                 image={user.profilePictureUrl}
                 name={user.displayName}
                 subtitle={
-                    item.lastMessage ||
-                    "Say hi 👋"
+                    item.lastMessage || "Say hi 👋"
                 }
                 time={item.lastMessageAt}
                 unread={unread}
-                // online={user.online}
+                online={user.online}
                 onPress={() =>
                     router.push({
-                        pathname:
-                            "/messages/[chatId]",
+                        pathname: "/messages/[chatId]",
                         params: {
                             chatId: item.id,
                         },
                     })
                 }
+                onBlock={() => {
+                    // setSelectedChat(item);
+                    // confirmationRef.current?.present();
+                }}
             />
         );
     };
