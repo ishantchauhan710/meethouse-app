@@ -30,7 +30,7 @@ export function getLocationRefreshInterval() {
         ).asString()
     ) || 5
 
-    return value * 1000
+    return 10000 //value * 1000
 }
 
 export function getNearbyRadius() {

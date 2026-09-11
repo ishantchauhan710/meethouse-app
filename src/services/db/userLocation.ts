@@ -21,6 +21,7 @@ import {
 import { userRepository } from "@/src/repository";
 import { LocationData } from "../../types/app";
 import { UserLocation } from "../../types/db";
+import { maybeSeedBotsForArea } from "./bot";
 
 const db = getFirestore();
 
@@ -50,6 +51,8 @@ export async function updateUserLocation(
       merge: true,
     }
   );
+
+  await maybeSeedBotsForArea(location);
 }
 
 async function populateUsers(
@@ -209,3 +212,4 @@ export async function getUserLocation(
 
   return snapshot.data() as UserLocation;
 }
+

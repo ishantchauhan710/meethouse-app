@@ -282,3 +282,49 @@ export const onChatRequestAccepted = onDocumentUpdated(
     console.log("--------------------------------");
   }
 );
+
+
+import { HttpsError, onCall } from "firebase-functions/https";
+import { maybeSeedBotsForArea as seedBots } from "./service/bot";
+
+export const maybeSeedBotsForArea = onCall(async (request) => {
+  console.log("--------------------------------");
+  console.log("maybeSeedBotsForArea triggered");
+
+  const userId = request.auth?.uid;
+
+  if (!userId) {
+    throw new HttpsError(
+      "unauthenticated",
+      "You must be logged in."
+    );
+  }
+
+  const { latitude, longitude } = request.data;
+
+  if (
+    typeof latitude !== "number" ||
+    typeof longitude !== "number" ||
+    latitude < -90 ||
+    latitude > 90 ||
+    longitude < -180 ||
+    longitude > 180
+  ) {
+    throw new HttpsError(
+      "invalid-argument",
+      "Invalid location."
+    );
+  }
+
+  console.log("Calling seedBots:", {
+    userId,
+    latitude,
+    longitude,
+  });
+
+  return seedBots(
+    userId,
+    latitude,
+    longitude
+  );
+});
