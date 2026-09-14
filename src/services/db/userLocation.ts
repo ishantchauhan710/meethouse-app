@@ -12,16 +12,33 @@ import {
   setDoc,
   startAt,
 } from "@react-native-firebase/firestore";
+
+import { connectFunctionsEmulator, getFunctions, httpsCallable } from "@react-native-firebase/functions";
+
 import {
   distanceBetween,
   geohashForLocation,
   geohashQueryBounds,
 } from "geofire-common";
 
+
+const app = getApp();
+
+const functions = getFunctions(app);
+
+if (__DEV__) {
+  connectFunctionsEmulator(
+    functions,
+    "10.0.2.2",
+    5001
+  );
+}
+
+
 import { userRepository } from "@/src/repository";
-import { USERS } from "@/src/temp/users2";
+import { getApp } from "@react-native-firebase/app";
 import { LocationData } from "../../types/app";
-import { User, UserLocation } from "../../types/db";
+import { UserLocation } from "../../types/db";
 
 const db = getFirestore();
 
@@ -153,10 +170,18 @@ export function watchNearbyUsers(
 
     const populated = await populateUsers(nearbyLocations);
 
-    const nearbyMockUsers = []// getNearbyMockUsers()
+    const targetCount = Math.ceil(radiusInM / 1000);
 
-    // onChange([...nearbyMockUsers]);
-    onChange([...nearbyMockUsers, ...populated]);
+
+    console.log("populated.length", populated.length);
+    console.log("targetCount", targetCount);
+
+    if (populated.length < targetCount) {
+      console.log("ensureNearbyUsers");
+      ensureNearbyUsers(currentLatitude, currentLongitude, radiusInM);
+    }
+
+    onChange(populated);
   };
 
   const unsubscribes = bounds.map(
@@ -214,58 +239,17 @@ export async function getUserLocation(
   return snapshot.data() as UserLocation;
 }
 
-function getNearbyMockUsers() {
-  let data = USERS//.slice(0,20);
 
-  let mockUsers: User[] = [];
-  let mockUserLocations: UserLocation[] = [];
+async function ensureNearbyUsers(
+  latitude: number,
+  longitude: number,
+  radiusInM: number,
+) {
+  const callable = httpsCallable(functions, "ensureNearbyUsers");
 
-  for (let i = 0; i < data.length; i++) {
-    let obj = USERS[i];
-
-    let user: User = {
-      id: obj.user.id,
-      uid: obj.user.uid,
-      displayName: obj.user.displayName,
-      age: obj.user.age,
-      dateOfBirth: new Date().toISOString(), // TODO
-      bio: obj.user.bio,
-      interests: obj.user.interests,
-      lookingFor: ['Cafe'], // TODO
-      gender: 'Female', /// TODO
-      occupation: obj.user.occupation,
-      profilePictureUrl: obj.user.profilePictureUrl,
-      profilePictureUrls: obj.user.profilePictureUrls,
-      email: obj.user.email,
-      phoneNumber: undefined,
-      fcmToken: undefined,
-      accountStatus: 'active', // TODO
-      emailVerified: obj.user.emailVerified,
-      accountVerified: obj.user.accountVerified,
-      profileCompleted: obj.user.profileCompleted,
-      religiousBelief: ['Christianity'], // TODO
-      zodiac: ['Aries'], // TODO
-      languages: obj.user.languages,
-      vibes: obj.user.vibes,
-      meetupFrequency: 'Weekly',
-      blockedUserIds: obj.user.blockedUserIds,
-      archivedChatIds: obj.user.archivedChatIds,
-      // createdAt: obj.user.createdAt,
-      // updatedAt: obj.user.updatedAt,
-    }
-
-    let userLocation: UserLocation = {
-      id: obj.userLocation.id,
-      userId: obj.userLocation.userId,
-      latitude: obj.userLocation.latitude,
-      longitude: obj.userLocation.longitude,
-      geohash: obj.userLocation.geohash,
-      user: user,
-    }
-
-    mockUsers.push(user);
-    mockUserLocations.push(userLocation);
-  }
-  return mockUserLocations;
+  await callable({
+    latitude,
+    longitude,
+    radiusInM,
+  });
 }
-

@@ -5,6 +5,7 @@ import { onDocumentCreated, onDocumentUpdated } from "firebase-functions/v2/fire
 
 import { sendNotification } from "./service/notification";
 
+import { onCall } from "firebase-functions/https";
 import { Chat, Message, User } from "./types/db";
 
 initializeApp();
@@ -282,3 +283,26 @@ export const onChatRequestAccepted = onDocumentUpdated(
     console.log("--------------------------------");
   }
 );
+
+export const ensureNearbyUsers = onCall(async (request) => {
+  const {
+    latitude,
+    longitude,
+    radiusInM,
+    botsNeeded,
+  } = request.data;
+
+  console.log("--------------------------------");
+  console.log("ensureNearbyUsers triggered");
+
+  console.log("Latitude:", latitude);
+  console.log("Longitude:", longitude);
+  console.log("Radius:", radiusInM);
+  console.log("Bots needed:", botsNeeded);
+
+  console.log("--------------------------------");
+
+  return {
+    success: true,
+  };
+});

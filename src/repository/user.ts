@@ -1,8 +1,8 @@
 import { userService } from "../services";
 import { User } from "../types/db";
 
-export function getUser(id: string, isBot: boolean) {
-  return userService.getUser(id, isBot);
+export function getUser(id: string) {
+  return userService.getUser(id);
 }
 
 export function createUser(user: Omit<User, "uid" | "createdAt" | "updatedAt">) {

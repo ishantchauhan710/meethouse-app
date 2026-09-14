@@ -41,7 +41,6 @@ export default function ChatCard({
   const authUser = useAuthStore((state) => state.authUser);
   const isMe = authUser?.uid === user.user?.id;
   const targetUserId = user.user?.id;
-  const isBot = user.user?.uid.startsWith("bot")
   const [chatId, setChatId] = useState<string | null>(null);
 
   const [chatStatus, setChatStatus] =
@@ -89,8 +88,7 @@ export default function ChatCard({
 
   function showProfile() {
     if (!targetUserId) return;
-    console.log("isBot", isBot);
-    router.push(`/profile/${targetUserId}?isBot=${isBot}`);
+    router.push(`/profile/${targetUserId}`);
   }
 
   function handleChat() {

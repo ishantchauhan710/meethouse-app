@@ -15,7 +15,6 @@ import {
 } from "@react-native-firebase/firestore";
 
 import { useUserStore } from "@/src/store/user";
-import { USERS } from "@/src/temp/users2";
 import { getAuth } from "@react-native-firebase/auth";
 import { User } from "../../types/db";
 
@@ -28,44 +27,10 @@ const userCache = new Map<string, User>();
 
 export async function getUser(
   id: string,
-  isBot: boolean
 ): Promise<User | null> {
 
   console.log("getUser", id);
-  console.log("isBot", isBot);
-  if (isBot) {
-    let data = USERS.find(user => user.user.id === id);
-    if (!data) {
-      return null;
-    }
-    let user: User = {
-      id: data.user.id,
-      uid: data.user.uid,
-      displayName: data.user.displayName,
-      age: data.user.age,
-      dateOfBirth: new Date().toISOString(), // TODO
-      bio: data.user.bio,
-      interests: data.user.interests,
-      lookingFor: ['Cafe'], // TODO
-      gender: 'Female', /// TODO
-      occupation: data.user.occupation,
-      profilePictureUrl: data.user.profilePictureUrl,
-      profilePictureUrls: data.user.profilePictureUrls,
-      email: data.user.email,
-      phoneNumber: undefined,
-      fcmToken: undefined,
-      accountStatus: 'active', // TODO
-      emailVerified: data.user.emailVerified,
-      accountVerified: data.user.accountVerified,
-      profileCompleted: data.user.profileCompleted,
-      religiousBelief: ['Christianity'], // TODO
-      zodiac: 'Aries', // TODO
-      languages: ['English'], // TODO
-      vibes: ['Fun'], // TODO
-    }
-    return user
-  }
-
+  
   const cached = userCache.get(id);
   if (cached) {
     return cached;
