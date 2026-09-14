@@ -57,6 +57,9 @@ export interface User {
     ghostMode?: boolean;
     anonymousBrowseMode?: boolean;
 
+    // Others
+    isBot?: boolean;
+
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }

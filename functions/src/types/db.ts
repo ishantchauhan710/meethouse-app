@@ -1,26 +1,61 @@
+import { FieldValue } from "firebase-admin/firestore";
 import { AccountStatus, Gender, Interest, LookingFor, Occupation } from "./app";
 
 // Firestore User Document
 export interface User {
     id: string;
     uid: string;
+
     displayName: string;
     age: number;
     dateOfBirth?: string;
     bio: string;
+
     interests: Interest[];
     lookingFor: LookingFor[];
     gender: Gender;
     occupation: Occupation;
+
     profilePictureUrl: string;
+    profilePictureUrls: string[];
+
     email: string;
     phoneNumber?: string;
     fcmToken?: string;
+
     accountStatus: AccountStatus;
     emailVerified: boolean;
+    accountVerified: boolean;
     profileCompleted: boolean;
-    createdAt?: string;
-    updatedAt?: string;
+
+    religiousBelief?: ReligiousBelief;
+    zodiac?: ZodiacSign;
+    languages?: string[];
+    vibes?: string[];
+
+    meetupFrequency?: string;
+
+    blockedUserIds?: string[];
+    archivedChatIds?: string[];
+
+    // Discovery
+    useCustomLocation?: boolean;
+    customLocationCountryCode?: string;
+    customLocationStateCode?: string;
+    customLocationCity?: string;
+    customLocationLatitude?: number;
+    customLocationLongitude?: number;
+    discoveryRadius?: number;
+
+    // Privacy
+    ghostMode?: boolean;
+    anonymousBrowseMode?: boolean;
+
+    // Others
+    isBot?: boolean;
+
+    createdAt?: FieldValue;
+    updatedAt?: FieldValue;
 }
 
 export type UserLocation = {
@@ -29,8 +64,8 @@ export type UserLocation = {
     latitude: number;
     longitude: number;
     geohash: string;
-    createdAt?: string;
-    updatedAt?: string;
+    createdAt?: FieldValue;
+    updatedAt?: FieldValue;
 
     // Local only (populated after joining with users collection)
     user?: User;
@@ -96,3 +131,32 @@ export interface Message {
     createdAt?: string;
     updatedAt?: string;
 }
+
+
+export type ReligiousBelief =
+    | "hindu"
+    | "muslim"
+    | "christian"
+    | "sikh"
+    | "buddhist"
+    | "jain"
+    | "jewish"
+    | "agnostic"
+    | "atheist"
+    | "spiritual"
+    | "other"
+    | "prefer_not_to_say";
+
+export type ZodiacSign =
+    | "aries"
+    | "taurus"
+    | "gemini"
+    | "cancer"
+    | "leo"
+    | "virgo"
+    | "libra"
+    | "scorpio"
+    | "sagittarius"
+    | "capricorn"
+    | "aquarius"
+    | "pisces";
