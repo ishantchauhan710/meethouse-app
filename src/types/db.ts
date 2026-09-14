@@ -53,6 +53,10 @@ export interface User {
     customLocationLongitude?: string;
     discoveryRadius?: string;
 
+    // Privacy
+    ghostMode?: boolean;
+    anonymousBrowseMode?: boolean;
+
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }
