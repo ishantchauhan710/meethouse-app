@@ -1,7 +1,8 @@
 import { UserLocation } from "@/src/types/db";
 import { formatDistance } from "@/src/util/location";
-import { Image, View } from "react-native";
+import { View } from "react-native";
 import { Marker } from "react-native-maps";
+import { AppImage } from "./Image";
 import Text from "./Text";
 
 interface UserMarkerProps {
@@ -42,14 +43,15 @@ export default function UserMarker({
             onPress={handlePress}
         >
             <View className="items-center pb-8">
-                <Image
-                    source={{ uri: imageUri }}
+                <AppImage
+                    source={imageUri}
                     className="border-white bg-gray-200"
                     style={{
                         width: size,
-                        height: size,
+                        height: size ,
                         borderRadius: size / 2,
                         borderWidth,
+                        borderColor: "#fff",
                     }}
                 />
 

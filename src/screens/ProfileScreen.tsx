@@ -113,12 +113,12 @@ export default function ProfileScreen() {
         router.push("/blocked");
     }
 
-    function openContactSync() {
-        router.push("/profile/sync-contacts");
+    function openPrivacyControls() {
+        router.push("/privacy-controls");
     }
 
-    function openVerification() {
-        router.push("/selfie-verification");
+    function openFilters() {
+        router.push("/discovery-controls");
     }
 
     function openCrisisHotline() {
@@ -152,13 +152,37 @@ export default function ProfileScreen() {
             ],
         },
         {
-            title: "Connections & Safety",
+            title: "Connections & Privacy",
             items: [
                 {
                     icon: "ban-outline",
                     title: "Block List",
                     subtitle: "Manage people you've blocked.",
                     onPress: openBlockList,
+                },
+                {
+                    icon: "lock-closed-outline",
+                    title: "Privacy Controls",
+                    subtitle: "Control who can discover you.",
+                    onPress: openPrivacyControls,
+                },
+                {
+                    icon: "filter-outline",
+                    title: "Discovery Filters",
+                    subtitle: "Choose who you want to discover.",
+                    onPress: openFilters,
+                }
+            ],
+        },
+        {
+            title: "Account",
+            items: [
+                // Delete Account
+                {
+                    icon: "trash-outline",
+                    title: "Delete Account",
+                    subtitle: "Permanently delete your account.",
+                    onPress: () => { },
                 },
                 {
                     icon: "heart-outline",
@@ -175,18 +199,6 @@ export default function ProfileScreen() {
                             await StoreReview.requestReview();
                         }
                     },
-                },
-            ],
-        },
-        {
-            title: "Account",
-            items: [
-                // Delete Account
-                {
-                    icon: "trash-outline",
-                    title: "Delete Account",
-                    subtitle: "Permanently delete your account.",
-                    onPress: () => { },
                 },
                 {
                     icon: "log-out-outline",

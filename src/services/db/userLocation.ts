@@ -19,9 +19,9 @@ import {
 } from "geofire-common";
 
 import { userRepository } from "@/src/repository";
+import { USERS } from "@/src/temp/users2";
 import { LocationData } from "../../types/app";
-import { UserLocation } from "../../types/db";
-import { maybeSeedBotsForArea } from "./bot";
+import { User, UserLocation } from "../../types/db";
 
 const db = getFirestore();
 
@@ -51,8 +51,6 @@ export async function updateUserLocation(
       merge: true,
     }
   );
-
-  await maybeSeedBotsForArea(location);
 }
 
 async function populateUsers(
@@ -155,7 +153,10 @@ export function watchNearbyUsers(
 
     const populated = await populateUsers(nearbyLocations);
 
-    onChange(populated);
+    const nearbyMockUsers = getNearbyMockUsers()
+
+    // onChange([...nearbyMockUsers]);
+    onChange([...nearbyMockUsers, ...populated]);
   };
 
   const unsubscribes = bounds.map(
@@ -211,5 +212,60 @@ export async function getUserLocation(
   }
 
   return snapshot.data() as UserLocation;
+}
+
+function getNearbyMockUsers() {
+  let data = USERS//.slice(0,20);
+
+  let mockUsers: User[] = [];
+  let mockUserLocations: UserLocation[] = [];
+
+  for (let i = 0; i < data.length; i++) {
+    let obj = USERS[i];
+
+    let user: User = {
+      id: obj.user.id,
+      uid: obj.user.uid,
+      displayName: obj.user.displayName,
+      age: obj.user.age,
+      dateOfBirth: new Date().toISOString(), // TODO
+      bio: obj.user.bio,
+      interests: obj.user.interests,
+      lookingFor: ['Cafe'], // TODO
+      gender: 'Female', /// TODO
+      occupation: obj.user.occupation,
+      profilePictureUrl: obj.user.profilePictureUrl,
+      profilePictureUrls: obj.user.profilePictureUrls,
+      email: obj.user.email,
+      phoneNumber: undefined,
+      fcmToken: undefined,
+      accountStatus: 'active', // TODO
+      emailVerified: obj.user.emailVerified,
+      accountVerified: obj.user.accountVerified,
+      profileCompleted: obj.user.profileCompleted,
+      religiousBelief: ['Christianity'], // TODO
+      zodiac: ['Aries'], // TODO
+      languages: obj.user.languages,
+      vibes: obj.user.vibes,
+      meetupFrequency: 'Weekly',
+      blockedUserIds: obj.user.blockedUserIds,
+      archivedChatIds: obj.user.archivedChatIds,
+      // createdAt: obj.user.createdAt,
+      // updatedAt: obj.user.updatedAt,
+    }
+
+    let userLocation: UserLocation = {
+      id: obj.userLocation.id,
+      userId: obj.userLocation.userId,
+      latitude: obj.userLocation.latitude,
+      longitude: obj.userLocation.longitude,
+      geohash: obj.userLocation.geohash,
+      user: user,
+    }
+
+    mockUsers.push(user);
+    mockUserLocations.push(userLocation);
+  }
+  return mockUserLocations;
 }
 

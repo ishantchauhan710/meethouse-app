@@ -11,30 +11,48 @@ export type AuthUser = RNUser;
 export interface User {
     id: string;
     uid: string;
+
     displayName: string;
     age: number;
     dateOfBirth?: string;
     bio: string;
+
     interests: Interest[];
     lookingFor: LookingFor[];
     gender: Gender;
     occupation: Occupation;
+
     profilePictureUrl: string;
     profilePictureUrls: string[];
+
     email: string;
     phoneNumber?: string;
     fcmToken?: string;
+
     accountStatus: AccountStatus;
     emailVerified: boolean;
     accountVerified: boolean;
     profileCompleted: boolean;
+
     religiousBelief?: ReligiousBelief;
     zodiac?: ZodiacSign;
     languages?: string[];
     vibes?: string[];
+
     meetupFrequency?: string;
+
     blockedUserIds?: string[];
     archivedChatIds?: string[];
+
+    // Discovery
+    useCustomLocation?: boolean;
+    customLocationCountryCode?: string;
+    customLocationStateCode?: string;
+    customLocationCity?: string;
+    customLocationLatitude?: string;
+    customLocationLongitude?: string;
+    discoveryRadius?: string;
+
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }
@@ -42,8 +60,8 @@ export interface User {
 export type UserLocation = {
     id: string;
     userId: string;
-    latitude: number;
-    longitude: number;
+    latitude: string;
+    longitude: string;
     geohash: string;
     createdAt?: Timestamp;
     updatedAt?: Timestamp;

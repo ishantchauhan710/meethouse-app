@@ -19,10 +19,12 @@ import { getUser } from "../repository/user";
 
 interface ViewProfileScreenProps {
     id: string;
+    isBot?: boolean;
 }
 
 export default function ViewProfileScreen({
     id,
+    isBot = false
 }: ViewProfileScreenProps) {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
@@ -38,7 +40,7 @@ export default function ViewProfileScreen({
             try {
                 setLoading(true);
 
-                const result = await getUser(id);
+                const result = await getUser(id, isBot);
 
                 if (mounted) {
                     setUser(result ?? null);

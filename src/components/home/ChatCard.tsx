@@ -4,11 +4,12 @@ import { User, UserLocation } from "@/src/types/db";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Image, View } from "react-native";
+import { View } from "react-native";
 import ChatRequestBottomSheet from "../sheets/ChatRequestBottomSheet";
 import UserProfileBottomSheet from "../sheets/UserProfileBottomSheet";
 import { AppBottomSheetRef } from "../ui/AppBottomSheet";
 import Button from "../ui/Button";
+import { AppImage } from "../ui/Image";
 import Pressable from "../ui/Pressable";
 import Text from "../ui/Text";
 
@@ -40,6 +41,7 @@ export default function ChatCard({
   const authUser = useAuthStore((state) => state.authUser);
   const isMe = authUser?.uid === user.user?.id;
   const targetUserId = user.user?.id;
+  const isBot = user.user?.uid.startsWith("bot")
   const [chatId, setChatId] = useState<string | null>(null);
 
   const [chatStatus, setChatStatus] =
@@ -87,8 +89,8 @@ export default function ChatCard({
 
   function showProfile() {
     if (!targetUserId) return;
-
-    router.push(`/profile/${targetUserId}`);
+    console.log("isBot", isBot);
+    router.push(`/profile/${targetUserId}?isBot=${isBot}`);
   }
 
   function handleChat() {
@@ -106,6 +108,8 @@ export default function ChatCard({
 
     chatRequestSheetRef.current?.present();
   }
+
+  const imageUri = user?.user?.profilePictureUrl
 
   return (
     <View className="mx-4 mb-6 rounded-3xl border border-border bg-white p-6 shadow-2xl">
@@ -127,13 +131,15 @@ export default function ChatCard({
           onPress={showProfile}
           className="active:opacity-80"
         >
-          <Image
-            source={{
-              uri: user.user?.profilePictureUrl,
-            }}
-            className="h-20 w-20 rounded-2xl border border-neutral-200 bg-neutral-200"
+          <AppImage
+            source={imageUri}
+            style={{ width: 72, height: 72, borderRadius: 1000 }}
+            className="h-20 w-20 rounded-full border border-neutral-200 bg-neutral-200"
           />
         </Pressable>
+        {/* <Text>
+         {imageUri}
+        </Text> */}
 
         <View className="ml-4 flex-1">
           <View className="flex-row items-center">
