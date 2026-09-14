@@ -11,7 +11,7 @@ import { locationService } from "../services";
 import {
   LocationStatus,
 } from "../services/location";
-import { getLocationRefreshInterval, getNearbyRadius } from "../services/remoteConfig";
+import { getLocationRefreshInterval } from "../services/remoteConfig";
 import { useAuthStore } from "../store/auth";
 import { useUserStore } from "../store/user";
 import { LocationData } from "../types/app";
@@ -23,7 +23,6 @@ import { showError, showSuccess } from "../util/toast";
 export default function HomeScreen() {
 
   const LOCATION_REFRESH_INTERVAL = getLocationRefreshInterval();
-  const NEARBY_RADIUS_KM = getNearbyRadius();
 
   // User UID
   const { authUser } = useAuthStore(
@@ -64,6 +63,9 @@ export default function HomeScreen() {
   // Prevent two GPS requests simultaneously
   const updatingRef = useRef(false);
 
+
+  const NEARBY_RADIUS_KM = user?.discoveryRadius || 5; // getNearbyRadius();
+
   // Refresh location
   const refreshLiveLocation = useCallback(
     async () => {
@@ -93,7 +95,21 @@ export default function HomeScreen() {
         }
 
         // Get current location via expo Location
-        const currentLocation = await locationService.getCurrentLocation();
+        // const currentLocation = await locationService.getCurrentLocation();
+
+        // If user.customLocation is set, use that, otherwise use current location
+        const shouldUseCustomLocation = user?.useCustomLocation
+        let currentLocation: LocationData | null = null;
+        if (shouldUseCustomLocation) {
+          console.log("[Location] Using custom location:", user!.customLocationLatitude, user!.customLocationLongitude),
+            currentLocation = {
+              latitude: user!.customLocationLatitude!,
+              longitude: user!.customLocationLongitude!,
+            }
+        } else {
+          console.log("[Location] Using current location"),
+            currentLocation = await locationService.getCurrentLocation();
+        }
 
         // Update user location in Firestore
         await userLocationRepository.updateUserLocation(
@@ -128,7 +144,11 @@ export default function HomeScreen() {
         setUpdating(false);
       }
     },
-    [authUser?.uid]
+    [authUser?.uid,
+    user?.useCustomLocation,
+    user?.customLocationLatitude,
+    user?.customLocationLongitude,
+    user?.discoveryRadius]
   );
 
   // Load last saved location from Firestore, only called once

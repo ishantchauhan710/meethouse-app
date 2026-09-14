@@ -21,7 +21,7 @@ export default function DiscoverySettingsScreen() {
     const user = useUserStore(state => state.user);
 
     const [radius, setRadius] = useState(
-        parseInt(user?.discoveryRadius || "5") ?? 5,
+        user?.discoveryRadius ?? 5,
     );
 
     const [useCustomLocation, setUseCustomLocation] =
@@ -46,10 +46,10 @@ export default function DiscoverySettingsScreen() {
                 "DL",
 
             latitude:
-                user?.customLocationLatitude ?? '28.7041',
+                user?.customLocationLatitude ?? 28.7041,
 
             longitude:
-                user?.customLocationLongitude ?? '77.1025',
+                user?.customLocationLongitude ?? 77.1025,
         });
 
     return (
@@ -147,11 +147,9 @@ export default function DiscoverySettingsScreen() {
                                         customLocationCity:
                                             newLocation.city,
 
-                                        customLocationLatitude:
-                                            newLocation.latitude,
+                                        customLocationLatitude: parseFloat(newLocation.latitude!),
 
-                                        customLocationLongitude:
-                                            newLocation.longitude,
+                                        customLocationLongitude: parseFloat(newLocation.longitude!),
                                     });
                                 }}
                                 maxResults={20}
@@ -194,7 +192,7 @@ export default function DiscoverySettingsScreen() {
                             if (!user?.id) return;
 
                             await userRepository.updateUser(user.id, {
-                                discoveryRadius: newRadius.toString(),
+                                discoveryRadius: newRadius,
                             });
                         }}
                         minimum={1}

@@ -49,9 +49,9 @@ export interface User {
     customLocationCountryCode?: string;
     customLocationStateCode?: string;
     customLocationCity?: string;
-    customLocationLatitude?: string;
-    customLocationLongitude?: string;
-    discoveryRadius?: string;
+    customLocationLatitude?: number;
+    customLocationLongitude?: number;
+    discoveryRadius?: number;
 
     // Privacy
     ghostMode?: boolean;

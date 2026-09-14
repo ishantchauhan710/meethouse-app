@@ -153,7 +153,7 @@ export function watchNearbyUsers(
 
     const populated = await populateUsers(nearbyLocations);
 
-    const nearbyMockUsers = getNearbyMockUsers()
+    const nearbyMockUsers = []// getNearbyMockUsers()
 
     // onChange([...nearbyMockUsers]);
     onChange([...nearbyMockUsers, ...populated]);

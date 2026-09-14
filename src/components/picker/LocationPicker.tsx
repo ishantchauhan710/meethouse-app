@@ -23,8 +23,8 @@ export type DiscoveryLocation = {
   country: string;
   countryCode: string;
   stateCode?: string;
-  latitude?: string;
-  longitude?: string;
+  latitude?: number;
+  longitude?: number;
 };
 
 type Props = {
@@ -176,9 +176,9 @@ export default function LocationPicker({
       stateCode:
         city.stateCode || undefined,
       latitude:
-        city.latitude || undefined,
+        parseFloat(city.latitude!) || undefined,
       longitude:
-        city.longitude || undefined,
+        parseFloat(city.longitude!) || undefined,
     });
 
     setSearch("");
@@ -192,9 +192,9 @@ export default function LocationPicker({
     return (
       value.city === city.name &&
       value.countryCode ===
-        city.countryCode &&
+      city.countryCode &&
       value.stateCode ===
-        (city.stateCode || undefined)
+      (city.stateCode || undefined)
     );
   };
 
@@ -327,11 +327,10 @@ export default function LocationPicker({
 
                         <View className="flex-1">
                           <Text
-                            className={`text-[15px] ${
-                              selected
+                            className={`text-[15px] ${selected
                                 ? "font-semibold"
                                 : ""
-                            } text-foreground`}
+                              } text-foreground`}
                           >
                             {city.name}
                           </Text>
