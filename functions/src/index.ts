@@ -1,20 +1,18 @@
-import { initializeApp } from "firebase-admin/app";
-import { getFirestore } from "firebase-admin/firestore";
 import { setGlobalOptions } from "firebase-functions/v2";
-import { onDocumentCreated, onDocumentUpdated } from "firebase-functions/v2/firestore";
+import {
+  onDocumentCreated,
+  onDocumentUpdated,
+} from "firebase-functions/v2/firestore";
+import { onCall } from "firebase-functions/v2/https";
 
+import { db } from "./firebase";
+import { handleBotCreation } from "./service/bot";
 import { sendNotification } from "./service/notification";
-
-import { onCall } from "firebase-functions/https";
 import { Chat, Message, User } from "./types/db";
-
-initializeApp();
 
 setGlobalOptions({
   maxInstances: 10,
 });
-
-const db = getFirestore();
 
 console.log("Cloud Functions initialized");
 
@@ -289,18 +287,9 @@ export const ensureNearbyUsers = onCall(async (request) => {
     latitude,
     longitude,
     radiusInM,
-    botsNeeded,
   } = request.data;
 
-  console.log("--------------------------------");
-  console.log("ensureNearbyUsers triggered");
-
-  console.log("Latitude:", latitude);
-  console.log("Longitude:", longitude);
-  console.log("Radius:", radiusInM);
-  console.log("Bots needed:", botsNeeded);
-
-  console.log("--------------------------------");
+  await handleBotCreation(latitude, longitude, radiusInM);
 
   return {
     success: true,
