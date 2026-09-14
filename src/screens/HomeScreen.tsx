@@ -93,8 +93,7 @@ export default function HomeScreen() {
         }
 
         // Get current location via expo Location
-        const currentLocation =
-          await locationService.getCurrentLocation();
+        const currentLocation = await locationService.getCurrentLocation();
 
         // Update user location in Firestore
         await userLocationRepository.updateUserLocation(

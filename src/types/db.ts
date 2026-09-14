@@ -64,8 +64,8 @@ export interface User {
 export type UserLocation = {
     id: string;
     userId: string;
-    latitude: string;
-    longitude: string;
+    latitude: number;
+    longitude: number;
     geohash: string;
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
