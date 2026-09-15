@@ -5,6 +5,7 @@ import { View } from "react-native";
 
 import { User } from "@/src/types/db";
 
+import { router } from "expo-router";
 import { ScrollView } from "react-native-gesture-handler";
 import { MEETUP_FREQUENCY_OPTIONS } from "../components/sheets/MeetupFrequencyBottomSheet";
 import { RELIGIOUS_BELIEF_OPTIONS } from "../components/sheets/ReligiousBeliefs";
@@ -225,22 +226,43 @@ export default function ViewProfileScreen({
 
                     {/* Occupation */}
 
-                    {!!user.occupation && (
-                        <HStack
-                            align="center"
-                            className="gap-2"
+                    <View className="flex-row items-center">
+                        {!!user.occupation && (
+                            <HStack
+                                align="center"
+                                className="gap-2"
+                            >
+                                <Ionicons
+                                    name="briefcase-outline"
+                                    size={17}
+                                    className="text-muted-foreground"
+                                />
+
+                                <Text className="text-[15px] text-muted-foreground">
+                                    {String(user.occupation)}
+                                </Text>
+                            </HStack>
+                        )}
+
+
+                        {/* Vibe */}
+                        <Pressable
+                            onPress={() => {
+                                router.push(`/rate-profile/${user.id}?displayName=${user.displayName}`);
+                            }}
+                            className="ml-auto flex-row items-center gap-1 rounded-full border border-border bg-card px-3 py-2 active:opacity-70"
                         >
                             <Ionicons
-                                name="briefcase-outline"
-                                size={17}
-                                className="text-muted-foreground"
+                                name="sparkles-outline"
+                                size={15}
+                                className="text-primary"
                             />
 
-                            <Text className="text-[15px] text-muted-foreground">
-                                {String(user.occupation)}
+                            <Text className="text-sm font-semibold">
+                                {user.rating}
                             </Text>
-                        </HStack>
-                    )}
+                        </Pressable>
+                    </View>
 
                     {/* Verification */}
 

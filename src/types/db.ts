@@ -60,6 +60,15 @@ export interface User {
     // Others
     isBot?: boolean;
 
+    // Ratings
+    criteria1Rating: number;
+    criteria2Rating: number;
+    criteria3Rating: number;
+    criteria4Rating: number;
+    criteria5Rating: number;
+    rating: number;
+    ratingsReceived: number;
+
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }
@@ -147,4 +156,17 @@ export interface ProfileVisit {
 
     firstVisitedAt?: Timestamp;
     lastVisitedAt?: Timestamp;
+}
+
+export interface ProfileRating {
+    id: string;
+    criteria1: number;
+    criteria2: number;
+    criteria3: number;
+    criteria4: number;
+    criteria5: number;
+    givenBy: string;
+    givenTo: string;
+    createdAt?: Timestamp;
+    updatedAt?: Timestamp;
 }
