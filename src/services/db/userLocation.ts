@@ -155,63 +155,106 @@ export function watchNearbyUsers(
       });
     });
 
-    const nearbyLocations = [...merged.values()].map((location) => {
-      const distanceInM =
-        distanceBetween(
-          [currentLatitude, currentLongitude],
-          [location.latitude, location.longitude]
-        ) * 1000;
+    const nearbyLocations = [...merged.values()].map(
+      (location) => {
+        const distanceInM =
+          distanceBetween(
+            [currentLatitude, currentLongitude],
+            [location.latitude, location.longitude]
+          ) * 1000;
 
-      return {
-        ...location,
-        distanceInM,
-      };
-    });
+        return {
+          ...location,
+          distanceInM,
+        };
+      }
+    );
 
-    const populated = await populateUsers(nearbyLocations);
+    const populated = await populateUsers(
+      nearbyLocations
+    );
 
-    const targetCount = Math.ceil(radiusInM / 1000);
+    // Exclude users with Ghost Mode enabled
+    const visibleUsers = populated.filter(
+      (location) => !location.user?.ghostMode
+    );
 
+    const targetCount = Math.ceil(
+      radiusInM / 1000
+    );
 
-    console.log("populated.length", populated.length);
-    console.log("targetCount", targetCount);
+    console.log(
+      "populated.length",
+      populated.length
+    );
 
-    if (populated.length < targetCount) {
+    console.log(
+      "visibleUsers.length",
+      visibleUsers.length
+    );
+
+    console.log(
+      "targetCount",
+      targetCount
+    );
+
+    if (visibleUsers.length < targetCount) {
       console.log("ensureNearbyUsers");
-      ensureNearbyUsers(currentLatitude, currentLongitude, radiusInM);
+
+      ensureNearbyUsers(
+        currentLatitude,
+        currentLongitude,
+        radiusInM
+      );
     }
 
-    onChange(populated);
+    onChange(visibleUsers);
   };
 
   const unsubscribes = bounds.map(
     ([start, end], index) =>
       onSnapshot(
         query(
-          collection(db, USER_LOCATIONS_COLLECTION),
+          collection(
+            db,
+            USER_LOCATIONS_COLLECTION
+          ),
           orderBy("geohash"),
           startAt(start),
           endAt(end)
         ),
         async (snapshot) => {
-          const locations = queryResults[index];
+          const locations =
+            queryResults[index];
 
           locations.clear();
 
           snapshot.forEach((doc) => {
-            const location = doc.data() as UserLocation;
+            const location =
+              doc.data() as UserLocation;
 
             const distanceInM =
               distanceBetween(
-                [currentLatitude, currentLongitude],
-                [location.latitude, location.longitude]
+                [
+                  currentLatitude,
+                  currentLongitude,
+                ],
+                [
+                  location.latitude,
+                  location.longitude,
+                ]
               ) * 1000;
 
             if (distanceInM <= radiusInM) {
-              locations.set(location.userId, {
-                ...location,
-                distance: distanceInM.toFixed(0).toString(),
-              });
+              locations.set(
+                location.userId,
+                {
+                  ...location,
+                  distance:
+                    distanceInM
+                      .toFixed(0),
+                }
+              );
             }
           });
 
@@ -221,7 +264,9 @@ export function watchNearbyUsers(
   );
 
   return () => {
-    unsubscribes.forEach((unsubscribe) => unsubscribe());
+    unsubscribes.forEach(
+      (unsubscribe) => unsubscribe()
+    );
   };
 }
 
