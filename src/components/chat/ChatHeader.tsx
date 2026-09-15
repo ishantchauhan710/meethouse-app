@@ -129,6 +129,20 @@ export default function ChatHeader({
                         />
                     </Pressable>
 
+                    {/* Call Icon */}
+                    <Pressable
+                        onPress={() => {
+                            router.push('/room/123')
+                        }}
+                        className="ml-2 h-10 w-10 items-center justify-center rounded-full active:bg-neutral-100"
+                    >
+                        <Ionicons
+                            name="call-outline"
+                            size={24}
+                            color="#262626"
+                        />
+                    </Pressable>
+
                     {/* More */}
                     <Pressable
                         onPress={() => {
