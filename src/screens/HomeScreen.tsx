@@ -5,6 +5,7 @@ import { View } from "react-native";
 import ChatCard from "../components/home/ChatCard";
 import InitialLocationLoader from "../components/home/InitialLocationLoader";
 import NearbyUsersHeader from "../components/home/NearbyUsersHeader";
+import LocationPermissionSheet from "../components/sheets/LocationPermissionSheet";
 import Map from "../components/ui/Map";
 import { chatRequestRepository, userLocationRepository } from "../repository";
 import { locationService } from "../services";
@@ -428,10 +429,12 @@ export default function HomeScreen() {
   return (
     <View className="flex-1">
 
-      {/* <LocationPermissionSheet
-        onAllow={() => { }}
-        alwaysOpen={true}
-      /> */}
+      <LocationPermissionSheet
+        onAllow={() => {
+
+        }}
+        alwaysOpen={!(locationStatus?.success)}
+      />
 
       {/* MAP */}
       <Map

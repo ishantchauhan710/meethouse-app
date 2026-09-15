@@ -3,12 +3,12 @@ import { router } from "expo-router";
 import React from "react";
 import {
     ScrollView,
-    View
+    View,
 } from "react-native";
+import LoaderKitView from "react-native-loader-kit";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "@/src/providers/ThemeProvider";
-import { Swing } from 'react-native-animated-spinkit';
 import Pressable from "./Pressable";
 import Text from "./Text";
 
@@ -20,6 +20,7 @@ interface AppScreenProps {
     scrollable?: boolean;
     showHeader?: boolean;
     goBackPress?: () => void;
+    backdropBackgroundColor?: string
 
     // Header
     headerTitle?: string;
@@ -34,6 +35,7 @@ export default function AppScreen({
     padding = true,
     scrollable = false,
     showHeader = true,
+    backdropBackgroundColor = "rgba(0, 0, 0, 0.25)",
     goBackPress,
     headerTitle,
     headerRight,
@@ -104,7 +106,7 @@ export default function AppScreen({
                         </View>
 
                         {/* Title */}
-                        <View className="flex-1 items-center ">
+                        <View className="flex-1 items-center">
                             {headerTitle && (
                                 <Text className="text-[17px] font-bold text-foreground">
                                     {headerTitle}
@@ -128,11 +130,15 @@ export default function AppScreen({
                 <View
                     className="absolute inset-0 items-center justify-center"
                     style={{
-                        backgroundColor: "rgba(0,0,0,0.25)",
+                        backgroundColor: backdropBackgroundColor
                     }}
                 >
-                    <Swing size={48} color={theme.primary} />
-
+                    <LoaderKitView
+                        style={{ width: 50, height: 50 }}
+                        name={'BallSpinFadeLoader'}
+                        animationSpeedMultiplier={1.0} // speed up/slow down animation, default: 1.0, larger is faster
+                        color={theme.primary} // Optional: color can be: 'red', 'green',... or '#ddd', '#ffffff',...
+                    />
                 </View>
             )}
         </View>

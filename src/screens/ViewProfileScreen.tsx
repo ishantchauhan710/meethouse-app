@@ -143,6 +143,7 @@ export default function ViewProfileScreen({
 
         openImagePreview(reorderedPhotos);
     };
+    
 
     if (!user) {
         return (
@@ -152,6 +153,7 @@ export default function ViewProfileScreen({
                 headerTitle="Profile"
                 padding
                 loading={loading}
+                backdropBackgroundColor="rgba(255,255,255,1)"
             >
                 <View className="flex-1 items-center justify-center">
                     <Ionicons
