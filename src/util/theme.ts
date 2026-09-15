@@ -23,9 +23,9 @@ export const lightTheme = {
   input: "#F4F4F7",
 
   /* States */
-  success: "#22C55E",
-  warning: "#F59E0B",
-  danger: "#EF4444",
+success: "#16A34A",
+warning: "#D97706",
+danger: "#DC2626",
 
   /* Dating */
   online: "#34C759",

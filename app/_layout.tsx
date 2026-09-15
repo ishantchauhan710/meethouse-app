@@ -73,6 +73,7 @@ function AppContent() {
               <Toast
                 config={toastConfig}
                 position="bottom"
+                visibilityTime={99999999999}
               />
             </ImagePreviewProvider>
           </SafeAreaView>

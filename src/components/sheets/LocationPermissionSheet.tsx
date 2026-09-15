@@ -64,7 +64,8 @@ const LocationPermissionSheet = forwardRef<AppBottomSheetRef, Props>(
                             />
 
                             <Text className="flex-1 text-base">
-                                Discover people within approximately 500 meters.
+                                We protect your privacy so these are not precise locations
+
                             </Text>
                         </HStack>
 
@@ -76,7 +77,7 @@ const LocationPermissionSheet = forwardRef<AppBottomSheetRef, Props>(
                             />
 
                             <Text className="flex-1 text-base">
-                                Your precise location is never visible to other users.
+                                Discover people within 5 Km.
                             </Text>
                         </HStack>
 

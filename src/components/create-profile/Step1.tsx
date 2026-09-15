@@ -1,3 +1,5 @@
+import { isAtLeast18 } from "@/src/util/date";
+import { showError } from "@/src/util/toast";
 import DatePicker from "../ui/DatePicker";
 import SectionHeader from "../ui/SectionHeader";
 import { VStack } from "../ui/Stack";
@@ -53,6 +55,10 @@ export default function Step1({
     }
 
     function handleDobChange(date: Date) {
+        if (!isAtLeast18(date)) {
+            showError("You must be at least 18 years old.");
+            return;
+        }
         setDob(date);
         setAge(String(calculateAge(date)));
     }

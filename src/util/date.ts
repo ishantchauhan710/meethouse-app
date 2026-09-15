@@ -142,3 +142,20 @@ export function formatLastSeen(lastSeen?: number | null): string {
     const years = Math.floor(days / 365);
     return `${years} year${years > 1 ? "s" : ""} ago`;
 }
+
+export function isAtLeast18(dob: Date | FirebaseFirestore.Timestamp): boolean {
+    const date = dob instanceof Date ? dob : dob.toDate();
+    const today = new Date();
+
+    let age = today.getFullYear() - date.getFullYear();
+
+    if (
+        today.getMonth() < date.getMonth() ||
+        (today.getMonth() === date.getMonth() &&
+            today.getDate() < date.getDate())
+    ) {
+        age--;
+    }
+
+    return age >= 18;
+}

@@ -44,17 +44,17 @@ const LiveLocationSheet = forwardRef<AppBottomSheetRef, Props>(
                             /> */}
                             <Image 
                             source={require("@/assets/images/icon.png")}
-                                style={{ width: 56, height: 56 }}
+                                style={{ width: 64, height: 64 }}
                             />
                         </View>
 
                         <Text className="text-center text-2xl font-semibold">
-                            Let's Meet
+                            Meethouse
                         </Text>
 
-                        <Text className="text-center text-base text-neutral-500">
+                        {/* <Text className="text-center text-base text-neutral-500">
                             Open a shared map to see each other's live location while you're both viewing it.
-                        </Text>
+                        </Text> */}
                     </VStack>
 
                     <VStack gap="md">
@@ -96,7 +96,7 @@ const LiveLocationSheet = forwardRef<AppBottomSheetRef, Props>(
                     </VStack>
 
                     <Button onPress={handleOpen}>
-                        Open Live Map
+                        Let's Meet
                     </Button>
                 </VStack>
             </AppBottomSheet>

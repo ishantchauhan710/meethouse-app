@@ -46,7 +46,7 @@ export default function AuthScreen() {
           className="items-center -mt-4"
         >
           <Text className="text-center text-4xl font-bold tracking-tight text-white">
-            MeetHouse
+            Meethouse
           </Text>
 
           <Text className="max-w-[320px] text-center text-base leading-7 text-white/90">

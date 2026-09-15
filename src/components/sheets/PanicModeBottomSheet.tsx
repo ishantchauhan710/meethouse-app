@@ -115,13 +115,13 @@ export default function PanicModeBottomSheet({
                 </HStack>
             </View>
 
-            {/* Call 100 */}
+            {/* Call 102 */}
             <Button
                 startIcon="call-outline"
                 onPress={callEmergency}
                 className="bg-red-600"
             >
-                Call 100
+                Call 1091 (Women Helpline)
             </Button>
 
             {/* Nearby */}

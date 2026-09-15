@@ -31,6 +31,8 @@ import TextField from "../components/ui/TextField";
 import { useImagePreview } from "../providers/ImageViewProvider";
 import { userRepository } from "../repository";
 import { deleteProfilePhoto, uploadProfilePhoto, uploadProfilePhotos } from "../services/db/storage";
+import { isAtLeast18 } from "../util/date";
+import { showInfo } from "../util/toast";
 
 function Section({
     title,
@@ -190,6 +192,12 @@ export default function EditProfileScreen() {
     }
 
     function handleDobChange(date: Date) {
+
+        if(!isAtLeast18(date)) {
+            showInfo("You must be at least 18 years old.");
+            return;
+        }
+
         setDob(date);
         setAge(String(calculateAge(date)));
     }

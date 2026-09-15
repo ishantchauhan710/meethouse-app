@@ -160,12 +160,6 @@ export default function ProfileScreen() {
             title: "Connections & Privacy",
             items: [
                 {
-                    icon: "ban-outline",
-                    title: "Block List",
-                    subtitle: "Manage people you've blocked.",
-                    onPress: openBlockList,
-                },
-                {
                     icon: "lock-closed-outline",
                     title: "Privacy Controls",
                     subtitle: "Control who can discover you.",
@@ -176,7 +170,14 @@ export default function ProfileScreen() {
                     title: "Discovery Filters",
                     subtitle: "Choose who you want to discover.",
                     onPress: openFilters,
-                }
+                },
+
+                {
+                    icon: "ban-outline",
+                    title: "Block List",
+                    subtitle: "Manage people you've blocked.",
+                    onPress: openBlockList,
+                },
             ],
         },
         {

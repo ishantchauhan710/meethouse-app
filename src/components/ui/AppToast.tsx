@@ -7,7 +7,7 @@ export const toastConfig = {
       {...props}
       style={{
         borderLeftWidth: 0,
-        borderRadius: 14,
+        borderRadius: 280,
         marginHorizontal: 16,
         backgroundColor: lightTheme.success,
       }}
@@ -32,7 +32,7 @@ export const toastConfig = {
       {...props}
       style={{
         borderLeftWidth: 0,
-        borderRadius: 14,
+        borderRadius: 280,
         marginHorizontal: 16,
         backgroundColor: lightTheme.danger,
       }}
@@ -57,7 +57,7 @@ export const toastConfig = {
       {...props}
       style={{
         borderLeftWidth: 0,
-        borderRadius: 14,
+        borderRadius: 280,
         marginHorizontal: 16,
         backgroundColor: lightTheme.primary,
       }}

@@ -1,6 +1,6 @@
 export const WELCOME_CAROUSEL_DATA = [
   {
-    title: "MeetHouse",
+    title: "Meethouse",
     subtitle:
       "Meet new people nearby for real conversations and real meetups.",
   },

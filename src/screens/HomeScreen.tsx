@@ -428,6 +428,11 @@ export default function HomeScreen() {
   return (
     <View className="flex-1">
 
+      {/* <LocationPermissionSheet
+        onAllow={() => { }}
+        alwaysOpen={true}
+      /> */}
+
       {/* MAP */}
       <Map
         region={region}
