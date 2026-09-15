@@ -2,7 +2,10 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import * as StoreReview from "expo-store-review";
+import { useRef } from "react";
 import { Text as NativeText, View } from "react-native";
+import PanicModeBottomSheet from "../components/sheets/PanicModeBottomSheet";
+import { AppBottomSheetRef } from "../components/ui/AppBottomSheet";
 import AppScreen from "../components/ui/AppScreen";
 import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
@@ -133,6 +136,8 @@ export default function ProfileScreen() {
         }
     }
 
+    const panicModeRef = useRef<AppBottomSheetRef>(null);
+
     const settings: SettingsSection[] = [
         {
             title: "Profile",
@@ -183,6 +188,15 @@ export default function ProfileScreen() {
                     title: "Delete Account",
                     subtitle: "Permanently delete your account.",
                     onPress: () => { },
+                },
+                // Panic Mode
+                {
+                    icon: "alert-circle-outline",
+                    title: "Panic Mode",
+                    subtitle: "Find a safe place to hide.",
+                    onPress: () => {
+                        panicModeRef.current?.present();
+                    },
                 },
                 {
                     icon: "heart-outline",
@@ -353,6 +367,11 @@ export default function ProfileScreen() {
                     Your privacy and safety matter
                 </Text>
             </VStack>
+
+            <PanicModeBottomSheet
+                sheetRef={panicModeRef}
+            />
+
         </AppScreen>
     );
 }
