@@ -138,3 +138,13 @@ export interface Message {
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }
+
+export interface ProfileVisit {
+    id: string;
+
+    visitorId: string;
+    profileOwnerId: string;
+
+    firstVisitedAt?: Timestamp;
+    lastVisitedAt?: Timestamp;
+}

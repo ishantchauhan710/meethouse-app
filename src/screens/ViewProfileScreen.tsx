@@ -42,7 +42,7 @@ export default function ViewProfileScreen({
             try {
                 setUserLoading(true);
 
-                const result = await getUser(id);
+                const result = await getUser(id, true);
 
                 if (mounted) {
                     setUser(result ?? null);

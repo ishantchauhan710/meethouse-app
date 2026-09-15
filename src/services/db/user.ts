@@ -16,6 +16,7 @@ import {
 
 import { useUserStore } from "@/src/store/user";
 import { getAuth } from "@react-native-firebase/auth";
+import { profileVisitService } from "..";
 import { User } from "../../types/db";
 
 const db = getFirestore();
@@ -27,10 +28,16 @@ const userCache = new Map<string, User>();
 
 export async function getUser(
   id: string,
+  notify?: boolean
 ): Promise<User | null> {
 
   console.log("getUser", id);
-  
+
+  if (notify) {
+    console.log("getUser - notify");
+    await profileVisitService.createProfileVisit(id);
+  }
+
   const cached = userCache.get(id);
   if (cached) {
     return cached;
