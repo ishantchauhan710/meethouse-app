@@ -8,27 +8,39 @@
     "scheme": "meethouseapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.meethouse.app",
-      "googleServicesFile": "./GoogleService-Info.plist"
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Meethouse needs microphone access for voice rooms."
+      }
     },
+
     "android": {
       "package": "com.meethouse.app",
       "googleServicesFile": "./google-services.json",
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
       "softwareKeyboardLayoutMode": "resize",
+
+      "permissions": [
+        "android.permission.RECORD_AUDIO"
+      ],
+
       "config": {
         "googleMaps": {
-          "apiKey": "AIzaSyDH_fi7KwvXhBIj9_WtFlcIf3ve5LZ_Vbk"
+          "apiKey": "YOUR_GOOGLE_MAPS_API_KEY"
         }
       }
     },
+
     "web": {
       "output": "static",
       "bundler": "metro"
     },
+
     "plugins": [
       "expo-router",
       [
@@ -48,10 +60,12 @@
       "expo-font",
       "expo-video"
     ],
+
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
     },
+
     "extra": {
       "router": {},
       "eas": {
