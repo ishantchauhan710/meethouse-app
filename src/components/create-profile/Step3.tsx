@@ -7,7 +7,6 @@ import { View } from "react-native";
 import ChipGroup from "../ui/ChipGroup";
 import SectionHeader from "../ui/SectionHeader";
 import { VStack } from "../ui/Stack";
-import Text from "../ui/Text";
 import TextField from "../ui/TextField";
 import OnboardingFooter from "./OnboardingFooter";
 
@@ -57,10 +56,8 @@ export default function Step3({
       {/* Occupation */}
       <VStack gap="md">
         <View>
-          <Text className="text-base font-semibold text-foreground">
-            What do you do?
-          </Text>
           <TextField
+            label="What do you do?"
             value={occupation || ""}
             onChangeText={setOccupation}
             placeholder="Eg. Engineer, Student, Artist"

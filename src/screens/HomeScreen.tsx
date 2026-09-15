@@ -1,6 +1,6 @@
 import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { View } from "react-native";
+import { Linking, View } from "react-native";
 
 import ChatCard from "../components/home/ChatCard";
 import InitialLocationLoader from "../components/home/InitialLocationLoader";
@@ -40,6 +40,10 @@ export default function HomeScreen() {
   // Permission status
   const [locationStatus, setLocationStatus] =
     useState<LocationStatus | null>(null);
+
+  // Location permission checked for handling location permission sheet
+  const [locationPermissionChecked, setLocationPermissionChecked] =
+    useState(false);
 
   // User location in firestore but locally created, not fetched from firestore
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
@@ -90,6 +94,7 @@ export default function HomeScreen() {
           await locationService.checkLocationPermissions();
 
         setLocationStatus(status);
+        setLocationPermissionChecked(true);
 
         if (!status.success) {
           return;
@@ -431,9 +436,13 @@ export default function HomeScreen() {
 
       <LocationPermissionSheet
         onAllow={() => {
-
+          Linking.openSettings();
         }}
-        alwaysOpen={!(locationStatus?.success)}
+        alwaysOpen={
+          locationPermissionChecked &&
+          !updating &&
+          !locationStatus?.success
+        }
       />
 
       {/* MAP */}

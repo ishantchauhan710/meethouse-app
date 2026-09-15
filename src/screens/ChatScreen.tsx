@@ -23,8 +23,10 @@ export default function ChatScreen() {
         state => state.chats
     );
 
+    const EMPTY_ARRAY: string[] = [];
+    
     const archivedChatIds = useUserStore(
-        state => state.user?.archivedChatIds ?? []
+        state => state.user?.archivedChatIds ?? EMPTY_ARRAY
     );
 
     console.log("ARCHIVED CHATS", archivedChatIds);
@@ -77,7 +79,7 @@ export default function ChatScreen() {
                 }
                 time={item.lastMessageAt}
                 unread={unread}
-                online={user.online}
+                // online={user.online}
                 onPress={() =>
                     router.push({
                         pathname: "/messages/[chatId]",
