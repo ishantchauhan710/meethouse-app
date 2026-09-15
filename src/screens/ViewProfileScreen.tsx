@@ -11,6 +11,7 @@ import { RELIGIOUS_BELIEF_OPTIONS } from "../components/sheets/ReligiousBeliefs"
 import { ZODIAC_OPTIONS } from "../components/sheets/ZodiacPickerBottomSheet";
 import AppScreen from "../components/ui/AppScreen";
 import Chip from "../components/ui/Chip";
+import { AppImage } from "../components/ui/Image";
 import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
@@ -25,7 +26,10 @@ export default function ViewProfileScreen({
     id,
 }: ViewProfileScreenProps) {
     const [user, setUser] = useState<User | null>(null);
-    const [loading, setLoading] = useState(true);
+    const [userLoading, setUserLoading] = useState(true);
+    const [photosLoading, setPhotosLoading] = useState(true);
+
+    const loading = userLoading || photosLoading;
 
     const { openImagePreview } = useImagePreview();
 
@@ -36,7 +40,7 @@ export default function ViewProfileScreen({
 
         async function fetchUser() {
             try {
-                setLoading(true);
+                setUserLoading(true);
 
                 const result = await getUser(id);
 
@@ -51,7 +55,7 @@ export default function ViewProfileScreen({
                 }
             } finally {
                 if (mounted) {
-                    setLoading(false);
+                    setUserLoading(false);
                 }
             }
         }
@@ -63,27 +67,80 @@ export default function ViewProfileScreen({
         };
     }, [id]);
 
-    const photos = useMemo(
+    const [validPhotos, setValidPhotos] = useState<string[]>([]);
+
+    const photos = useMemo<string[]>(
         () =>
             [
                 user?.profilePictureUrl,
                 ...(user?.profilePictureUrls ?? []),
             ].filter(
-                (url, index, array) =>
+                (url, index, array): url is string =>
                     !!url && array.indexOf(url) === index
             ),
         [user]
     );
 
-    const openPhotos = (index: number) => {
-        if (!photos.length) return;
+    useEffect(() => {
+        let cancelled = false;
 
-        // Provider currently starts at imageIndex 0.
-        // Pass reordered photos so the tapped image opens first.
-        openImagePreview([
-            ...photos.slice(index),
-            ...photos.slice(0, index),
-        ]);
+        const validatePhotos = async () => {
+            setPhotosLoading(true);
+
+            if (!photos.length) {
+                if (!cancelled) {
+                    setValidPhotos([]);
+                    setPhotosLoading(false);
+                }
+                return;
+            }
+
+            try {
+                const results = await Promise.all(
+                    photos.map(async (url) => {
+                        try {
+                            const success = await Image.prefetch(
+                                url,
+                                "memory-disk"
+                            );
+
+                            return success ? url : null;
+                        } catch {
+                            return null;
+                        }
+                    })
+                );
+
+                if (!cancelled) {
+                    setValidPhotos(
+                        results.filter(
+                            (url): url is string => url !== null
+                        )
+                    );
+                }
+            } finally {
+                if (!cancelled) {
+                    setPhotosLoading(false);
+                }
+            }
+        };
+
+        validatePhotos();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [photos]);
+
+    const openPhotos = (index: number) => {
+        if (validPhotos.length === 0) return;
+
+        const reorderedPhotos = [
+            ...validPhotos.slice(index),
+            ...validPhotos.slice(0, index),
+        ];
+
+        openImagePreview(reorderedPhotos);
     };
 
     if (!user) {
@@ -128,9 +185,9 @@ export default function ViewProfileScreen({
                     PHOTO GALLERY
                 ═══════════════════════════════════════ */}
 
-                {photos.length > 0 && (
+                {(
                     <PhotoGallery
-                        photos={photos}
+                        photos={validPhotos}
                         onPress={openPhotos}
                     />
                 )}
@@ -397,10 +454,8 @@ function PhotoGallery({
                 onPress={() => onPress(0)}
                 className="overflow-hidden"
             >
-                <Image
-                    source={{ uri: photos[0] }}
-                    contentFit="cover"
-                    cachePolicy="memory-disk"
+                <AppImage
+                    source={photos[0]}
                     style={{
                         width: "100%",
                         height: 460,
@@ -420,7 +475,7 @@ function PhotoGallery({
                 onPress={() => onPress(0)}
                 className="flex-1 overflow-hidden"
             >
-                <Image
+                <AppImage
                     source={{ uri: photos[0] }}
                     contentFit="cover"
                     cachePolicy="memory-disk"
