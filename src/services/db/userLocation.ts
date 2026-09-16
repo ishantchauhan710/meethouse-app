@@ -24,8 +24,7 @@ import {
 
 const app = getApp();
 
-getFunctions(app, "asia-south2")
-
+const functions = getFunctions(app, "asia-south2")
 
 
 import { userRepository } from "@/src/repository";

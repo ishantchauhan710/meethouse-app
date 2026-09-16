@@ -102,8 +102,8 @@ export default function RoomScreen() {
                         <View className="flex-row items-center rounded-full bg-muted/70 px-3.5 py-2">
                             <View
                                 className={`mr-2 h-2 w-2 rounded-full ${joined
-                                        ? "bg-green-500"
-                                        : "bg-amber-500"
+                                    ? "bg-green-500"
+                                    : "bg-amber-500"
                                     }`}
                             />
 
@@ -166,10 +166,10 @@ export default function RoomScreen() {
                                 {remoteUid && (
                                     <View
                                         className={`absolute bottom-1 right-1 h-9 w-9 items-center justify-center rounded-full border-[3px] border-background ${remoteMuted
-                                                ? "bg-muted"
-                                                : remoteSpeaking
-                                                    ? "bg-primary"
-                                                    : "bg-green-500"
+                                            ? "bg-muted"
+                                            : remoteSpeaking
+                                                ? "bg-primary"
+                                                : "bg-green-500"
                                             }`}
                                     >
                                         <MaterialCommunityIcons
@@ -199,10 +199,10 @@ export default function RoomScreen() {
 
                             <Text
                                 className={`mt-1 text-sm font-medium ${remoteMuted
-                                        ? "text-muted-foreground"
-                                        : remoteSpeaking
-                                            ? "text-primary"
-                                            : "text-muted-foreground"
+                                    ? "text-muted-foreground"
+                                    : remoteSpeaking
+                                        ? "text-primary"
+                                        : "text-muted-foreground"
                                     }`}
                             >
                                 {!remoteUid
@@ -220,10 +220,10 @@ export default function RoomScreen() {
                                 <View className="mt-4 flex-row items-center">
                                     <View
                                         className={`mr-2 h-1.5 w-1.5 rounded-full ${remoteMuted
-                                                ? "bg-muted-foreground"
-                                                : remoteSpeaking
-                                                    ? "bg-primary"
-                                                    : "bg-green-500"
+                                            ? "bg-muted-foreground"
+                                            : remoteSpeaking
+                                                ? "bg-primary"
+                                                : "bg-green-500"
                                             }`}
                                     />
 
@@ -281,10 +281,10 @@ export default function RoomScreen() {
 
                                 <View
                                     className={`absolute bottom-0 right-0 h-8 w-8 items-center justify-center rounded-full border-[3px] border-background ${muted
-                                            ? "bg-foreground"
-                                            : localSpeaking
-                                                ? "bg-primary"
-                                                : "bg-muted"
+                                        ? "bg-foreground"
+                                        : localSpeaking
+                                            ? "bg-primary"
+                                            : "bg-muted"
                                         }`}
                                 >
                                     <MaterialCommunityIcons
@@ -314,9 +314,9 @@ export default function RoomScreen() {
 
                             <Text
                                 className={`mt-1 text-xs font-medium ${localSpeaking &&
-                                        !muted
-                                        ? "text-primary"
-                                        : "text-muted-foreground"
+                                    !muted
+                                    ? "text-primary"
+                                    : "text-muted-foreground"
                                     }`}
                             >
                                 {muted
@@ -343,8 +343,8 @@ export default function RoomScreen() {
                                 onPress={toggleMute}
                                 disabled={!joined}
                                 className={`h-14 w-14 items-center justify-center rounded-full ${muted
-                                        ? "bg-foreground"
-                                        : "bg-muted"
+                                    ? "bg-foreground"
+                                    : "bg-muted"
                                     } ${!joined
                                         ? "opacity-40"
                                         : ""
@@ -373,8 +373,8 @@ export default function RoomScreen() {
                                 onPress={toggleSpeaker}
                                 disabled={!joined}
                                 className={`h-14 w-14 items-center justify-center rounded-full ${speakerOn
-                                        ? "bg-primary"
-                                        : "bg-muted"
+                                    ? "bg-primary"
+                                    : "bg-muted"
                                     } ${!joined
                                         ? "opacity-40"
                                         : ""
