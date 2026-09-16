@@ -13,7 +13,7 @@ import {
   startAt,
 } from "@react-native-firebase/firestore";
 
-import { connectFunctionsEmulator, getFunctions, httpsCallable } from "@react-native-firebase/functions";
+import { getFunctions, httpsCallable } from "@react-native-firebase/functions";
 
 import {
   distanceBetween,
@@ -26,13 +26,13 @@ const app = getApp();
 
 const functions = getFunctions(app);
 
-if (__DEV__) {
-  connectFunctionsEmulator(
-    functions,
-    "10.0.2.2",
-    5001
-  );
-}
+// if (__DEV__) {
+//   connectFunctionsEmulator(
+//     functions,
+//     "10.0.2.2",
+//     5001
+//   );
+// }
 
 
 import { userRepository } from "@/src/repository";

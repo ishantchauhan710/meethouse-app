@@ -9,6 +9,7 @@ import Pressable from "@/src/components/ui/Pressable";
 import { VStack } from "@/src/components/ui/Stack";
 import Text from "@/src/components/ui/Text";
 import { useVoiceRoom } from "@/src/hooks/useVoiceRoom";
+import { useChatStore } from "../store/chat";
 import { useUserStore } from "../store/user";
 
 export default function RoomScreen() {
@@ -31,7 +32,6 @@ export default function RoomScreen() {
         speakerOn,
     } = useVoiceRoom({
         channelName: roomId,
-        token: process.env.EXPO_PUBLIC_AGORA_TOKEN!,
     });
 
     /*
@@ -45,19 +45,11 @@ export default function RoomScreen() {
         };
     }, [roomId]);
 
-    const currentUser =
-        useUserStore.getState().user;
+    const currentUser = useUserStore.getState().user;
+    const chats = useChatStore(state => state.chats);
 
-    /*
-     * TODO:
-     * Replace this with the actual other user's
-     * profile data from your chat.
-     */
-    const otherUser = {
-        name: "Sarah",
-        profilePictureUrl:
-            "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400",
-    };
+    const chat = chats.find(c => c.id === roomId) ?? null;
+    const otherUser = chat?.otherUser;
 
     async function handleLeave() {
         await leaveRoom();
@@ -109,11 +101,10 @@ export default function RoomScreen() {
                     >
                         <View className="flex-row items-center rounded-full bg-muted/70 px-3.5 py-2">
                             <View
-                                className={`mr-2 h-2 w-2 rounded-full ${
-                                    joined
+                                className={`mr-2 h-2 w-2 rounded-full ${joined
                                         ? "bg-green-500"
                                         : "bg-amber-500"
-                                }`}
+                                    }`}
                             />
 
                             <Text className="text-xs font-semibold tracking-wide text-muted-foreground">
@@ -160,7 +151,7 @@ export default function RoomScreen() {
                                 <View className="h-36 w-36 overflow-hidden rounded-full border-4 border-background">
                                     <Image
                                         source={{
-                                            uri: otherUser.profilePictureUrl,
+                                            uri: otherUser?.profilePictureUrl,
                                         }}
                                         contentFit="cover"
                                         style={{
@@ -174,13 +165,12 @@ export default function RoomScreen() {
 
                                 {remoteUid && (
                                     <View
-                                        className={`absolute bottom-1 right-1 h-9 w-9 items-center justify-center rounded-full border-[3px] border-background ${
-                                            remoteMuted
+                                        className={`absolute bottom-1 right-1 h-9 w-9 items-center justify-center rounded-full border-[3px] border-background ${remoteMuted
                                                 ? "bg-muted"
                                                 : remoteSpeaking
                                                     ? "bg-primary"
                                                     : "bg-green-500"
-                                        }`}
+                                            }`}
                                     >
                                         <MaterialCommunityIcons
                                             name={
@@ -202,26 +192,25 @@ export default function RoomScreen() {
                             {/* Remote name */}
 
                             <Text className="mt-4 text-xl font-bold text-foreground">
-                                {otherUser.name}
+                                {otherUser?.displayName}
                             </Text>
 
                             {/* Remote speaking status */}
 
                             <Text
-                                className={`mt-1 text-sm font-medium ${
-                                    remoteMuted
+                                className={`mt-1 text-sm font-medium ${remoteMuted
                                         ? "text-muted-foreground"
                                         : remoteSpeaking
                                             ? "text-primary"
                                             : "text-muted-foreground"
-                                }`}
+                                    }`}
                             >
                                 {!remoteUid
                                     ? "Not in the room yet"
                                     : remoteMuted
                                         ? "Microphone off"
                                         : remoteSpeaking
-                                            ? `${otherUser.name} is speaking`
+                                            ? `${otherUser?.displayName} is speaking`
                                             : "Microphone on"}
                             </Text>
 
@@ -230,13 +219,12 @@ export default function RoomScreen() {
                             {remoteUid && (
                                 <View className="mt-4 flex-row items-center">
                                     <View
-                                        className={`mr-2 h-1.5 w-1.5 rounded-full ${
-                                            remoteMuted
+                                        className={`mr-2 h-1.5 w-1.5 rounded-full ${remoteMuted
                                                 ? "bg-muted-foreground"
                                                 : remoteSpeaking
                                                     ? "bg-primary"
                                                     : "bg-green-500"
-                                        }`}
+                                            }`}
                                     />
 
                                     <Text className="text-xs font-medium text-muted-foreground">
@@ -292,13 +280,12 @@ export default function RoomScreen() {
                                 {/* Local microphone badge */}
 
                                 <View
-                                    className={`absolute bottom-0 right-0 h-8 w-8 items-center justify-center rounded-full border-[3px] border-background ${
-                                        muted
+                                    className={`absolute bottom-0 right-0 h-8 w-8 items-center justify-center rounded-full border-[3px] border-background ${muted
                                             ? "bg-foreground"
                                             : localSpeaking
                                                 ? "bg-primary"
                                                 : "bg-muted"
-                                    }`}
+                                        }`}
                                 >
                                     <MaterialCommunityIcons
                                         name={
@@ -309,7 +296,7 @@ export default function RoomScreen() {
                                         size={14}
                                         color={
                                             muted ||
-                                            localSpeaking
+                                                localSpeaking
                                                 ? "white"
                                                 : "currentColor"
                                         }
@@ -326,12 +313,11 @@ export default function RoomScreen() {
                             {/* Local speaking status */}
 
                             <Text
-                                className={`mt-1 text-xs font-medium ${
-                                    localSpeaking &&
-                                    !muted
+                                className={`mt-1 text-xs font-medium ${localSpeaking &&
+                                        !muted
                                         ? "text-primary"
                                         : "text-muted-foreground"
-                                }`}
+                                    }`}
                             >
                                 {muted
                                     ? "You're muted"
@@ -356,15 +342,13 @@ export default function RoomScreen() {
                             <Pressable
                                 onPress={toggleMute}
                                 disabled={!joined}
-                                className={`h-14 w-14 items-center justify-center rounded-full ${
-                                    muted
+                                className={`h-14 w-14 items-center justify-center rounded-full ${muted
                                         ? "bg-foreground"
                                         : "bg-muted"
-                                } ${
-                                    !joined
+                                    } ${!joined
                                         ? "opacity-40"
                                         : ""
-                                }`}
+                                    }`}
                             >
                                 <MaterialCommunityIcons
                                     name={
@@ -388,15 +372,13 @@ export default function RoomScreen() {
                             <Pressable
                                 onPress={toggleSpeaker}
                                 disabled={!joined}
-                                className={`h-14 w-14 items-center justify-center rounded-full ${
-                                    speakerOn
+                                className={`h-14 w-14 items-center justify-center rounded-full ${speakerOn
                                         ? "bg-primary"
                                         : "bg-muted"
-                                } ${
-                                    !joined
+                                    } ${!joined
                                         ? "opacity-40"
                                         : ""
-                                }`}
+                                    }`}
                             >
                                 <MaterialCommunityIcons
                                     name={

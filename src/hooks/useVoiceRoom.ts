@@ -9,17 +9,34 @@ import {
     RtcConnection,
 } from "react-native-agora";
 
+import { getApp } from "@react-native-firebase/app";
+import { getFunctions } from "@react-native-firebase/functions";
 import { getAgoraEngine } from "../services/agoraService";
+
 
 type Props = {
     channelName: string;
-    token: string;
 };
+
+const app = getApp();
+
+const functions = getFunctions(
+    app,
+    "asia-south2"
+);
 
 export function useVoiceRoom({
     channelName,
-    token,
 }: Props) {
+
+    // if (__DEV__) {
+    //     connectFunctionsEmulator(
+    //         functions,
+    //         "10.0.2.2",
+    //         5001
+    //     );
+    // }
+
     const engine = useRef(getAgoraEngine()).current;
 
     const [joined, setJoined] = useState(false);
@@ -303,6 +320,10 @@ export function useVoiceRoom({
 
     const joinRoom = useCallback(
         async () => {
+            // ----------------------------------
+            // Prevent duplicate joins
+            // ----------------------------------
+
             if (
                 joined ||
                 joiningRef.current
@@ -310,16 +331,21 @@ export function useVoiceRoom({
                 return;
             }
 
-            if (
-                !token ||
-                !channelName
-            ) {
+            // ----------------------------------
+            // Validate channel
+            // ----------------------------------
+
+            if (!channelName) {
                 console.error(
-                    "Agora token/channel missing"
+                    "Agora channel missing"
                 );
 
                 return;
             }
+
+            // ----------------------------------
+            // Microphone permission
+            // ----------------------------------
 
             const microphoneGranted =
                 await requestMicrophonePermission();
@@ -335,10 +361,60 @@ export function useVoiceRoom({
             joiningRef.current = true;
 
             try {
+                // ----------------------------------
+                // Get secure Agora token
+                // ----------------------------------
+
+                console.log(
+                    "Requesting Agora token..."
+                );
+
+
+                const getAgoraToken =
+                    functions.httpsCallable(
+                        "getAgoraToken"
+                    );
+
+                const result =
+                    await getAgoraToken({
+                        channelName,
+                    });
+
+                const data =
+                    result.data as {
+                        token: string;
+                        channelName: string;
+                        expiresIn: number;
+                    };
+
+                const token =
+                    data.token;
+
+                if (!token) {
+                    throw new Error(
+                        "Agora token was not returned"
+                    );
+                }
+
+                console.log(
+                    "Agora token received",
+                    {
+                        channelName,
+                        expiresIn:
+                            data.expiresIn,
+                    }
+                );
+
+                // ----------------------------------
                 // Enable audio
+                // ----------------------------------
+
                 engine.enableAudio();
 
+                // ----------------------------------
                 // Start with speaker enabled
+                // ----------------------------------
+
                 engine.setEnableSpeakerphone(
                     true
                 );
@@ -364,8 +440,13 @@ export function useVoiceRoom({
                 );
 
                 // ----------------------------------
-                // Join channel
+                // Join Agora channel
                 // ----------------------------------
+
+                console.log(
+                    "Joining Agora channel:",
+                    channelName
+                );
 
                 await engine.joinChannel(
                     token,
@@ -388,19 +469,22 @@ export function useVoiceRoom({
                             false,
                     }
                 );
-            } catch (error) {
-                joiningRef.current = false;
 
+                console.log(
+                    "Agora joinChannel called"
+                );
+            } catch (error) {
                 console.error(
                     "Failed to join Agora:",
                     error
                 );
+
+                joiningRef.current = false;
             }
         },
         [
             engine,
             joined,
-            token,
             channelName,
             requestMicrophonePermission,
         ]
