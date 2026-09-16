@@ -9,6 +9,7 @@ import { useTheme } from "../providers/ThemeProvider";
 
 import { userRepository } from "../repository";
 import { useUserStore } from "../store/user";
+import { verifyPremium } from "../util/premium";
 
 export default function PrivacySettingsScreen() {
   const theme = useTheme();
@@ -85,6 +86,9 @@ export default function PrivacySettingsScreen() {
               <Switch
                 value={ghostMode}
                 onValueChange={async value => {
+
+                  if (!verifyPremium()) return;
+
                   setGhostMode(value);
 
                   if (!user?.id) return;
@@ -132,6 +136,9 @@ export default function PrivacySettingsScreen() {
               <Switch
                 value={anonymousBrowseMode}
                 onValueChange={async value => {
+
+                  if (!verifyPremium()) return;
+
                   setAnonymousBrowseMode(value);
 
                   if (!user?.id) return;

@@ -69,6 +69,9 @@ export interface User {
     rating: number;
     ratingsReceived: number;
 
+    // Premium
+    hasPremium: boolean;
+
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }

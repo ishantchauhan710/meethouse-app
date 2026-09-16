@@ -14,6 +14,7 @@ import Text from "../components/ui/Text";
 import { useTheme } from "../providers/ThemeProvider";
 import { userRepository } from "../repository";
 import { useUserStore } from "../store/user";
+import { verifyPremium } from "../util/premium";
 
 export default function DiscoverySettingsScreen() {
     const theme = useTheme();
@@ -110,6 +111,9 @@ export default function DiscoverySettingsScreen() {
                             <Switch
                                 value={useCustomLocation}
                                 onValueChange={async value => {
+
+                                    if (!verifyPremium()) return;
+
                                     setUseCustomLocation(value);
 
                                     if (!user?.id) return;
@@ -181,10 +185,13 @@ export default function DiscoverySettingsScreen() {
                 <View className="mt-8">
                     <RadiusSlider
                         value={radius}
-                        onChange={value =>
+                        onChange={value => {
+                            if (!verifyPremium()) return;
                             setRadius(Math.round(value))
                         }
+                        }
                         onChangeComplete={async value => {
+                            if (!verifyPremium()) return;
                             const newRadius = Math.round(value);
 
                             setRadius(newRadius);

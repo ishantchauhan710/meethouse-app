@@ -20,6 +20,7 @@ type TextFieldProps = {
 
   value: string;
   onChangeText: (text: string) => void;
+  onFocus?: () => void;
 
   placeholder?: string;
   maxLength?: number;
@@ -69,7 +70,7 @@ export default function TextField({
 
   value,
   onChangeText,
-
+  onFocus,
   placeholder,
   maxLength,
   showMaxLength = false,
@@ -169,6 +170,7 @@ export default function TextField({
         <RNTextInput
           value={value}
           onChangeText={onChangeText}
+          onFocus={onFocus}
           editable={!readOnly}
           keyboardType={keyboardType}
           placeholder={placeholder}

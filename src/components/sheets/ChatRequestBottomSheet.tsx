@@ -1,5 +1,6 @@
 import { useTheme } from "@/src/providers/ThemeProvider";
 import { User } from "@/src/types/db";
+import { verifyPremium } from "@/src/util/premium";
 import { Ionicons } from "@expo/vector-icons";
 import React, {
   forwardRef,
@@ -63,7 +64,13 @@ const ChatRequestBottomSheet = forwardRef<AppBottomSheetRef, Props>(
           <TextField
             label="Include a note"
             value={message}
-            onChangeText={setMessage}
+            onFocus={() => {
+              if(!verifyPremium()) return;
+            }}
+            onChangeText={(text) => {
+              if (!verifyPremium()) return;
+                setMessage(text);
+            }}
             multiline
             numberOfLines={5}
             maxLength={200}

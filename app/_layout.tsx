@@ -11,6 +11,7 @@ import {
   Poppins_700Bold,
 } from "@expo-google-fonts/poppins";
 
+import GlobalPremiumSheet from "@/src/components/sheets/GlobalPremiumSheet";
 import InAppAlert from "@/src/components/ui/InAppAlert";
 import AppSplashScreen from "@/src/components/ui/SplashScreen";
 import ImagePreviewProvider from "@/src/providers/ImageViewProvider";
@@ -19,6 +20,7 @@ import { useFonts } from "expo-font";
 import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
+import { StatusBar } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import {
   SafeAreaProvider,
@@ -54,11 +56,11 @@ function AppContent() {
 
   return (
     <>
-      {/* <StatusBar
+      <StatusBar
         barStyle={statusBarStyle}
         backgroundColor="transparent"
         translucent
-      /> */}
+      />
 
       <AuthProvider>
         <SafeAreaProvider>
@@ -76,6 +78,8 @@ function AppContent() {
                 position="bottom"
                 visibilityTime={99999999999}
               />
+
+              <GlobalPremiumSheet />
             </ImagePreviewProvider>
           </SafeAreaView>
         </SafeAreaProvider>
