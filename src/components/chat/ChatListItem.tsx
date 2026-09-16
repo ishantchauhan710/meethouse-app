@@ -144,8 +144,8 @@ export default function ChatListItem({
 
     return (
         <Swipeable
-            renderRightActions={renderRightActions}
-            overshootRight={false}
+            // renderRightActions={renderRightActions}
+            // overshootRight={false}
         >
             {content}
         </Swipeable>
