@@ -24,15 +24,8 @@ import {
 
 const app = getApp();
 
-const functions = getFunctions(app);
+getFunctions(app, "asia-south2")
 
-// if (__DEV__) {
-//   connectFunctionsEmulator(
-//     functions,
-//     "10.0.2.2",
-//     5001
-//   );
-// }
 
 
 import { userRepository } from "@/src/repository";

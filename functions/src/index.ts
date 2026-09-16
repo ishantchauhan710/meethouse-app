@@ -323,7 +323,12 @@ export const getAgoraToken = onCall(
     // Require Firebase authentication
     // ------------------------------------------
 
-    console.log("Request:", request);
+    console.log("getAgoraToken auth:", request.auth);
+    console.log("getAgoraToken auth uid:", request.auth?.uid);
+
+    if (!request.auth) {
+      throw new Error("Authentication required");
+    }
 
     if (!request.auth) {
       throw new Error(

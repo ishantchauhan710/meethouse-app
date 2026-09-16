@@ -3,19 +3,25 @@ import {
     PermissionsAndroid,
     Platform,
 } from "react-native";
+
 import {
     ClientRoleType,
     IRtcEngineEventHandler,
-    RtcConnection,
 } from "react-native-agora";
 
 import { getApp } from "@react-native-firebase/app";
 import { getFunctions } from "@react-native-firebase/functions";
-import { getAgoraEngine } from "../services/agoraService";
 
+import { getAgoraEngine } from "../services/agoraService";
 
 type Props = {
     channelName: string;
+};
+
+type AgoraTokenResponse = {
+    token: string;
+    channelName: string;
+    expiresIn: number;
 };
 
 const app = getApp();
@@ -28,18 +34,24 @@ const functions = getFunctions(
 export function useVoiceRoom({
     channelName,
 }: Props) {
+    /*
+     * --------------------------------------------------
+     * Engine
+     * --------------------------------------------------
+     */
 
-    // if (__DEV__) {
-    //     connectFunctionsEmulator(
-    //         functions,
-    //         "10.0.2.2",
-    //         5001
-    //     );
-    // }
+    const engine = useRef(
+        getAgoraEngine()
+    ).current;
 
-    const engine = useRef(getAgoraEngine()).current;
+    /*
+     * --------------------------------------------------
+     * State
+     * --------------------------------------------------
+     */
 
-    const [joined, setJoined] = useState(false);
+    const [joined, setJoined] =
+        useState(false);
 
     const [remoteUid, setRemoteUid] =
         useState<number | null>(null);
@@ -59,11 +71,80 @@ export function useVoiceRoom({
     const [remoteSpeaking, setRemoteSpeaking] =
         useState(false);
 
+    /*
+     * --------------------------------------------------
+     * Refs
+     * --------------------------------------------------
+     */
+
+    const mountedRef = useRef(false);
+
     const joiningRef = useRef(false);
 
-    // --------------------------------------------------
-    // Microphone permission
-    // --------------------------------------------------
+    const joinedRef = useRef(false);
+
+    const localUidRef =
+        useRef<number | null>(null);
+
+    const remoteUidRef =
+        useRef<number | null>(null);
+
+    const mutedRef =
+        useRef(false);
+
+    const remoteMutedRef =
+        useRef(false);
+
+    /*
+     * --------------------------------------------------
+     * Keep state refs synchronized
+     * --------------------------------------------------
+     */
+
+    useEffect(() => {
+        joinedRef.current = joined;
+    }, [joined]);
+
+    useEffect(() => {
+        remoteUidRef.current = remoteUid;
+    }, [remoteUid]);
+
+    useEffect(() => {
+        mutedRef.current = muted;
+    }, [muted]);
+
+    useEffect(() => {
+        remoteMutedRef.current =
+            remoteMuted;
+    }, [remoteMuted]);
+
+    /*
+     * --------------------------------------------------
+     * Mount
+     * --------------------------------------------------
+     */
+
+    useEffect(() => {
+        mountedRef.current = true;
+
+        console.log(
+            "Agora voice hook mounted"
+        );
+
+        return () => {
+            mountedRef.current = false;
+
+            console.log(
+                "Agora voice hook unmounted"
+            );
+        };
+    }, []);
+
+    /*
+     * --------------------------------------------------
+     * Microphone permission
+     * --------------------------------------------------
+     */
 
     const requestMicrophonePermission =
         useCallback(async () => {
@@ -74,12 +155,12 @@ export function useVoiceRoom({
             const permission =
                 PermissionsAndroid.PERMISSIONS.RECORD_AUDIO;
 
-            const alreadyGranted =
+            const granted =
                 await PermissionsAndroid.check(
                     permission
                 );
 
-            if (alreadyGranted) {
+            if (granted) {
                 return true;
             }
 
@@ -87,11 +168,17 @@ export function useVoiceRoom({
                 await PermissionsAndroid.request(
                     permission,
                     {
-                        title: "Microphone Permission",
+                        title:
+                            "Microphone Permission",
+
                         message:
-                            "Meethouse needs microphone access for voice rooms.",
-                        buttonPositive: "Allow",
-                        buttonNegative: "Deny",
+                            "Meethouse needs microphone access for voice calls.",
+
+                        buttonPositive:
+                            "Allow",
+
+                        buttonNegative:
+                            "Deny",
                     }
                 );
 
@@ -101,140 +188,297 @@ export function useVoiceRoom({
             );
         }, []);
 
-    // --------------------------------------------------
-    // Agora events
-    // --------------------------------------------------
+    /*
+     * --------------------------------------------------
+     * Agora event handler
+     *
+     * Register ONCE.
+     * --------------------------------------------------
+     */
 
     useEffect(() => {
+        console.log(
+            "Registering Agora event handler"
+        );
+
         const handler: IRtcEngineEventHandler = {
-            // ------------------------------------------
-            // Local user joined
-            // ------------------------------------------
+            /*
+             * ------------------------------------------
+             * Join success
+             * ------------------------------------------
+             */
 
             onJoinChannelSuccess: (
-                connection: RtcConnection,
-                uid: number
+                connection,
+                uid
             ) => {
                 console.log(
-                    "Agora joined:",
-                    connection.channelId,
-                    uid
+                    "Agora onJoinChannelSuccess",
+                    {
+                        channel:
+                            connection.channelId,
+
+                        uid,
+                    }
                 );
 
-                joiningRef.current = false;
+                localUidRef.current =
+                    uid;
+
+                joiningRef.current =
+                    false;
+
+                joinedRef.current =
+                    true;
 
                 setJoined(true);
             },
 
-            // ------------------------------------------
-            // Remote user joined
-            // ------------------------------------------
+            /*
+             * ------------------------------------------
+             * Connection state
+             * ------------------------------------------
+             */
 
-            onUserJoined: (
-                connection: RtcConnection,
-                uid: number
+            onConnectionStateChanged: (
+                connection,
+                state,
+                reason
             ) => {
                 console.log(
-                    "Remote user joined:",
-                    uid
+                    "Agora onConnectionStateChanged",
+                    {
+                        channel:
+                            connection.channelId,
+
+                        state,
+
+                        reason,
+                    }
                 );
+            },
+
+            /*
+             * ------------------------------------------
+             * Error
+             * ------------------------------------------
+             */
+
+            onError: (error) => {
+                console.error(
+                    "Agora onError",
+                    error
+                );
+
+                joiningRef.current =
+                    false;
+            },
+
+            /*
+             * ------------------------------------------
+             * Remote user joined
+             * ------------------------------------------
+             */
+
+            onUserJoined: (
+                connection,
+                uid
+            ) => {
+                console.log(
+                    "Agora onUserJoined",
+                    {
+                        channel:
+                            connection.channelId,
+
+                        uid,
+                    }
+                );
+
+                remoteUidRef.current =
+                    uid;
 
                 setRemoteUid(uid);
 
-                // Assume microphone is initially ON.
+                remoteMutedRef.current =
+                    false;
+
                 setRemoteMuted(false);
+
+                setRemoteSpeaking(false);
             },
 
-            // ------------------------------------------
-            // Remote user mute status
-            // ------------------------------------------
+            /*
+             * ------------------------------------------
+             * Remote user left
+             * ------------------------------------------
+             */
+
+            onUserOffline: (
+                connection,
+                uid
+            ) => {
+                console.log(
+                    "Agora onUserOffline",
+                    {
+                        channel:
+                            connection.channelId,
+
+                        uid,
+                    }
+                );
+
+                if (
+                    remoteUidRef.current ===
+                    uid
+                ) {
+                    remoteUidRef.current =
+                        null;
+
+                    setRemoteUid(null);
+
+                    remoteMutedRef.current =
+                        false;
+
+                    setRemoteMuted(false);
+
+                    setRemoteSpeaking(false);
+                }
+            },
+
+            /*
+             * ------------------------------------------
+             * Remote microphone mute
+             * ------------------------------------------
+             */
 
             onUserMuteAudio: (
                 connection,
                 uid,
-                muted
+                isMuted
             ) => {
                 console.log(
-                    "Remote user microphone:",
-                    uid,
-                    muted ? "MUTED" : "UNMUTED"
+                    "Agora onUserMuteAudio",
+                    {
+                        uid,
+                        isMuted,
+                    }
                 );
 
-                if (uid === remoteUid) {
-                    setRemoteMuted(muted);
+                if (
+                    remoteUidRef.current ===
+                    uid
+                ) {
+                    remoteMutedRef.current =
+                        isMuted;
 
-                    // If they muted, they obviously
-                    // shouldn't show as speaking.
-                    if (muted) {
-                        setRemoteSpeaking(false);
+                    setRemoteMuted(isMuted);
+
+                    if (isMuted) {
+                        setRemoteSpeaking(
+                            false
+                        );
                     }
                 }
             },
 
-            // ------------------------------------------
-            // Remote user left
-            // ------------------------------------------
-
-            onUserOffline: (
-                connection: RtcConnection,
-                uid: number
-            ) => {
-                console.log(
-                    "Remote user left:",
-                    uid
-                );
-
-                setRemoteUid((current) =>
-                    current === uid
-                        ? null
-                        : current
-                );
-
-                setRemoteMuted(false);
-                setRemoteSpeaking(false);
-            },
-
-            // ------------------------------------------
-            // Speaking detection
-            // ------------------------------------------
+            /*
+             * ------------------------------------------
+             * Audio volume indication
+             * ------------------------------------------
+             */
 
             onAudioVolumeIndication: (
                 connection,
-                speakers,
-                speakerNumber,
-                totalVolume
+                speakers
             ) => {
-                let localIsSpeaking = false;
-                let remoteIsSpeaking = false;
+                console.log(
+                    "Agora onAudioVolumeIndication",
+                    {
+                        count:
+                            speakers?.length ??
+                            0,
 
-                for (const speaker of speakers) {
-                    const volume =
-                        speaker.volume ?? 0;
-
-                    // Agora uses uid 0 for local user
-                    if (speaker.uid === 0) {
-                        localIsSpeaking =
-                            volume > 30;
+                        speakers,
                     }
+                );
 
-                    // Remote user
-                    else if (
-                        remoteUid !== null &&
-                        speaker.uid === remoteUid
+                const localUid =
+                    localUidRef.current;
+
+                const remoteUid =
+                    remoteUidRef.current;
+
+                let localIsSpeaking =
+                    false;
+
+                let remoteIsSpeaking =
+                    false;
+
+                if (
+                    speakers &&
+                    speakers.length > 0
+                ) {
+                    for (
+                        const speaker of speakers
                     ) {
-                        remoteIsSpeaking =
-                            volume > 30;
+                        const uid =
+                            speaker.uid;
+
+                        const volume =
+                            speaker.volume ??
+                            0;
+
+                        /*
+                         * Volume > 5 means
+                         * audio activity.
+                         */
+
+                        const speaking =
+                            volume > 5;
+
+                        /*
+                         * Local speaker.
+                         */
+
+                        if (
+                            localUid !== null &&
+                            uid === localUid
+                        ) {
+                            localIsSpeaking =
+                                speaking;
+                        }
+
+                        /*
+                         * Remote speaker.
+                         */
+
+                        if (
+                            remoteUid !== null &&
+                            uid === remoteUid
+                        ) {
+                            remoteIsSpeaking =
+                                speaking;
+                        }
                     }
                 }
 
-                // Don't show local speaking while muted
-                if (muted) {
-                    localIsSpeaking = false;
+                /*
+                 * Muted users cannot be shown
+                 * as speaking.
+                 */
+
+                if (
+                    mutedRef.current
+                ) {
+                    localIsSpeaking =
+                        false;
                 }
 
-                // Don't show remote speaking while muted
-                if (remoteMuted) {
-                    remoteIsSpeaking = false;
+                if (
+                    remoteMutedRef.current
+                ) {
+                    remoteIsSpeaking =
+                        false;
                 }
 
                 setLocalSpeaking(
@@ -246,12 +490,57 @@ export function useVoiceRoom({
                 );
             },
 
-            // ------------------------------------------
-            // Local user left channel
-            // ------------------------------------------
+            /*
+             * ------------------------------------------
+             * Local audio state
+             * ------------------------------------------
+             */
 
-            onLeaveChannel: () => {
-                joiningRef.current = false;
+            onLocalAudioStateChanged: (
+                connection,
+                state,
+                error
+            ) => {
+                console.log(
+                    "Agora onLocalAudioStateChanged",
+                    {
+                        state,
+                        error,
+                    }
+                );
+            },
+
+            /*
+             * ------------------------------------------
+             * Leave
+             * ------------------------------------------
+             */
+
+            onLeaveChannel: (
+                connection
+            ) => {
+                console.log(
+                    "Agora onLeaveChannel",
+                    {
+                        channel:
+                            connection.channelId,
+                    }
+                );
+
+                joiningRef.current =
+                    false;
+
+                joinedRef.current =
+                    false;
+
+                localUidRef.current =
+                    null;
+
+                remoteUidRef.current =
+                    null;
+
+                remoteMutedRef.current =
+                    false;
 
                 setJoined(false);
 
@@ -262,38 +551,24 @@ export function useVoiceRoom({
                 setLocalSpeaking(false);
 
                 setRemoteSpeaking(false);
-
-                setMuted(false);
-
-                setSpeakerOn(true);
             },
 
-            // ------------------------------------------
-            // Agora error
-            // ------------------------------------------
+            /*
+             * ------------------------------------------
+             * Token
+             * ------------------------------------------
+             */
 
-            onError: (error) => {
-                console.error(
-                    "Agora error:",
-                    error
-                );
-
-                joiningRef.current = false;
-            },
-
-            // ------------------------------------------
-            // Token
-            // ------------------------------------------
-
-            onTokenPrivilegeWillExpire: () => {
-                console.warn(
-                    "Agora token will expire soon"
-                );
-            },
+            onTokenPrivilegeWillExpire:
+                () => {
+                    console.warn(
+                        "Agora token will expire"
+                    );
+                },
 
             onRequestToken: () => {
                 console.warn(
-                    "Agora requested a new token"
+                    "Agora token requested"
                 );
             },
         };
@@ -302,38 +577,61 @@ export function useVoiceRoom({
             handler
         );
 
+        console.log(
+            "Agora event handler registered"
+        );
+
         return () => {
+            console.log(
+                "Unregistering Agora event handler"
+            );
+
             engine.unregisterEventHandler(
                 handler
             );
         };
-    }, [
-        engine,
-        remoteUid,
-        muted,
-        remoteMuted,
-    ]);
+    }, [engine]);
 
-    // --------------------------------------------------
-    // Join
-    // --------------------------------------------------
+    /*
+     * --------------------------------------------------
+     * Join
+     * --------------------------------------------------
+     */
 
     const joinRoom = useCallback(
         async () => {
-            // ----------------------------------
-            // Prevent duplicate joins
-            // ----------------------------------
+            console.log(
+                "joinRoom called",
+                {
+                    channelName,
+
+                    joined:
+                        joinedRef.current,
+
+                    joining:
+                        joiningRef.current,
+                }
+            );
 
             if (
-                joined ||
-                joiningRef.current
+                joinedRef.current
             ) {
+                console.log(
+                    "Already joined"
+                );
+
                 return;
             }
 
-            // ----------------------------------
-            // Validate channel
-            // ----------------------------------
+            if (
+                joiningRef.current
+            ) {
+                console.log(
+                    "Join already in progress"
+                );
+
+                return;
+            }
 
             if (!channelName) {
                 console.error(
@@ -343,14 +641,12 @@ export function useVoiceRoom({
                 return;
             }
 
-            // ----------------------------------
-            // Microphone permission
-            // ----------------------------------
-
             const microphoneGranted =
                 await requestMicrophonePermission();
 
-            if (!microphoneGranted) {
+            if (
+                !microphoneGranted
+            ) {
                 console.warn(
                     "Microphone permission denied"
                 );
@@ -358,17 +654,19 @@ export function useVoiceRoom({
                 return;
             }
 
-            joiningRef.current = true;
+            joiningRef.current =
+                true;
 
             try {
-                // ----------------------------------
-                // Get secure Agora token
-                // ----------------------------------
+                /*
+                 * --------------------------------------
+                 * Token
+                 * --------------------------------------
+                 */
 
                 console.log(
                     "Requesting Agora token..."
                 );
-
 
                 const getAgoraToken =
                     functions.httpsCallable(
@@ -381,132 +679,225 @@ export function useVoiceRoom({
                     });
 
                 const data =
-                    result.data as {
-                        token: string;
-                        channelName: string;
-                        expiresIn: number;
-                    };
+                    result.data as AgoraTokenResponse;
 
-                const token =
-                    data.token;
+                console.log(
+                    "Agora token received",
+                    {
+                        channelName:
+                            data?.channelName,
 
-                if (!token) {
+                        expiresIn:
+                            data?.expiresIn,
+
+                        tokenLength:
+                            data?.token?.length,
+                    }
+                );
+
+                if (
+                    !data?.token
+                ) {
                     throw new Error(
                         "Agora token was not returned"
                     );
                 }
 
+                if (
+                    data.channelName !==
+                    channelName
+                ) {
+                    throw new Error(
+                        "Agora token channel mismatch"
+                    );
+                }
+
+                /*
+                 * --------------------------------------
+                 * Engine setup
+                 * --------------------------------------
+                 */
+
                 console.log(
-                    "Agora token received",
-                    {
-                        channelName,
-                        expiresIn:
-                            data.expiresIn,
-                    }
+                    "Calling enableAudio"
                 );
 
-                // ----------------------------------
-                // Enable audio
-                // ----------------------------------
+                const enableAudioResult =
+                    engine.enableAudio();
 
-                engine.enableAudio();
+                console.log(
+                    "enableAudio result",
+                    enableAudioResult
+                );
 
-                // ----------------------------------
-                // Start with speaker enabled
-                // ----------------------------------
+                console.log(
+                    "Calling setEnableSpeakerphone"
+                );
 
-                engine.setEnableSpeakerphone(
-                    true
+                const speakerResult =
+                    engine.setEnableSpeakerphone(
+                        true
+                    );
+
+                console.log(
+                    "setEnableSpeakerphone result",
+                    speakerResult
                 );
 
                 setSpeakerOn(true);
 
-                // ----------------------------------
-                // Speaking detection
-                // ----------------------------------
-
-                engine.enableAudioVolumeIndication(
-                    200,
-                    3,
-                    true
+                console.log(
+                    "Calling enableAudioVolumeIndication"
                 );
 
-                // ----------------------------------
-                // Client role
-                // ----------------------------------
-
-                engine.setClientRole(
-                    ClientRoleType.ClientRoleBroadcaster
-                );
-
-                // ----------------------------------
-                // Join Agora channel
-                // ----------------------------------
+                const volumeResult =
+                    engine.enableAudioVolumeIndication(
+                        200,
+                        3,
+                        true
+                    );
 
                 console.log(
-                    "Joining Agora channel:",
-                    channelName
+                    "enableAudioVolumeIndication result",
+                    volumeResult
                 );
 
-                await engine.joinChannel(
-                    token,
-                    channelName,
-                    0,
+                console.log(
+                    "Calling setClientRole"
+                );
+
+                const roleResult =
+                    engine.setClientRole(
+                        ClientRoleType.ClientRoleBroadcaster
+                    );
+
+                console.log(
+                    "setClientRole result",
+                    roleResult
+                );
+
+                /*
+                 * --------------------------------------
+                 * Join
+                 * --------------------------------------
+                 */
+
+                console.log(
+                    "BEFORE joinChannel",
                     {
-                        clientRoleType:
-                            ClientRoleType.ClientRoleBroadcaster,
-
-                        publishMicrophoneTrack:
-                            true,
-
-                        autoSubscribeAudio:
-                            true,
-
-                        publishCameraTrack:
-                            false,
-
-                        autoSubscribeVideo:
-                            false,
+                        channelName,
+                        uid: 0,
                     }
                 );
 
+                const resultCode =
+                    await engine.joinChannel(
+                        data.token,
+                        channelName,
+                        0,
+                        {
+                            clientRoleType:
+                                ClientRoleType.ClientRoleBroadcaster,
+
+                            publishMicrophoneTrack:
+                                true,
+
+                            autoSubscribeAudio:
+                                true,
+
+                            publishCameraTrack:
+                                false,
+
+                            autoSubscribeVideo:
+                                false,
+                        }
+                    );
+
                 console.log(
-                    "Agora joinChannel called"
+                    "AFTER joinChannel",
+                    {
+                        resultCode,
+                    }
+                );
+
+                if (
+                    resultCode !== 0
+                ) {
+                    throw new Error(
+                        `Agora joinChannel returned ${resultCode}`
+                    );
+                }
+
+                console.log(
+                    "Waiting for Agora join callback"
                 );
             } catch (error) {
                 console.error(
-                    "Failed to join Agora:",
+                    "Agora join failed",
                     error
                 );
 
-                joiningRef.current = false;
+                joiningRef.current =
+                    false;
+
+                joinedRef.current =
+                    false;
+
+                setJoined(false);
             }
         },
         [
             engine,
-            joined,
             channelName,
             requestMicrophonePermission,
         ]
     );
 
-    // --------------------------------------------------
-    // Leave
-    // --------------------------------------------------
+    /*
+     * --------------------------------------------------
+     * Leave
+     * --------------------------------------------------
+     */
 
     const leaveRoom = useCallback(
         async () => {
             if (
-                !joined &&
+                !joinedRef.current &&
                 !joiningRef.current
             ) {
                 return;
             }
 
-            joiningRef.current = false;
+            console.log(
+                "Leaving Agora channel"
+            );
+
+            joiningRef.current =
+                false;
 
             try {
-                await engine.leaveChannel();
+                const result =
+                    await engine.leaveChannel();
+
+                console.log(
+                    "Agora leaveChannel result",
+                    result
+                );
+
+                joinedRef.current =
+                    false;
+
+                localUidRef.current =
+                    null;
+
+                remoteUidRef.current =
+                    null;
+
+                remoteMutedRef.current =
+                    false;
+
+                mutedRef.current =
+                    false;
 
                 setJoined(false);
 
@@ -523,93 +914,118 @@ export function useVoiceRoom({
                 setSpeakerOn(true);
             } catch (error) {
                 console.error(
-                    "Failed to leave Agora:",
+                    "Agora leave failed",
                     error
                 );
             }
         },
-        [engine, joined]
+        [engine]
     );
 
-    // --------------------------------------------------
-    // Mute / Unmute microphone
-    // --------------------------------------------------
+    /*
+     * --------------------------------------------------
+     * Mute
+     * --------------------------------------------------
+     */
 
-    const toggleMute = useCallback(
-        async () => {
-            if (!joined) {
+    const toggleMute =
+        useCallback(async () => {
+            if (
+                !joinedRef.current
+            ) {
                 return;
             }
 
             const nextMuted =
-                !muted;
+                !mutedRef.current;
 
             try {
-                await engine.muteLocalAudioStream(
-                    nextMuted
+                const result =
+                    await engine.muteLocalAudioStream(
+                        nextMuted
+                    );
+
+                console.log(
+                    "Agora mute result",
+                    {
+                        result,
+                        muted:
+                            nextMuted,
+                    }
                 );
+
+                mutedRef.current =
+                    nextMuted;
 
                 setMuted(nextMuted);
 
-                if (nextMuted) {
-                    setLocalSpeaking(false);
+                if (
+                    nextMuted
+                ) {
+                    setLocalSpeaking(
+                        false
+                    );
                 }
             } catch (error) {
                 console.error(
-                    "Failed to toggle microphone:",
+                    "Agora mute failed",
                     error
                 );
             }
-        },
-        [
-            engine,
-            joined,
-            muted,
-        ]
-    );
+        }, [engine]);
 
-    // --------------------------------------------------
-    // Speaker / Earpiece
-    // --------------------------------------------------
+    /*
+     * --------------------------------------------------
+     * Speaker
+     * --------------------------------------------------
+     */
 
     const toggleSpeaker =
-        useCallback(
-            async () => {
-                if (!joined) {
-                    return;
-                }
+        useCallback(async () => {
+            if (
+                !joinedRef.current
+            ) {
+                return;
+            }
 
-                const nextSpeakerOn =
-                    !speakerOn;
+            const nextSpeakerOn =
+                !speakerOn;
 
-                try {
-                    // IMPORTANT:
-                    // Don't immediately call this
-                    // with true again.
+            try {
+                const result =
                     engine.setEnableSpeakerphone(
                         nextSpeakerOn
                     );
 
-                    setSpeakerOn(
-                        nextSpeakerOn
-                    );
-                } catch (error) {
-                    console.error(
-                        "Failed to toggle speaker:",
-                        error
-                    );
-                }
-            },
-            [
-                engine,
-                joined,
-                speakerOn,
-            ]
-        );
+                console.log(
+                    "Agora speaker result",
+                    {
+                        result,
 
-    // --------------------------------------------------
-    // Return
-    // --------------------------------------------------
+                        speakerOn:
+                            nextSpeakerOn,
+                    }
+                );
+
+                setSpeakerOn(
+                    nextSpeakerOn
+                );
+            } catch (error) {
+                console.error(
+                    "Agora speaker failed",
+                    error
+                );
+            }
+        }, [
+            engine,
+            speakerOn,
+        ]);
+
+    /*
+     * --------------------------------------------------
+     * Return
+     * --------------------------------------------------
+     */
 
     return {
         joined,
