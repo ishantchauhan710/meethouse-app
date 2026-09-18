@@ -72,6 +72,8 @@ export interface User {
     // Premium
     hasPremium: boolean;
 
+    rewardCount: number;
+
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }
@@ -172,4 +174,30 @@ export interface ProfileRating {
     givenTo: string;
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
+}
+
+export type RewardType = "daily_login" | "referral"
+
+export interface Reward {
+    id: string;
+    userId: string;
+    type: RewardType;
+    title: string;
+    description: string;
+    points: number;
+    createdAt?: Timestamp;
+}
+
+export type CouponType = "reward" | "custom";
+export type CouponStatus = "active"  | "used"  | "expired" | "disabled";
+
+export interface Coupon {
+    id: string;
+    code: string;
+    type: CouponType;
+    userId?: string;
+    status: CouponStatus;
+    expiresAt?: Timestamp;
+    createdAt?: Timestamp;
+    usedAt?: Timestamp;
 }

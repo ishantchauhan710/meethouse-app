@@ -1,6 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
 import { View } from "react-native";
-import { Swipeable } from "react-native-gesture-handler";
 
 import Pressable from "../ui/Pressable";
 import Text from "../ui/Text";
@@ -30,43 +28,8 @@ export default function ChatListItem({
     unread = 0,
     online = false,
     onPress,
-    onBlock,
-    onArchive,
 }: Props) {
     const hasUnread = unread > 0;
-
-    const renderRightActions = () => (
-        <View className="flex-row z-10">
-            <Pressable
-                onPress={onBlock}
-                className="w-[90px] bg-red-400 items-center justify-center bg-destructive"
-            >
-                <Ionicons
-                    name="ban-outline"
-                    size={22}
-                    color="white"
-                />
-
-                <Text className="mt-1 text-sm font-semibold text-white">
-                    Block
-                </Text>
-            </Pressable>
-            <Pressable
-                onPress={onArchive}
-                className="w-[90px] bg-red-400 items-center justify-center bg-destructive"
-            >
-                <Ionicons
-                    name="archive-outline"
-                    size={22}
-                    color="white"
-                />
-
-                <Text className="mt-1 text-sm font-semibold text-white">
-                    Archive
-                </Text>
-            </Pressable>
-        </View>
-    );
 
     const content = (
         <Pressable
@@ -77,7 +40,7 @@ export default function ChatListItem({
             <View className="relative">d
                 <UserAvatar
                     image={image}
-                    name={name}
+                    // name={name}
                     size={52}
                 />
 
@@ -138,16 +101,7 @@ export default function ChatListItem({
         </Pressable>
     );
 
-    if (!onBlock) {
-        return content;
-    }
-
     return (
-        <Swipeable
-            // renderRightActions={renderRightActions}
-            // overshootRight={false}
-        >
-            {content}
-        </Swipeable>
-    );
+        content
+    )
 }

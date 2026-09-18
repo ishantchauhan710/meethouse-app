@@ -1,9 +1,11 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 
+import BuyPremiumSheet from "../components/sheets/BuyPremiumSheet";
+import { AppBottomSheetRef } from "../components/ui/AppBottomSheet";
 import Pressable from "../components/ui/Pressable";
 
 
@@ -140,13 +142,13 @@ function PlanCard({
                 }`}
         >
             {/* {selected && ( */}
-                <View className="absolute mt-4 -top-4 left-0 right-0 items-center">
-                    <View className="rounded-b-sm bg-[#EC3478] px-2 py-1">
-                        <Text className="text-xs font-bold text-white">
-                           {plan.badge}
-                        </Text>
-                    </View>
+            <View className="absolute mt-4 -top-4 left-0 right-0 items-center">
+                <View className="rounded-b-sm bg-[#EC3478] px-2 py-1">
+                    <Text className="text-xs font-bold text-white">
+                        {plan.badge}
+                    </Text>
                 </View>
+            </View>
             {/* )} */}
             {/* Check */}
             {selected && (
@@ -199,6 +201,8 @@ export default function PremiumScreen() {
     const selectedPlanDetails = PLANS.find(
         (plan) => plan.id === selectedPlan
     );
+
+    const buyPremiumSheetRef = useRef<AppBottomSheetRef>(null);
 
     return (
         <View className="flex-1">
@@ -334,6 +338,7 @@ export default function PremiumScreen() {
                     className="py-3 flex-row items-center justify-center rounded-full bg-[#EC3478]"
                     onPress={() => {
                         // Purchase logic
+                        buyPremiumSheetRef.current?.present();
                     }}
                 >
                     <Text className="text-lg font-bold text-white">
@@ -348,6 +353,11 @@ export default function PremiumScreen() {
                     />
                 </Pressable>
             </View>
+
+            <BuyPremiumSheet
+                ref={buyPremiumSheetRef}
+                onOpen={() => {} }
+            />
         </View>
     );
 }

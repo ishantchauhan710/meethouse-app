@@ -10,6 +10,9 @@ type UserStore = {
     setLoading: (loading: boolean) => void;
 
     updateUser: (data: Partial<User>) => void;
+
+    incrementReward: (points: number) => void;
+    decrementReward: (points: number) => void;
 };
 
 export const useUserStore = create<UserStore>((set) => ({
@@ -24,9 +27,33 @@ export const useUserStore = create<UserStore>((set) => ({
         set((state) => ({
             user: state.user
                 ? {
-                      ...state.user,
-                      ...data,
-                  }
+                    ...state.user,
+                    ...data,
+                }
+                : null,
+        })),
+
+    incrementReward: (points) =>
+        set((state) => ({
+            user: state.user
+                ? {
+                    ...state.user,
+                    rewardCount:
+                        (state.user.rewardCount ?? 0) + points,
+                }
+                : null,
+        })),
+
+    decrementReward: (points) =>
+        set((state) => ({
+            user: state.user
+                ? {
+                    ...state.user,
+                    rewardCount: Math.max(
+                        0,
+                        (state.user.rewardCount ?? 0) - points,
+                    ),
+                }
                 : null,
         })),
 }));

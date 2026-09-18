@@ -1,55 +1,176 @@
 import { Ionicons } from "@expo/vector-icons";
-import { View } from "react-native";
-
+import { getAuth } from "@react-native-firebase/auth";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { ActivityIndicator, View } from "react-native";
+import ConfettiCannon from "react-native-confetti-cannon";
 import AppScreen from "../components/ui/AppScreen";
 import Button from "../components/ui/Button";
-import IconButton from "../components/ui/IconButton";
 import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 
-const CURRENT_COUNT = 77;
+import { Accelerometer } from "expo-sensors";
+import Pressable from "../components/ui/Pressable";
+import { couponRepository, rewardRepository } from "../repository";
+import { getRewardPoints } from "../services/db/reward";
+import { useUserStore } from "../store/user";
+import { Coupon, Reward } from "../types/db";
+
 const REWARD_THRESHOLD = 100;
 
-const PREVIOUS_REWARDS = [
-    {
-        id: "1",
-        title: "Daily login",
-        description: "Reward count increased",
-        count: 1,
-        date: "Today, 10:42 AM",
-        icon: "calendar-outline" as const,
-    },
-    {
-        id: "2",
-        title: "Referral",
-        description: "You referred a new user",
-        count: 1,
-        date: "Yesterday, 8:15 PM",
-        icon: "people-outline" as const,
-    },
-    {
-        id: "3",
-        title: "Daily login",
-        description: "Reward count increased",
-        count: 1,
-        date: "Sep 13, 6:30 PM",
-        icon: "calendar-outline" as const,
-    },
-];
-
 export default function RewardsScreen() {
+    const [rewards, setRewards] = useState<Reward[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [creating, setCreating] = useState(false);
+
+    const [showConfetti, setShowConfetti] = useState(false);
+
+    const userId = getAuth().currentUser?.uid;
+
+    const loadRewards = useCallback(async () => {
+        if (!userId) return;
+
+        try {
+            setLoading(true);
+
+            const [rewardData, couponData] = await Promise.all([
+                rewardRepository.getRewards(userId),
+                couponRepository.getUserCoupons(userId),
+            ]);
+
+            setRewards(rewardData);
+            setCoupons(couponData);
+        } catch (error) {
+            console.error("Failed to load rewards/coupons:", error);
+        } finally {
+            setLoading(false);
+        }
+    }, [userId]);
+
+    useEffect(() => {
+        loadRewards();
+    }, [loadRewards]);
+
+    const { user, incrementReward, decrementReward } = useUserStore((state) => state)
+
+    const rewardCount = user?.rewardCount || 0
+
     const progress = Math.min(
-        CURRENT_COUNT / REWARD_THRESHOLD,
-        1
+        rewardCount / REWARD_THRESHOLD,
+        1,
     );
 
     const remaining = Math.max(
-        REWARD_THRESHOLD - CURRENT_COUNT,
-        0
+        REWARD_THRESHOLD - rewardCount,
+        0,
     );
 
     const isUnlocked =
-        CURRENT_COUNT >= REWARD_THRESHOLD;
+        rewardCount >= REWARD_THRESHOLD;
+
+    const handleCreateReward = async () => {
+        if (!userId || creating) return;
+
+        try {
+            setCreating(true);
+
+            const result = await rewardRepository.createReward(
+                userId,
+                "daily_login",
+                "Daily login",
+                "Reward count increased",
+            );
+
+            setShowConfetti(true);
+
+            setRewards((prevRewards) => [result, ...prevRewards]);
+
+            incrementReward(getRewardPoints("daily_login"));
+
+        } catch (error) {
+            console.error("Failed to create reward:", error);
+        } finally {
+            setCreating(false);
+        }
+    };
+
+    const lastShakeTime = useRef(0);
+
+    useEffect(() => {
+        let subscription: ReturnType<typeof Accelerometer.addListener> | null =
+            null;
+
+        const setupShakeDetection = async () => {
+            console.log("Setting up shake detection...");
+            const available = await Accelerometer.isAvailableAsync();
+
+            if (!available) {
+                console.log("Accelerometer is not available");
+                return;
+            }
+
+            Accelerometer.setUpdateInterval(100);
+
+            subscription = Accelerometer.addListener(async ({ x, y, z }) => {
+                const acceleration = Math.sqrt(x * x + y * y + z * z);
+
+                // Shake threshold
+                if (acceleration > 1.2) {
+                    const now = Date.now();
+
+                    // Prevent multiple logs from one shake
+                    if (now - lastShakeTime.current > 1000) {
+                        lastShakeTime.current = now;
+
+                        await handleCreateReward()
+
+                        console.log("📱 PHONE SHAKE DETECTED!");
+                    }
+                }
+            });
+        };
+
+        setupShakeDetection();
+
+        return () => {
+            subscription?.remove();
+        };
+    }, []);
+
+    const [generatingCoupon, setGeneratingCoupon] = useState(false);
+
+    const [coupons, setCoupons] = useState<Coupon[]>([]);
+    const [activeTab, setActiveTab] = useState<"rewards" | "coupons">("rewards");
+
+    const handleUnlockPremium = async () => {
+        if (!userId || generatingCoupon) return;
+
+        try {
+            setGeneratingCoupon(true);
+
+            const coupon = await couponRepository.createCoupon(
+                userId,
+                "reward",
+            );
+
+            setCoupons((prev) => [coupon, ...prev]);
+
+            decrementReward(100);
+
+
+            setShowConfetti(true);
+
+            // Refresh coupons
+            const updatedCoupons =
+                await couponRepository.getUserCoupons(userId);
+
+            setCoupons(updatedCoupons);
+
+        } catch (error) {
+            console.error("Failed to create coupon:", error);
+        } finally {
+            setGeneratingCoupon(false);
+        }
+    };
 
     return (
         <AppScreen
@@ -66,12 +187,12 @@ export default function RewardsScreen() {
                     </Text>
 
                     <Text className="px-8 text-center text-sm text-muted-foreground">
-                        Log in daily or invite friends to increase your
-                        reward count and unlock Premium for free.
+                        Log in daily or invite friends to increase
+                        your reward count and unlock Premium for free.
                     </Text>
                 </VStack>
 
-                {/* Reward Progress Card */}
+                {/* Reward Progress */}
                 <View className="rounded-[32px] bg-card px-6 py-7">
                     <VStack gap="lg">
 
@@ -84,11 +205,9 @@ export default function RewardsScreen() {
                                     Your reward count
                                 </Text>
 
-                                <HStack
-                                    gap="xs"
-                                >
+                                <HStack gap="xs">
                                     <Text className="text-4xl font-bold text-foreground">
-                                        {CURRENT_COUNT}
+                                        {rewardCount}
                                     </Text>
 
                                     <Text className="text-base text-muted-foreground">
@@ -145,7 +264,18 @@ export default function RewardsScreen() {
                             </HStack>
                         </VStack>
 
-                        {/* Shake to claim */}
+                        {/* Generate Reward */}
+                        <Button
+                            startIcon="gift-outline"
+                            disabled={creating}
+                            onPress={handleCreateReward}
+                        >
+                            {creating
+                                ? "Adding reward..."
+                                : "Generate Reward"}
+                        </Button>
+
+                        {/* Shake */}
                         <View className="rounded-2xl bg-background px-4 py-5">
                             <VStack
                                 gap="sm"
@@ -177,7 +307,10 @@ export default function RewardsScreen() {
                                     ? "diamond-outline"
                                     : "lock-closed-outline"
                             }
-                            disabled={!isUnlocked}
+                            disabled={!isUnlocked || generatingCoupon}
+                            onPress={async () => {
+                                await handleUnlockPremium()
+                            }}
                         >
                             {isUnlocked
                                 ? "Avail Free Premium"
@@ -189,82 +322,266 @@ export default function RewardsScreen() {
 
                 {/* Reward History */}
                 <VStack gap="md">
+                    {/* Tabs */}
+                    <View className="flex-row rounded-2xl bg-background p-1">
+                        <Pressable
+                            onPress={() => setActiveTab("rewards")}
+                            className={`flex-1 items-center rounded-xl py-3 ${activeTab === "rewards"
+                                ? "bg-card"
+                                : ""
+                                }`}
+                        >
+                            <HStack gap="xs" align="center">
+                                <Ionicons
+                                    name="gift-outline"
+                                    size={18}
+                                    className={
+                                        activeTab === "rewards"
+                                            ? "text-primary"
+                                            : "text-muted-foreground"
+                                    }
+                                />
 
-                    <HStack
-                        justify="between"
-                        align="center"
-                    >
-                        <VStack gap="xs">
-                            <Text className="text-xl font-bold text-foreground">
-                                Reward history
-                            </Text>
-
-                            <Text className="text-sm text-muted-foreground">
-                                See how you've earned your progress
-                            </Text>
-                        </VStack>
-
-                        <IconButton
-                            icon="chevron-forward"
-                            size="sm"
-                            variant="ghost"
-                        />
-                    </HStack>
-
-                    <VStack gap="sm">
-                        {PREVIOUS_REWARDS.map((reward) => (
-                            <View
-                                key={reward.id}
-                                className="rounded-2xl bg-card p-4"
-                            >
-                                <HStack
-                                    align="center"
-                                    gap="md"
+                                <Text
+                                    className={`font-semibold ${activeTab === "rewards"
+                                        ? "text-foreground"
+                                        : "text-muted-foreground"
+                                        }`}
                                 >
-                                    {/* Icon */}
-                                    <View className="h-12 w-12 items-center justify-center rounded-full bg-background">
+                                    Rewards
+                                </Text>
+                            </HStack>
+                        </Pressable>
+
+                        <Pressable
+                            onPress={() => setActiveTab("coupons")}
+                            className={`flex-1 items-center rounded-xl py-3 ${activeTab === "coupons"
+                                ? "bg-card"
+                                : ""
+                                }`}
+                        >
+                            <HStack gap="xs" align="center">
+                                <Ionicons
+                                    name="pricetag-outline"
+                                    size={18}
+                                    className={
+                                        activeTab === "coupons"
+                                            ? "text-primary"
+                                            : "text-muted-foreground"
+                                    }
+                                />
+
+                                <Text
+                                    className={`font-semibold ${activeTab === "coupons"
+                                        ? "text-foreground"
+                                        : "text-muted-foreground"
+                                        }`}
+                                >
+                                    Coupons
+                                </Text>
+                            </HStack>
+                        </Pressable>
+                    </View>
+
+                    {/* Rewards Tab */}
+                    {activeTab === "rewards" && (
+                        <VStack gap="md">
+                            <VStack gap="xs">
+                                <Text className="text-xl font-bold text-foreground">
+                                    Reward history
+                                </Text>
+
+                                <Text className="text-sm text-muted-foreground">
+                                    See how you've earned your progress
+                                </Text>
+                            </VStack>
+
+                            {loading ? (
+                                <View className="items-center py-8">
+                                    <ActivityIndicator />
+                                </View>
+                            ) : rewards.length === 0 ? (
+                                <View className="rounded-2xl bg-card p-6">
+                                    <VStack gap="xs" align="center">
                                         <Ionicons
-                                            name={reward.icon}
-                                            size={23}
-                                            className="text-primary"
+                                            name="gift-outline"
+                                            size={28}
+                                            className="text-muted-foreground"
                                         />
-                                    </View>
 
-                                    {/* Details */}
-                                    <VStack
-                                        gap="xs"
-                                        className="flex-1"
-                                    >
                                         <Text className="font-semibold text-foreground">
-                                            {reward.title}
+                                            No rewards yet
                                         </Text>
 
-                                        <Text className="text-xs text-muted-foreground">
-                                            {reward.description}
-                                        </Text>
-
-                                        <Text className="text-xs text-muted-foreground">
-                                            {reward.date}
+                                        <Text className="text-center text-sm text-muted-foreground">
+                                            Generate your first reward to start
+                                            earning free Premium.
                                         </Text>
                                     </VStack>
+                                </View>
+                            ) : (
+                                <VStack gap="sm">
+                                    {rewards.map((reward) => (
+                                        <View
+                                            key={reward.id}
+                                            className="rounded-2xl bg-card p-4"
+                                        >
+                                            <HStack
+                                                align="center"
+                                                gap="md"
+                                            >
+                                                <View className="h-12 w-12 items-center justify-center rounded-full bg-background">
+                                                    <Ionicons
+                                                        name={
+                                                            reward.type ===
+                                                                "referral"
+                                                                ? "people-outline"
+                                                                : "calendar-outline"
+                                                        }
+                                                        size={23}
+                                                        className="text-primary"
+                                                    />
+                                                </View>
 
-                                    {/* Count */}
-                                    <VStack
-                                        gap="none"
-                                        align="end"
-                                    >
-                                        <Text className="text-lg font-bold text-primary">
-                                            +{reward.count}
+                                                <VStack
+                                                    gap="xs"
+                                                    className="flex-1"
+                                                >
+                                                    <Text className="font-semibold text-foreground">
+                                                        {reward.title}
+                                                    </Text>
+
+                                                    <Text className="text-xs text-muted-foreground">
+                                                        {reward.description}
+                                                    </Text>
+
+                                                    <Text className="text-xs text-muted-foreground">
+                                                        {reward.createdAt
+                                                            ? reward.createdAt
+                                                                .toDate()
+                                                                .toLocaleString()
+                                                            : "Just now"}
+                                                    </Text>
+                                                </VStack>
+
+                                                <VStack
+                                                    gap="none"
+                                                    align="end"
+                                                >
+                                                    <Text className="text-lg font-bold text-primary">
+                                                        +{reward.points}
+                                                    </Text>
+
+                                                    <Text className="text-xs text-muted-foreground">
+                                                        points
+                                                    </Text>
+                                                </VStack>
+                                            </HStack>
+                                        </View>
+                                    ))}
+                                </VStack>
+                            )}
+                        </VStack>
+                    )}
+
+                    {/* Coupons Tab */}
+                    {activeTab === "coupons" && (
+                        <VStack gap="md">
+                            <VStack gap="xs">
+                                <Text className="text-xl font-bold text-foreground">
+                                    My coupons
+                                </Text>
+
+                                <Text className="text-sm text-muted-foreground">
+                                    Your available Premium coupons
+                                </Text>
+                            </VStack>
+
+                            {coupons.length === 0 ? (
+                                <View className="rounded-2xl bg-card p-6">
+                                    <VStack gap="xs" align="center">
+                                        <Ionicons
+                                            name="pricetag-outline"
+                                            size={28}
+                                            className="text-muted-foreground"
+                                        />
+
+                                        <Text className="font-semibold text-foreground">
+                                            No coupons yet
                                         </Text>
 
-                                        <Text className="text-xs text-muted-foreground">
-                                            count
+                                        <Text className="text-center text-sm text-muted-foreground">
+                                            Earn enough reward points to claim
+                                            a Premium coupon.
                                         </Text>
                                     </VStack>
-                                </HStack>
-                            </View>
-                        ))}
-                    </VStack>
+                                </View>
+                            ) : (
+                                <VStack gap="sm">
+                                    {coupons.map((coupon) => (
+                                        <View
+                                            key={coupon.id}
+                                            className="rounded-2xl bg-card p-4"
+                                        >
+                                            <HStack
+                                                align="center"
+                                                gap="md"
+                                            >
+                                                <View className="h-12 w-12 items-center justify-center rounded-full bg-background">
+                                                    <Ionicons
+                                                        name="pricetag-outline"
+                                                        size={23}
+                                                        className="text-primary"
+                                                    />
+                                                </View>
+
+                                                <VStack
+                                                    gap="xs"
+                                                    className="flex-1"
+                                                >
+                                                    <Text className="font-semibold text-foreground">
+                                                        {coupon.code}
+                                                    </Text>
+
+                                                    <Text className="text-xs text-muted-foreground">
+                                                        {coupon.type === "reward"
+                                                            ? "7 Days Premium"
+                                                            : "Premium Coupon"}
+                                                    </Text>
+
+                                                    <Text className="text-xs text-muted-foreground">
+                                                        {coupon.expiresAt
+                                                            ? `Expires ${coupon.expiresAt
+                                                                .toDate()
+                                                                .toLocaleDateString()}`
+                                                            : "No expiration"}
+                                                    </Text>
+                                                </VStack>
+
+                                                <View
+                                                    className={`rounded-full px-3 py-1 ${coupon.status === "active"
+                                                        ? "bg-primary/10"
+                                                        : "bg-background"
+                                                        }`}
+                                                >
+                                                    <Text
+                                                        className={`text-xs font-semibold ${coupon.status === "active"
+                                                            ? "text-primary"
+                                                            : "text-muted-foreground"
+                                                            }`}
+                                                    >
+                                                        {coupon.status === "active"
+                                                            ? "Active"
+                                                            : "Used"}
+                                                    </Text>
+                                                </View>
+                                            </HStack>
+                                        </View>
+                                    ))}
+                                </VStack>
+                            )}
+                        </VStack>
+                    )}
                 </VStack>
 
                 {/* How to earn */}
@@ -290,12 +607,23 @@ export default function RewardsScreen() {
                             </Text>
 
                             <Text className="text-sm leading-5 text-muted-foreground">
-                                Log in daily or refer a friend to earn +1
-                                reward count.
+                                Generate a reward to increase your reward
+                                count. More ways to earn rewards will be
+                                added later.
                             </Text>
                         </VStack>
                     </HStack>
                 </View>
+
+                {showConfetti && (
+                    <ConfettiCannon
+                        count={120}
+                        origin={{ x: -10, y: 0 }}
+                        fadeOut
+                        autoStart
+                        onAnimationEnd={() => setShowConfetti(false)}
+                    />
+                )}
 
             </VStack>
         </AppScreen>
