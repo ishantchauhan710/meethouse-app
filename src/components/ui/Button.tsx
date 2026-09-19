@@ -9,6 +9,7 @@ import Text from "./Text";
 type ButtonVariant =
   | "primary"
   | "accent"
+  | "accent-light"
   | "secondary"
   | "outline"
   | "ghost"

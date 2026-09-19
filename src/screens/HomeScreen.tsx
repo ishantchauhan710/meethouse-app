@@ -487,6 +487,12 @@ export default function HomeScreen() {
         />
       )}
 
+      {/* VERIFICATION SHEET */}
+      {/* <VerifyContactSheet
+        alwaysOpen
+        mode="email"
+      /> */}
+
     </View>
   );
 }

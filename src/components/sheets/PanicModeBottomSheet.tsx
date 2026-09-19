@@ -155,11 +155,19 @@ export default function PanicModeBottomSheet({
                     Find nearby
                 </Text>
 
+
                 <NearbyPlace
                     icon="shield-checkmark-outline"
                     title="Nearby Police"
                     description="Find the nearest police station"
                     searchQuery="police station"
+                />
+
+                <NearbyPlace
+                    icon="train-outline"
+                    title="Nearby Metro Stations"
+                    description="Find the nearest metro station"
+                    searchQuery="metro station"
                 />
 
                 <NearbyPlace
@@ -176,12 +184,7 @@ export default function PanicModeBottomSheet({
                     searchQuery="shopping mall"
                 />
 
-                <NearbyPlace
-                    icon="train-outline"
-                    title="Nearby Metro Stations"
-                    description="Find the nearest metro station"
-                    searchQuery="metro station"
-                />
+
             </VStack>
 
             {/* Open map */}

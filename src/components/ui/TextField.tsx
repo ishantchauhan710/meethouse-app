@@ -170,7 +170,6 @@ export default function TextField({
         <RNTextInput
           value={value}
           onChangeText={onChangeText}
-          onFocus={onFocus}
           editable={!readOnly}
           keyboardType={keyboardType}
           placeholder={placeholder}
@@ -181,7 +180,10 @@ export default function TextField({
           secureTextEntry={secureTextEntry}
           autoFocus={autoFocus}
           textAlign={textAlign}
-          onFocus={() => setFocused(true)}
+          onFocus={() => {
+            setFocused(true)
+            onFocus?.();
+          }}
           onBlur={() => setFocused(false)}
           onSubmitEditing={onSubmitEditing}
           returnKeyType={returnKeyType}
