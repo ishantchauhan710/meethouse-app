@@ -47,6 +47,7 @@ export interface User {
     // Discovery
     useCustomLocation?: boolean;
     customLocationCountryCode?: string;
+    customLocationCountry?: string;
     customLocationStateCode?: string;
     customLocationCity?: string;
     customLocationLatitude?: number;

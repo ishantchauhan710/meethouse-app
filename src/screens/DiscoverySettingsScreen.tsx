@@ -36,7 +36,7 @@ export default function DiscoverySettingsScreen() {
                 user?.customLocationCity ??
                 "Delhi",
 
-            country: "India",
+            country: user?.customLocationCountry ?? "India",
 
             countryCode:
                 user?.customLocationCountryCode ??
@@ -144,6 +144,9 @@ export default function DiscoverySettingsScreen() {
                                     await userRepository.updateUser(user.id, {
                                         customLocationCountryCode:
                                             newLocation.countryCode,
+
+                                        customLocationCountry:
+                                            newLocation.country,
 
                                         customLocationStateCode:
                                             newLocation.stateCode,

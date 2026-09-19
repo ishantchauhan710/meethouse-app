@@ -24,8 +24,8 @@ function openMap(searchQuery: string) {
         );
     });
 }
-function callEmergency() {
-    Linking.openURL("tel:100");
+function callNumber(number: string) {
+    Linking.openURL(`tel:${number}`);
 }
 
 type NearbyPlaceProps = {
@@ -115,14 +115,36 @@ export default function PanicModeBottomSheet({
                 </HStack>
             </View>
 
-            {/* Call 102 */}
-            <Button
-                startIcon="call-outline"
-                onPress={callEmergency}
-                className="bg-red-600"
-            >
-                Call 1091 (Women Helpline)
-            </Button>
+            <VStack gap="sm">
+                {/* Women Helpline */}
+                <Button
+                    startIcon="female-outline"
+                    onPress={() => callNumber("1091")}
+                >
+                    Call 1091 (Women Helpline)
+                </Button>
+
+                {/* National Emergency */}
+                <Button
+                    startIcon="call-outline"
+                    onPress={() => callNumber("112")}
+                    variant="outline"
+                >
+                    Call 112 (Emergency)
+                </Button>
+
+                {/* Ambulance */}
+                {/* <Button
+                    startIcon="medkit-outline"
+                    onPress={() => callNumber("108")}
+                    variant="secondary"
+                >
+                    Call 108 (Ambulance)
+                </Button> */}
+
+
+            </VStack>
+
 
             {/* Nearby */}
             <VStack gap="sm">

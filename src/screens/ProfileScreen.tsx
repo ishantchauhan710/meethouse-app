@@ -3,7 +3,7 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import * as StoreReview from "expo-store-review";
 import { useRef } from "react";
-import { Text as NativeText, View } from "react-native";
+import { Linking, Text as NativeText, View } from "react-native";
 import PanicModeBottomSheet from "../components/sheets/PanicModeBottomSheet";
 import { AppBottomSheetRef } from "../components/ui/AppBottomSheet";
 import AppScreen from "../components/ui/AppScreen";
@@ -128,6 +128,10 @@ export default function ProfileScreen() {
         router.push("https://www.meethouse.in/crisis-hotline");
     }
 
+    function openDeleteAccount() {
+        router.push("https://www.meethouse.in/delete-account");
+    }
+
     async function handleLogout() {
         try {
             await authRepository.logout();
@@ -145,56 +149,43 @@ export default function ProfileScreen() {
                 {
                     icon: "person-outline",
                     title: "Edit Profile",
-                    subtitle: "Photos, bio and personal details.",
+                    subtitle: "Update your photos, bio and personal details.",
                     onPress: openEditProfile,
                 },
-                // {
-                //     icon: "shield-checkmark-outline",
-                //     title: "Selfie Verification",
-                //     subtitle: "Verify your identity with a selfie.",
-                //     onPress: openVerification,
-                // },
             ],
         },
+
         {
-            title: "Connections & Privacy",
+            title: "Discovery & Privacy",
             items: [
                 {
-                    icon: "lock-closed-outline",
-                    title: "Privacy Controls",
-                    subtitle: "Control who can discover you.",
-                    onPress: openPrivacyControls,
-                },
-                {
                     icon: "filter-outline",
-                    title: "Discovery Filters",
+                    title: "Discovery Preferences",
                     subtitle: "Choose who you want to discover.",
                     onPress: openFilters,
                 },
-
+                {
+                    icon: "lock-closed-outline",
+                    title: "Privacy Controls",
+                    subtitle: "Manage your visibility and privacy.",
+                    onPress: openPrivacyControls,
+                },
                 {
                     icon: "ban-outline",
-                    title: "Block List",
-                    subtitle: "Manage people you've blocked.",
+                    title: "Blocked People",
+                    subtitle: "View and manage people you've blocked.",
                     onPress: openBlockList,
                 },
             ],
         },
+
         {
-            title: "Account",
+            title: "Safety & Support",
             items: [
-                // Delete Account
-                {
-                    icon: "trash-outline",
-                    title: "Delete Account",
-                    subtitle: "Permanently delete your account.",
-                    onPress: () => { },
-                },
-                // Panic Mode
                 {
                     icon: "alert-circle-outline",
                     title: "Panic Mode",
-                    subtitle: "Find a safe place to hide.",
+                    subtitle: "Quickly find emergency help and safe places.",
                     onPress: () => {
                         panicModeRef.current?.present();
                     },
@@ -202,19 +193,43 @@ export default function ProfileScreen() {
                 {
                     icon: "heart-outline",
                     title: "Crisis Support",
-                    subtitle: "Get help and support when you need it.",
+                    subtitle: "Find help and support when you need it.",
                     onPress: openCrisisHotline,
                 },
                 {
+                    icon: "mail-outline",
+                    title: "Contact Support",
+                    subtitle: "Get help from the MeetHouse team.",
+                    onPress: () => {
+                        Linking.openURL(
+                            "mailto:support@meethouse.in"
+                        );
+                    },
+                },
+            ],
+        },
+
+        {
+            title: "Feedback",
+            items: [
+                {
                     icon: "star-outline",
-                    title: "Rate Us",
-                    subtitle: "Enjoying the app? Leave us a rating.",
+                    title: "Rate MeetHouse",
+                    subtitle: "Enjoying MeetHouse? Leave us a rating.",
                     onPress: async () => {
-                        if (await StoreReview.isAvailableAsync()) {
+                        if (
+                            await StoreReview.isAvailableAsync()
+                        ) {
                             await StoreReview.requestReview();
                         }
                     },
                 },
+            ],
+        },
+
+        {
+            title: "Account",
+            items: [
                 {
                     icon: "log-out-outline",
                     title: "Log Out",
@@ -229,10 +244,18 @@ export default function ProfileScreen() {
                         />
                     ),
                 },
+                {
+                    icon: "trash-outline",
+                    title: "Delete Account",
+                    subtitle: "Permanently delete your MeetHouse account.",
+                    onPress: () => {
+                        openDeleteAccount();
+                    },
+                    danger: true,
+                },
             ],
         },
     ];
-
     return (
         <AppScreen
             showHeader

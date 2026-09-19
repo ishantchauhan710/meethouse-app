@@ -208,11 +208,11 @@ export default function ViewProfileScreen({
                         align="center"
                         className="gap-2"
                     >
-                        <Text className="text-[30px] font-bold tracking-tight">
+                        <Text className="text-3xl font-bold tracking-tight">
                             {user.displayName}
                         </Text>
 
-                        <Text className="text-[30px]">
+                        <Text className="text-2xl">
                             {user.age}
                         </Text>
 
@@ -629,7 +629,7 @@ function InfoRow({
     return (
         <HStack
             align="center"
-            className={`px-2 py-2`}
+            className={`px-1.5 py-1.5`}
         >
             <View className="h-10 w-10 items-center justify-center rounded-full bg-accent/20">
                 <Ionicons
