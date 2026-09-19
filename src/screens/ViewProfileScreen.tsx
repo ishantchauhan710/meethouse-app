@@ -304,80 +304,80 @@ export default function ViewProfileScreen({
                     user.religiousBelief ||
                     user.zodiac ||
                     user.meetupFrequency) && (
-                        <ProfileSection title="About">
-                            <ScrollView
-                                horizontal
-                                showsHorizontalScrollIndicator={false}
-                                contentContainerStyle={{
-                                    gap: 8,
-                                    alignItems: "flex-start",
-                                }}
-                            >
-                                {!!user.gender && (
-                                    <View className="w-48 overflow-hidden rounded-sm border border-border bg-card">
-                                        <InfoRow
-                                            icon="person-outline"
-                                            label="Gender"
-                                            value={String(user.gender)}
-                                        />
-                                    </View>
-                                )}
+                     <ProfileSection title="About">
+    <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{
+            gap: 8,
+            alignItems: "flex-start",
+        }}
+    >
+        {!!user.gender && (
+            <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                <InfoRow
+                    icon="person-outline"
+                    label="Gender"
+                    value={String(user.gender)}
+                />
+            </View>
+        )}
 
-                                {!!user.occupation && (
-                                    <View className="w-48 overflow-hidden rounded-sm border border-border bg-card">
-                                        <InfoRow
-                                            icon="briefcase-outline"
-                                            label="Occupation"
-                                            value={String(user.occupation)}
-                                        />
-                                    </View>
-                                )}
+        {!!user.occupation && (
+            <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                <InfoRow
+                    icon="briefcase-outline"
+                    label="Occupation"
+                    value={String(user.occupation)}
+                />
+            </View>
+        )}
 
-                                {!!user.religiousBelief && (
-                                    <View className="w-48 overflow-hidden rounded-sm border border-border bg-card">
-                                        <InfoRow
-                                            icon="heart-outline"
-                                            label="Religious belief"
-                                            value={
-                                                RELIGIOUS_BELIEF_OPTIONS.find(
-                                                    (option) =>
-                                                        option.id === user.religiousBelief
-                                                )?.name ?? String(user.religiousBelief)
-                                            }
-                                        />
-                                    </View>
-                                )}
+        {!!user.religiousBelief && (
+            <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                <InfoRow
+                    icon="heart-outline"
+                    label="Religious belief"
+                    value={
+                        RELIGIOUS_BELIEF_OPTIONS.find(
+                            (option) =>
+                                option.id === user.religiousBelief
+                        )?.name ?? String(user.religiousBelief)
+                    }
+                />
+            </View>
+        )}
 
-                                {!!user.zodiac && (
-                                    <View className="w-48 overflow-hidden rounded-sm border border-border bg-card">
-                                        <InfoRow
-                                            icon="sparkles-outline"
-                                            label="Zodiac"
-                                            value={
-                                                ZODIAC_OPTIONS.find(
-                                                    (option) => option.id === user.zodiac
-                                                )?.name ?? String(user.zodiac)
-                                            }
-                                        />
-                                    </View>
-                                )}
+        {!!user.zodiac && (
+            <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                <InfoRow
+                    icon="sparkles-outline"
+                    label="Zodiac"
+                    value={
+                        ZODIAC_OPTIONS.find(
+                            (option) => option.id === user.zodiac
+                        )?.name ?? String(user.zodiac)
+                    }
+                />
+            </View>
+        )}
 
-                                {!!user.meetupFrequency && (
-                                    <View className="w-48 overflow-hidden rounded-sm border border-border bg-card">
-                                        <InfoRow
-                                            icon="calendar-outline"
-                                            label="Meetup frequency"
-                                            value={
-                                                MEETUP_FREQUENCY_OPTIONS.find(
-                                                    (option) =>
-                                                        option.id === user.meetupFrequency
-                                                )?.label ?? String(user.meetupFrequency)
-                                            }
-                                        />
-                                    </View>
-                                )}
-                            </ScrollView>
-                        </ProfileSection>
+        {!!user.meetupFrequency && (
+            <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                <InfoRow
+                    icon="calendar-outline"
+                    label="Meetup frequency"
+                    value={
+                        MEETUP_FREQUENCY_OPTIONS.find(
+                            (option) =>
+                                option.id === user.meetupFrequency
+                        )?.label ?? String(user.meetupFrequency)
+                    }
+                />
+            </View>
+        )}
+    </ScrollView>
+</ProfileSection>
                     )}
 
                 {/* ═══════════════════════════════════════
@@ -625,13 +625,15 @@ function InfoRow({
     value: string;
     last?: boolean;
 }) {
-    const theme = useTheme()
+    const theme = useTheme();
+
     return (
         <HStack
             align="center"
-            className={`px-1.5 py-1.5`}
+            className="px-1.5 py-1.5"
+            gap="sm"
         >
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-accent/20">
+            <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/20">
                 <Ionicons
                     name={icon}
                     size={19}
@@ -639,7 +641,10 @@ function InfoRow({
                 />
             </View>
 
-            <VStack gap="none" className="flex-1">
+            <VStack
+                gap="none"
+                className="shrink-0 pr-6"
+            >
                 <Text className="text-xs text-muted-foreground">
                     {label}
                 </Text>
