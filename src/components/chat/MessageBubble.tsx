@@ -85,7 +85,7 @@ export default function MessageBubble({
                                         : "text-white"
                                         }`}
                                 >
-                                    {mine ? "Voice call" : "Incoming voice call"}
+                                    {mine ? "Voice call" : "Incoming call"}
                                 </Text>
                                 <View className="w-full flex-row items-center justify-between">
                                     <Text

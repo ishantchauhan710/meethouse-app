@@ -40,7 +40,7 @@ const BuyPremiumSheet = forwardRef<AppBottomSheetRef, Props>(
                     {/* Premium Icon */}
                     <View className="items-center">
                         <View className="h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
-                            <Text className="text-6xl">👑</Text>
+                            <Text className="text-5xl">👑</Text>
                         </View>
                     </View>
 

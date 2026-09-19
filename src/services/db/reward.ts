@@ -144,15 +144,17 @@ export function getRewardPoints(type: RewardType): number {
 
 export async function giveReferralPoints(
     rewardId: string,
-): Promise<Reward> {
+): Promise<Reward | null> {
     if (!rewardId) {
-        throw new Error("Invalid reward ID.");
+        console.error("rewardId is required.");
+        return null;
     }
 
     const currentUser = getAuth().currentUser;
 
     if (!currentUser) {
-        throw new Error("User is not authenticated.");
+        console.log("User is not authenticated.");
+        return null;
     }
 
     const points = getRewardPoints("referral");
@@ -180,7 +182,8 @@ export async function giveReferralPoints(
         const userSnapshot = await transaction.get(userRef);
 
         if (!userSnapshot.exists()) {
-            throw new Error("Referral user not found.");
+            console.log("Referral user not found.");
+            return null;
         }
 
         // Create reward history item

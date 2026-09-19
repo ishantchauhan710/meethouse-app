@@ -116,13 +116,6 @@ export default function PanicModeBottomSheet({
             </View>
 
             <VStack gap="sm">
-                {/* Women Helpline */}
-                <Button
-                    startIcon="female-outline"
-                    onPress={() => callNumber("1091")}
-                >
-                    Call 1091 (Women Helpline)
-                </Button>
 
                 {/* National Emergency */}
                 <Button
@@ -132,6 +125,16 @@ export default function PanicModeBottomSheet({
                 >
                     Call 112 (Emergency)
                 </Button>
+
+                {/* Women Helpline */}
+                <Button
+                    startIcon="female-outline"
+                    onPress={() => callNumber("1091")}
+                >
+                    Call 1091 (Women Helpline)
+                </Button>
+
+
 
                 {/* Ambulance */}
                 {/* <Button
