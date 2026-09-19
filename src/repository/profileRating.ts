@@ -7,6 +7,11 @@ export function createOrUpdateProfileRating(
     criteria3: number,
     criteria4: number,
     criteria5: number,
+    criteria6: number,
+    criteria7: number,
+    criteria8: number,
+    criteria9: number,
+    criteria10: number,
 ) {
     return profileRatingService.createOrUpdateProfileRating(
         givenTo,
@@ -15,6 +20,11 @@ export function createOrUpdateProfileRating(
         criteria3,
         criteria4,
         criteria5,
+        criteria6,
+        criteria7,
+        criteria8,
+        criteria9,
+        criteria10,
     );
 }
 

@@ -67,6 +67,11 @@ export interface User {
     criteria3Rating: number;
     criteria4Rating: number;
     criteria5Rating: number;
+    criteria6Rating: number;
+    criteria7Rating: number;
+    criteria8Rating: number;
+    criteria9Rating: number;
+    criteria10Rating: number;
     rating: number;
     ratingsReceived: number;
 
@@ -172,6 +177,11 @@ export interface ProfileRating {
     criteria3: number;
     criteria4: number;
     criteria5: number;
+    criteria6: number;
+    criteria7: number;
+    criteria8: number;
+    criteria9: number;
+    criteria10: number;
     givenBy: string;
     givenTo: string;
     createdAt?: Timestamp;

@@ -1,12 +1,7 @@
-import {
-    memo,
-    useCallback,
-    useEffect,
-    useState,
-} from "react";
+import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { memo, useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import AppScreen from "../components/ui/AppScreen";
 import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
@@ -16,13 +11,9 @@ import { profileRatingRepository } from "../repository";
 import { useUserStore } from "../store/user";
 import { showInfo } from "../util/toast";
 
-const RATING_VALUES = [
-    { value: 1, label: "Not great" },
-    { value: 2, label: "Could be better" },
-    { value: 3, label: "Good" },
-    { value: 4, label: "Great" },
-    { value: 5, label: "Amazing" },
-] as const;
+/* ─────────────────────────────────────────────
+   RATING CATEGORIES
+───────────────────────────────────────────── */
 
 const RATING_CATEGORIES = [
     {
@@ -31,9 +22,9 @@ const RATING_CATEGORIES = [
         subtitle: "How much did they catch your eye?",
     },
     {
-        id: "vibe",
-        title: "Vibe",
-        subtitle: "Did you naturally click?",
+        id: "communication",
+        title: "Communication",
+        subtitle: "How well did they communicate?",
     },
     {
         id: "personality",
@@ -41,25 +32,61 @@ const RATING_CATEGORIES = [
         subtitle: "Fun, interesting & genuine?",
     },
     {
-        id: "conversation",
-        title: "Conversation",
-        subtitle: "Easy, engaging & two-sided?",
+        id: "vibe",
+        title: "Vibe",
+        subtitle: "Did you naturally click?",
+    },
+    {
+        id: "confidence",
+        title: "Confidence",
+        subtitle: "Comfortable & confident, not arrogant?",
+    },
+    {
+        id: "humour",
+        title: "Humour",
+        subtitle: "Did they make the conversation enjoyable?",
     },
     {
         id: "respect",
         title: "Respect",
-        subtitle: "Good manners, boundaries & effort?",
+        subtitle: "Good manners & healthy boundaries?",
+    },
+    {
+        id: "authenticity",
+        title: "Authenticity",
+        subtitle: "Genuine rather than overly curated?",
+    },
+    {
+        id: "effort",
+        title: "Conversation Effort",
+        subtitle: "Asked questions & responded meaningfully?",
+    },
+    {
+        id: "reliability",
+        title: "Reliability",
+        subtitle: "Did they follow through on plans?",
     },
 ] as const;
 
-type Ratings = Record<string, number>;
+type RatingCategoryId =
+    (typeof RATING_CATEGORIES)[number]["id"];
+
+type Ratings = Record<RatingCategoryId, number>;
+
+/* ─────────────────────────────────────────────
+   DEFAULT RATINGS
+───────────────────────────────────────────── */
 
 const DEFAULT_RATINGS: Ratings = Object.fromEntries(
     RATING_CATEGORIES.map((category) => [
         category.id,
         3,
     ]),
-);
+) as Ratings;
+
+/* ─────────────────────────────────────────────
+   SCREEN
+───────────────────────────────────────────── */
 
 export default function RateProfileScreen({
     profileOwnerId,
@@ -69,6 +96,7 @@ export default function RateProfileScreen({
     displayName: string;
 }) {
     const theme = useTheme();
+
     const [ratings, setRatings] =
         useState<Ratings>(DEFAULT_RATINGS);
 
@@ -78,41 +106,76 @@ export default function RateProfileScreen({
     const [loading, setLoading] = useState(true);
     const [submitting, setSubmitting] = useState(false);
 
-    // ─────────────────────────────────────────────
-    // FETCH EXISTING RATING
-    // ─────────────────────────────────────────────
-
-
     const user = useUserStore((state) => state.user);
+
     const isMe = user?.id === profileOwnerId;
+
+    /* ─────────────────────────────────────────────
+       FETCH EXISTING RATING
+    ───────────────────────────────────────────── */
 
     useEffect(() => {
         let mounted = true;
 
         async function loadRating() {
+            if (!user) {
+                if (mounted) {
+                    setLoading(false);
+                }
+                return;
+            }
 
+            /*
+             * Viewing your own profile:
+             * show your average/profile ratings.
+             */
             if (isMe) {
                 setRatings({
-                    attraction: Math.ceil(user.criteria1Rating) || 0,
-                    vibe: Math.ceil(user.criteria2Rating) || 0,
+                    attraction:
+                        Math.ceil(user.criteria1Rating ?? 0),
+
+                    communication:
+                        Math.ceil(user.criteria2Rating ?? 0),
+
                     personality:
-                        Math.ceil(user.criteria3Rating) || 0,
-                    conversation:
-                        Math.ceil(user.criteria4Rating) || 0,
-                    respect: Math.ceil(user.criteria5Rating) || 0,
-                })
-                return
+                        Math.ceil(user.criteria3Rating ?? 0),
+
+                    vibe:
+                        Math.ceil(user.criteria4Rating ?? 0),
+
+                    confidence:
+                        Math.ceil(user.criteria5Rating ?? 0),
+
+                    humour:
+                        Math.ceil(user.criteria6Rating ?? 0),
+
+                    respect:
+                        Math.ceil(user.criteria7Rating ?? 0),
+
+                    authenticity:
+                        Math.ceil(user.criteria8Rating ?? 0),
+
+                    effort:
+                        Math.ceil(user.criteria9Rating ?? 0),
+
+                    reliability:
+                        Math.ceil(user.criteria10Rating ?? 0),
+                });
+
+                setLoading(false);
+                return;
             }
 
             try {
-                const rating = await profileRatingRepository.getProfileRating(
-                    user!.id,
-                    profileOwnerId,
-                );
+                const rating =
+                    await profileRatingRepository.getProfileRating(
+                        user.id,
+                        profileOwnerId,
+                    );
 
                 console.log("Rating:", rating);
-                console.log("ID:", profileOwnerId);
-                console.log("UID:", user!.uid);
+                console.log("Profile ID:", profileOwnerId);
+                console.log("UID:", user.uid);
 
                 if (!mounted) return;
 
@@ -121,12 +184,15 @@ export default function RateProfileScreen({
 
                     setRatings({
                         attraction: rating.criteria1,
-                        vibe: rating.criteria2,
-                        personality:
-                            rating.criteria3,
-                        conversation:
-                            rating.criteria4,
-                        respect: rating.criteria5,
+                        communication: rating.criteria2,
+                        personality: rating.criteria3,
+                        vibe: rating.criteria4,
+                        confidence: rating.criteria5,
+                        humour: rating.criteria6,
+                        respect: rating.criteria7,
+                        authenticity: rating.criteria8,
+                        effort: rating.criteria9,
+                        reliability: rating.criteria10,
                     });
                 }
             } catch (error) {
@@ -146,14 +212,14 @@ export default function RateProfileScreen({
         return () => {
             mounted = false;
         };
-    }, [profileOwnerId]);
+    }, [profileOwnerId, user, isMe]);
 
-    // ─────────────────────────────────────────────
-    // CHANGE RATING
-    // ─────────────────────────────────────────────
+    /* ─────────────────────────────────────────────
+       CHANGE RATING
+    ───────────────────────────────────────────── */
 
     const setRating = useCallback(
-        (id: string, value: number) => {
+        (id: RatingCategoryId, value: number) => {
             setRatings((current) => {
                 if (current[id] === value) {
                     return current;
@@ -168,23 +234,29 @@ export default function RateProfileScreen({
         [],
     );
 
-    // ─────────────────────────────────────────────
-    // SUBMIT / UPDATE
-    // ─────────────────────────────────────────────
+    /* ─────────────────────────────────────────────
+       SUBMIT / UPDATE
+    ───────────────────────────────────────────── */
 
     const handleSubmit = useCallback(async () => {
-        if (submitting) return;
+        if (submitting || !user) return;
 
         try {
             setSubmitting(true);
 
             await profileRatingRepository.createOrUpdateProfileRating(
                 profileOwnerId,
+
                 ratings.attraction,
-                ratings.vibe,
+                ratings.communication,
                 ratings.personality,
-                ratings.conversation,
+                ratings.vibe,
+                ratings.confidence,
+                ratings.humour,
                 ratings.respect,
+                ratings.authenticity,
+                ratings.effort,
+                ratings.reliability,
             );
 
             setHasExistingRating(true);
@@ -207,7 +279,12 @@ export default function RateProfileScreen({
         ratings,
         submitting,
         hasExistingRating,
+        user,
     ]);
+
+    /* ─────────────────────────────────────────────
+       UI
+    ───────────────────────────────────────────── */
 
     return (
         <AppScreen
@@ -225,7 +302,9 @@ export default function RateProfileScreen({
                     className="px-6 pt-6 pb-3"
                 >
                     <Text className="text-[26px] font-bold tracking-tight">
-                        {isMe ? "Your Ratings" : `Rate ${displayName || " this profile"}`}
+                        {isMe
+                            ? "Your Ratings"
+                            : `Rate ${displayName || "this profile"}`}
                     </Text>
 
                     <Text className="mt-1.5 text-sm text-muted-foreground">
@@ -244,18 +323,13 @@ export default function RateProfileScreen({
                                 key={category.id}
                                 title={category.title}
                                 subtitle={category.subtitle}
-                                value={
-                                    ratings[category.id]
-                                }
+                                value={ratings[category.id]}
                                 onChange={setRating}
                                 categoryId={category.id}
-                                primaryColor={
-                                    theme.primary
-                                }
+                                primaryColor={theme.primary}
                                 last={
                                     index ===
-                                    RATING_CATEGORIES.length -
-                                    1
+                                    RATING_CATEGORIES.length - 1
                                 }
                                 disabled={isMe}
                             />
@@ -265,26 +339,28 @@ export default function RateProfileScreen({
 
                 {/* FOOTER */}
 
-                {!isMe && <VStack
-                    gap="sm"
-                    className="px-6 pt-7"
-                >
-                    <Pressable
-                        disabled={
-                            loading || submitting
-                        }
-                        onPress={handleSubmit}
-                        className="h-14 items-center justify-center rounded-2xl bg-primary active:opacity-80"
+                {!isMe && (
+                    <VStack
+                        gap="sm"
+                        className="px-6 pt-7"
                     >
-                        <Text className="text-[15px] font-semibold text-primary-foreground">
-                            {submitting
-                                ? "Saving..."
-                                : hasExistingRating
-                                    ? "Update"
-                                    : "Submit"}
-                        </Text>
-                    </Pressable>
-                </VStack>}
+                        <Pressable
+                            disabled={
+                                loading || submitting
+                            }
+                            onPress={handleSubmit}
+                            className="h-14 items-center justify-center rounded-2xl bg-primary active:opacity-80"
+                        >
+                            <Text className="text-[15px] font-semibold text-primary-foreground">
+                                {submitting
+                                    ? "Saving..."
+                                    : hasExistingRating
+                                      ? "Update"
+                                      : "Submit"}
+                            </Text>
+                        </Pressable>
+                    </VStack>
+                )}
             </VStack>
         </AppScreen>
     );
@@ -307,18 +383,27 @@ const RatingRow = memo(function RatingRow({
     title: string;
     subtitle: string;
     value?: number;
-    onChange: (id: string, value: number) => void;
-    categoryId: string;
+    onChange: (
+        id: RatingCategoryId,
+        value: number,
+    ) => void;
+    categoryId: RatingCategoryId;
     primaryColor: string;
     last?: boolean;
     disabled?: boolean;
 }) {
     return (
         <View
-            className={`flex-row items-center px-4 py-3.5`}
+            className={`flex-row items-center px-4 py-3.5 ${
+                !last ? "border-b border-border" : ""
+            }`}
         >
             {/* LEFT — TITLE + DESCRIPTION */}
-            <VStack gap="none" className="flex-1 pr-3">
+
+            <VStack
+                gap="none"
+                className="flex-1 pr-3"
+            >
                 <Text className="text-base font-semibold">
                     {title}
                 </Text>
@@ -329,22 +414,31 @@ const RatingRow = memo(function RatingRow({
             </VStack>
 
             {/* RIGHT — 5 STARS */}
+
             <HStack gap="none" align="center">
                 {[1, 2, 3, 4, 5].map((star) => {
                     const selected =
-                        value !== undefined && star <= value;
+                        value !== undefined &&
+                        star <= value;
 
                     return (
                         <Pressable
                             key={star}
                             disabled={disabled}
                             onPress={() =>
-                                onChange(categoryId, star)
+                                onChange(
+                                    categoryId,
+                                    star,
+                                )
                             }
                             className="h-8 w-7 items-center justify-center"
                         >
                             <MaterialCommunityIcons
-                                name={selected ? "star" : "star-outline"}
+                                name={
+                                    selected
+                                        ? "star"
+                                        : "star-outline"
+                                }
                                 size={18}
                                 color={
                                     selected

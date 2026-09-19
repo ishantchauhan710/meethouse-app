@@ -28,6 +28,11 @@ export async function createOrUpdateProfileRating(
     criteria3: number,
     criteria4: number,
     criteria5: number,
+    criteria6: number,
+    criteria7: number,
+    criteria8: number,
+    criteria9: number,
+    criteria10: number,
 ): Promise<boolean> {
     const givenBy = getAuth().currentUser?.uid;
 
@@ -49,6 +54,11 @@ export async function createOrUpdateProfileRating(
         criteria3,
         criteria4,
         criteria5,
+        criteria6,
+        criteria7,
+        criteria8,
+        criteria9,
+        criteria10,
     ];
 
     if (
@@ -105,6 +115,11 @@ export async function createOrUpdateProfileRating(
                 oldRating.criteria3,
                 oldRating.criteria4,
                 oldRating.criteria5,
+                oldRating.criteria6,
+                oldRating.criteria7,
+                oldRating.criteria8,
+                oldRating.criteria9,
+                oldRating.criteria10,
             ]
             : null;
 
@@ -123,6 +138,11 @@ export async function createOrUpdateProfileRating(
             Number(userData?.criteria3Rating ?? 0),
             Number(userData?.criteria4Rating ?? 0),
             Number(userData?.criteria5Rating ?? 0),
+            Number(userData?.criteria6Rating ?? 0),
+            Number(userData?.criteria7Rating ?? 0),
+            Number(userData?.criteria8Rating ?? 0),
+            Number(userData?.criteria9Rating ?? 0),
+            Number(userData?.criteria10Rating ?? 0),
         ];
 
         const newAverages = currentAverages.map(
@@ -163,6 +183,11 @@ export async function createOrUpdateProfileRating(
                 criteria3,
                 criteria4,
                 criteria5,
+                criteria6,
+                criteria7,
+                criteria8,
+                criteria9,
+                criteria10,
 
                 givenBy,
                 givenTo,
@@ -197,6 +222,22 @@ export async function createOrUpdateProfileRating(
             ),
             criteria5Rating: Number(
                 newAverages[4].toFixed(2),
+            ),
+
+            criteria6Rating: Number(
+                newAverages[5].toFixed(2),
+            ),
+            criteria7Rating: Number(
+                newAverages[6].toFixed(2),
+            ),
+            criteria8Rating: Number(
+                newAverages[7].toFixed(2),
+            ),
+            criteria9Rating: Number(
+                newAverages[8].toFixed(2),
+            ),
+            criteria10Rating: Number(
+                newAverages[9].toFixed(2),
             ),
 
             rating: Number(overall.toFixed(2)),
