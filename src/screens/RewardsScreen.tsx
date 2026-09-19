@@ -13,6 +13,7 @@ import * as Clipboard from "expo-clipboard";
 import { Accelerometer } from "expo-sensors";
 import Pressable from "../components/ui/Pressable";
 import { couponRepository, rewardRepository } from "../repository";
+import { Analytics } from "../services/analytics";
 import { COUPON_COST } from "../services/db/coupon";
 import { getRewardPoints } from "../services/db/reward";
 import { useUserStore } from "../store/user";
@@ -127,6 +128,7 @@ export default function RewardsScreen() {
                         lastShakeTime.current = now;
 
                         await handleCreateReward()
+                        await Analytics.logEvent("reward_shake");
 
                         console.log("📱 PHONE SHAKE DETECTED!");
                     }

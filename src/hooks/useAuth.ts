@@ -2,13 +2,14 @@ import { router } from "expo-router";
 import { useEffect } from "react";
 
 import {
-    authRepository,
-    userRepository,
+  authRepository,
+  userRepository,
 } from "@/src/repository";
 
-import { locationService } from "@/src/services";
 import { useAuthStore } from "@/src/store/auth";
 import { useUserStore } from "@/src/store/user";
+import { Analytics } from "../services/analytics";
+import { Crashlytics } from "../services/crashlytics";
 
 export function useAuth() {
   const {
@@ -19,7 +20,6 @@ export function useAuth() {
   const { setUser } = useUserStore();
 
   useEffect(() => {
-    // On Auth state change
     const unsubscribe =
       authRepository.subscribe(user => {
         void (async () => {
@@ -28,10 +28,22 @@ export function useAuth() {
 
             // Not authenticated
             if (!user) {
+              Crashlytics.log("User signed out");
+
+              await Analytics.logEvent("auth_signed_out");
+
               setUser(null);
               router.replace("/login");
               return;
             }
+
+            Crashlytics.log(
+              "Firebase authentication successful"
+            );
+
+            await Analytics.logEvent(
+              "auth_authenticated"
+            );
 
             // Get application user
             const userExists =
@@ -40,11 +52,35 @@ export function useAuth() {
             // Firebase user exists,
             // but profile has not been created.
             if (!userExists?.id) {
+              Crashlytics.log(
+                "Authenticated user has no profile"
+              );
+
+              await Analytics.logEvent(
+                "auth_profile_missing"
+              );
+
               router.replace("/create-profile");
               return;
             }
 
             setUser(userExists);
+
+            // Associate Crashlytics reports
+            // with this Firebase user.
+            await Crashlytics.setUserId(user.uid);
+
+            // Associate Analytics events
+            // with this Firebase user.
+            await Analytics.setUserId(user.uid);
+
+            Crashlytics.log(
+              "User profile loaded successfully"
+            );
+
+            await Analytics.logEvent(
+              "auth_profile_loaded"
+            );
 
             router.replace("/home");
           } catch (error) {
@@ -53,10 +89,22 @@ export function useAuth() {
               error
             );
 
+            Crashlytics.recordError(
+              error instanceof Error
+                ? error
+                : new Error(String(error))
+            );
+
+            Crashlytics.log(
+              "Auth initialization failed"
+            );
+
+            await Analytics.logEvent(
+              "auth_initialization_failed"
+            );
+
             setUser(null);
             setAuthUser(null);
-
-            locationService.stopLocationWatcher();
 
             router.replace("/login");
           } finally {

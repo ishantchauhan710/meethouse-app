@@ -9,6 +9,7 @@ import LocationPermissionSheet from "../components/sheets/LocationPermissionShee
 import Map from "../components/ui/Map";
 import { chatRequestRepository, userLocationRepository } from "../repository";
 import { locationService } from "../services";
+import { Analytics } from "../services/analytics";
 import {
   LocationStatus,
 } from "../services/location";
@@ -433,7 +434,7 @@ export default function HomeScreen() {
 
   return (
     <View className="flex-1">
-
+      {/* <Button className="absolute bottom-0 z-50" onPress={() => {Crashlytics.recordError(new Error("Hi! Test123"))}} >Hi</Button> */}
       <LocationPermissionSheet
         onAllow={() => {
           Linking.openSettings();
@@ -450,7 +451,12 @@ export default function HomeScreen() {
         region={region}
         currentUserLocation={userLocation}
         nearbyUsers={nearbyUsers}
-        onItemSelected={(userLocation) => { setSelectedUserLocation(userLocation) }}
+        onItemSelected={async (userLocation) => {
+          await Analytics.logEvent("map_user_selected", {
+            user_id: userLocation.userId,
+          });
+          setSelectedUserLocation(userLocation)
+        }}
       />
 
       {/* LOADING LOCATION POPUP ON FIRST LOAD */}
