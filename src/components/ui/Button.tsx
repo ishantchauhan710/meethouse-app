@@ -8,6 +8,7 @@ import Text from "./Text";
 
 type ButtonVariant =
   | "primary"
+  | "accent"
   | "secondary"
   | "outline"
   | "ghost"
@@ -49,6 +50,12 @@ export default function Button({
       bg: theme.primary,
       border: theme.primary,
       text: theme.primaryForeground,
+    },
+
+    accent: {
+      bg: theme.accent,
+      border: theme.accent,
+      text: theme.accentForeground,
     },
 
     secondary: {
@@ -100,14 +107,14 @@ export default function Button({
       style={
         isCustom
           ? {
-              opacity: disabled ? 0.45 : 1,
-            }
+            opacity: disabled ? 0.45 : 1,
+          }
           : {
-              backgroundColor: style.bg,
-              borderWidth: variant === "ghost" ? 0 : 1,
-              borderColor: style.border,
-              opacity: disabled ? 0.45 : 1,
-            }
+            backgroundColor: style.bg,
+            borderWidth: variant === "ghost" ? 0 : 1,
+            borderColor: style.border,
+            opacity: disabled ? 0.45 : 1,
+          }
       }
     >
       {loading ? (
@@ -135,8 +142,8 @@ export default function Button({
               isCustom
                 ? undefined
                 : {
-                    color: textColor,
-                  }
+                  color: textColor,
+                }
             }
           >
             {children}

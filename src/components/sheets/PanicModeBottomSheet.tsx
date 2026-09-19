@@ -121,7 +121,7 @@ export default function PanicModeBottomSheet({
                 <Button
                     startIcon="call-outline"
                     onPress={() => callNumber("112")}
-                    variant="outline"
+                    variant="accent"
                 >
                     Call 112 (Emergency)
                 </Button>
