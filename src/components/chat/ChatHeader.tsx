@@ -8,7 +8,6 @@ import { User } from "@/src/types/db";
 import { formatLastSeen } from "@/src/util/date";
 
 import LiveLocationSheet from "../sheets/LiveLocationSheet";
-import UserProfileBottomSheet from "../sheets/UserProfileBottomSheet";
 import { AppBottomSheetRef } from "../ui/AppBottomSheet";
 import Pressable from "../ui/Pressable";
 import Text from "../ui/Text";
@@ -30,7 +29,6 @@ export default function ChatHeader({
     const router = useRouter();
 
     const locationSheetRef = useRef<AppBottomSheetRef>(null);
-    const profileSheetRef = useRef<AppBottomSheetRef>(null);
 
     const presence = usePresenceStore(
         (state) =>
@@ -69,7 +67,6 @@ export default function ChatHeader({
                     {/* Profile */}
                     <Pressable
                         onPress={() =>
-                            // profileSheetRef.current?.present()
                             router.push(`/profile/${user?.id}`)
                         }
                         className="flex-1 flex-row items-center"
@@ -160,17 +157,6 @@ export default function ChatHeader({
 
                 </View>
             </View>
-
-            {/* User Profile */}
-            <UserProfileBottomSheet
-                ref={profileSheetRef}
-                user={user}
-                distance="Nearby"
-                disableChat
-                onClose={() =>
-                    profileSheetRef.current?.dismiss()
-                }
-            />
 
             {/* Live Location */}
             <LiveLocationSheet

@@ -6,10 +6,8 @@ import { ChatRequest } from "@/src/types/db";
 import { getRelativeTime } from "@/src/util/date";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useRef } from "react";
+import { router } from "expo-router";
 import { Pressable, View } from "react-native";
-import UserProfileBottomSheet from "../sheets/UserProfileBottomSheet";
-import { AppBottomSheetRef } from "../ui/AppBottomSheet";
 
 type Props = {
   request: ChatRequest;
@@ -31,10 +29,10 @@ export default function ChatRequestCard({
     ? request.sender!
     : request.receiver!;
 
-  const profileSheetRef = useRef<AppBottomSheetRef>(null);
-
   function openProfile() {
-    profileSheetRef.current?.present();
+    if (user?.id) {
+      router.push(`/profile/${user.id}`);
+    }
   }
 
   const theme = useTheme()
@@ -200,17 +198,6 @@ export default function ChatRequestCard({
           </VStack>
         </HStack>
       </View >
-
-      {/* Profile Sheet */}
-      < UserProfileBottomSheet
-        ref={profileSheetRef}
-        user={user}
-        distance=""
-        disableChat
-        onClose={() =>
-          profileSheetRef.current?.dismiss()
-        }
-      />
     </>
   );
 }

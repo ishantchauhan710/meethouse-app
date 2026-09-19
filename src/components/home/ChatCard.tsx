@@ -6,7 +6,6 @@ import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import ChatRequestBottomSheet from "../sheets/ChatRequestBottomSheet";
-import UserProfileBottomSheet from "../sheets/UserProfileBottomSheet";
 import { AppBottomSheetRef } from "../ui/AppBottomSheet";
 import Button from "../ui/Button";
 import { AppImage } from "../ui/Image";
@@ -35,7 +34,6 @@ export default function ChatCard({
   onClose,
   onChatRequest,
 }: ChatCardProps) {
-  const profileSheetRef = useRef<AppBottomSheetRef>(null);
   const chatRequestSheetRef = useRef<AppBottomSheetRef>(null);
 
   const authUser = useAuthStore((state) => state.authUser);
@@ -217,17 +215,6 @@ export default function ChatCard({
           </Button>
         )}
       </View>
-
-      <UserProfileBottomSheet
-        ref={profileSheetRef}
-        user={user.user}
-        distance={distance}
-        onChat={handleChat}
-        onClose={() =>
-          profileSheetRef.current?.dismiss()
-        }
-        disableChat={isMe}
-      />
 
       <ChatRequestBottomSheet
         ref={chatRequestSheetRef}

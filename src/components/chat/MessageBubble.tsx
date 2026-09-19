@@ -1,13 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useRef } from "react";
 import { View } from "react-native";
 
 import { Message, User } from "@/src/types/db";
 
 import { router } from "expo-router";
-import UserProfileBottomSheet from "../sheets/UserProfileBottomSheet";
-import { AppBottomSheetRef } from "../ui/AppBottomSheet";
 import Pressable from "../ui/Pressable";
 import Text from "../ui/Text";
 
@@ -28,7 +25,6 @@ export default function MessageBubble({
     user,
     showAvatar = true,
 }: Props) {
-    const profileSheetRef = useRef<AppBottomSheetRef>(null);
 
     const time = (() => {
         if (!message.createdAt) return "";
@@ -65,7 +61,6 @@ export default function MessageBubble({
                             {showAvatar && user ? (
                                 <Pressable
                                     onPress={() =>
-                                        // profileSheetRef.current?.present()
                                         router.push(`/profile/${user?.id}`)
                                     }
                                     className="h-[30px] w-[30px]"
@@ -161,16 +156,7 @@ export default function MessageBubble({
                 </View>
             </View>
 
-            {/* Profile */}
-            <UserProfileBottomSheet
-                ref={profileSheetRef}
-                user={user}
-                distance="Nearby"
-                disableChat
-                onClose={() =>
-                    profileSheetRef.current?.dismiss()
-                }
-            />
+    
         </>
     );
 }
