@@ -3,12 +3,11 @@ import Text from "@/src/components/ui/Text";
 import { useTheme } from "@/src/providers/ThemeProvider";
 import { ProfileVisit, User } from "@/src/types/db";
 import { getRelativeTime } from "@/src/util/date";
+import { verifyPremium } from "@/src/util/premium";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import { useRef } from "react";
 import { View } from "react-native";
-import { AppBottomSheetRef } from "../ui/AppBottomSheet";
 import Pressable from "../ui/Pressable";
 
 type Props = {
@@ -26,12 +25,11 @@ export default function ProfileViewCard({
 
     const isAnonymousBrowsingMode = user.ghostMode === true;
 
-    const profileSheetRef = useRef<AppBottomSheetRef>(null);
 
     const isBlurred = blurForFreeUser && !isAnonymousBrowsingMode;
 
     function openProfile() {
-        if (isAnonymousBrowsingMode || isBlurred) return;
+        if (!verifyPremium() || isAnonymousBrowsingMode || isBlurred) return;
         router.push(`/profile/${user.id}`);
     }
 

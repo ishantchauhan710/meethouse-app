@@ -292,8 +292,7 @@ export default function MessageScreen() {
                                                     )
                                                 }
                                                 showAvatar={
-                                                    !mine &&
-                                                    isLastInGroup
+                                                   false
                                                 }
                                             />
                                         </View>

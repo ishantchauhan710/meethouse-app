@@ -23,12 +23,14 @@ export default function RequestsScreen() {
     state => state.user
   );
 
-  const uid = user?.uid
+  const uid = user?.id
 
   const allRequests =
     useChatRequestStore(
       state => state.requests
     );
+
+    console.log(allRequests);
 
   const profileVisits =
     useProfileVisitStore(
@@ -248,7 +250,6 @@ export default function RequestsScreen() {
                       key={visit.id}
                       visit={visit}
                       user={visit.visitor!}
-                      blurForFreeUser={user?.hasPremium}
                     />
                   );
                 }

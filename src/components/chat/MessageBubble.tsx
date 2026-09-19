@@ -135,7 +135,7 @@ export default function MessageBubble({
                     }`}
             >
                 {/* Avatar */}
-                {!mine && (
+                {!mine && showAvatar && (
                     <View
                         className={`mr-2.5 w-8 justify-end ${showAvatar
                             ? ""
