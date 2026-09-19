@@ -9,6 +9,7 @@ import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 
 import { Timestamp } from "@react-native-firebase/firestore";
+import * as Clipboard from "expo-clipboard";
 import { Accelerometer } from "expo-sensors";
 import Pressable from "../components/ui/Pressable";
 import { couponRepository, rewardRepository } from "../repository";
@@ -17,6 +18,7 @@ import { getRewardPoints } from "../services/db/reward";
 import { useUserStore } from "../store/user";
 import { Coupon, Reward } from "../types/db";
 import { formatDate } from "../util/date";
+import { showInfo } from "../util/toast";
 
 export default function RewardsScreen() {
     const [rewards, setRewards] = useState<Reward[]>([]);
@@ -176,6 +178,12 @@ export default function RewardsScreen() {
     };
 
     const isEligibleToClaimReward = user?.lastRewardClaimedOn ? new Date(user.lastRewardClaimedOn.toDate()).toDateString() !== new Date().toDateString() : true
+
+    const handleCopyReferralId = async () => {
+        await Clipboard.setStringAsync(user!.id);
+        showInfo("Referral ID copied");
+    };
+
 
     return (
         <AppScreen
@@ -618,6 +626,47 @@ export default function RewardsScreen() {
                                 added later.
                             </Text>
                         </VStack>
+                    </HStack>
+                </View>
+
+                <View className="rounded-2xl border border-border bg-card p-4">
+                    <HStack align="center" gap="md">
+                        <View className="h-10 w-10 items-center justify-center rounded-full bg-background">
+                            <Ionicons
+                                name="link-outline"
+                                size={21}
+                                className="text-muted-foreground"
+                            />
+                        </View>
+
+                        <VStack gap="xs" className="flex-1">
+                            <Text className="font-semibold text-foreground">
+                                Your Referral ID
+                            </Text>
+
+                            {/* <Text
+                                selectable
+                                numberOfLines={1}
+                                className="text-sm font-medium text-foreground"
+                            >
+                                {user?.id}
+                            </Text> */}
+                        </VStack>
+
+                        <Pressable
+                            onPress={handleCopyReferralId}
+                            className="h-9 flex-row items-center gap-1.5 rounded-xl bg-background px-3"
+                        >
+                            <Ionicons
+                                name="copy-outline"
+                                size={16}
+                                className="text-foreground"
+                            />
+
+                            <Text className="text-xs font-semibold text-foreground">
+                                Copy
+                            </Text>
+                        </Pressable>
                     </HStack>
                 </View>
 

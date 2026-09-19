@@ -50,7 +50,7 @@ export const GENDER_OPTIONS = ["Male", "Female", "Other", "Prefer not to say"] a
 export const OCCUPATION_OPTIONS = [
   "Student",
   "Engineer",
-  "Doctor",
+  "Medical",
   "Teacher",
   "Lawyer",
   "Designer",
