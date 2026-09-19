@@ -6,7 +6,7 @@ import Step2 from "../components/create-profile/Step2";
 import Step3 from "../components/create-profile/Step3";
 import Step4 from "../components/create-profile/Step4";
 import AppScreen from "../components/ui/AppScreen";
-import { authRepository, userRepository } from "../repository";
+import { authRepository, rewardRepository, userRepository } from "../repository";
 import { uploadProfilePhoto } from "../services/db/storage";
 import { useAuthStore } from "../store/auth";
 import { useUserStore } from "../store/user";
@@ -31,6 +31,7 @@ export default function CreateProfileScreen() {
   const [interests, setInterests] = useState<Interest[]>([]);
   const [lookingFor, setLookingFor] = useState<LookingFor[]>([]);
   const [gender, setGender] = useState<Gender | undefined>(undefined);
+  const [referralId, setReferralId] = useState("");
   const [occupation, setOccupation] = useState<Occupation | undefined>(undefined);
   const [photo, setPhoto] = useState<string | undefined>(undefined);
 
@@ -135,23 +136,47 @@ export default function CreateProfileScreen() {
 
       const user = await userRepository.createUser({
         id: authUser.uid,
+
         displayName: name.trim(),
         age: Number(age),
+        dateOfBirth: dob.toISOString(),
         bio: bio.trim(),
+
         interests,
         lookingFor,
+
         gender: gender!,
         occupation: occupation!,
+
         profilePictureUrl,
+        profilePictureUrls: profilePictureUrl
+          ? [profilePictureUrl]
+          : [],
+
         email: authUser.email ?? "",
         phoneNumber: authUser.phoneNumber ?? "",
+
         accountStatus: "active",
         emailVerified: authUser.emailVerified,
-        profileCompleted: true,
-        accountVerified: true,
-        dateOfBirth: dob.toISOString(),
-        hasPremium: false
+        accountVerified: false,
+        profileCompleted: false,
+
+        hasPremium: false,
+
+        // Ratings
+        criteria1Rating: 0,
+        criteria2Rating: 0,
+        criteria3Rating: 0,
+        criteria4Rating: 0,
+        criteria5Rating: 0,
+        rating: 0,
+        ratingsReceived: 0,
+
+        // Rewards
+        rewardCount: 0,
       });
+
+      const grantReward = await rewardRepository.giveReferralPoints(referralId);
 
       setUser(user);
       router.replace("/home");
@@ -172,7 +197,7 @@ export default function CreateProfileScreen() {
       )}
 
       {step === 3 && (
-        <Step3 gender={gender} setGender={setGender} occupation={occupation} setOccupation={setOccupation} onSuccess={() => handleStepChange(4)} />
+        <Step3 gender={gender} setGender={setGender} occupation={occupation} setOccupation={setOccupation} referralId={referralId} setReferralId={setReferralId} onSuccess={() => handleStepChange(4)} />
       )}
 
       {step === 4 && (

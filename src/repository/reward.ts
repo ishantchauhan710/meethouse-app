@@ -20,3 +20,7 @@ export function getRewards(
 ) {
     return rewardService.getRewards(userId);
 }
+
+export function giveReferralPoints(rewardId: string) {
+    return rewardService.giveReferralPoints(rewardId);
+}

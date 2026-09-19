@@ -17,6 +17,9 @@ interface Step3Props {
   occupation: Occupation | undefined;
   setOccupation: (occupation: Occupation) => void;
 
+  referralId: string;
+  setReferralId: (referralId: string) => void;
+
   onSuccess: () => void;
 }
 
@@ -25,6 +28,8 @@ export default function Step3({
   setGender,
   occupation,
   setOccupation,
+  referralId,
+  setReferralId,
   onSuccess,
 }: Step3Props) {
   const isValid =
@@ -62,6 +67,17 @@ export default function Step3({
             onChangeText={setOccupation}
             placeholder="Eg. Engineer, Student, Artist"
             startIcon="briefcase-outline"
+          />
+
+        </View>
+
+        <View>
+          <TextField
+            label="Referral Code (Optional)"
+            value={referralId}
+            onChangeText={setReferralId}
+            placeholder="If you have one, enter it here"
+            startIcon="ticket-outline"
           />
 
         </View>

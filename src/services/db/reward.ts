@@ -141,3 +141,60 @@ export function getRewardPoints(type: RewardType): number {
             return 0;
     }
 }
+
+export async function giveReferralPoints(
+    rewardId: string,
+): Promise<Reward> {
+    if (!rewardId) {
+        throw new Error("Invalid reward ID.");
+    }
+
+    const currentUser = getAuth().currentUser;
+
+    if (!currentUser) {
+        throw new Error("User is not authenticated.");
+    }
+
+    const points = getRewardPoints("referral");
+
+    const userRef = doc(
+        db,
+        USERS_COLLECTION,
+        rewardId,
+    );
+
+    const rewardRef = doc(
+        collection(db, REWARDS_COLLECTION),
+    );
+
+    const reward: Reward = {
+        id: rewardRef.id,
+        userId: rewardId,
+        type: "referral",
+        title: "Referral Reward",
+        description: "You earned points from a referral.",
+        points,
+    };
+
+    await runTransaction(db, async (transaction) => {
+        const userSnapshot = await transaction.get(userRef);
+
+        if (!userSnapshot.exists()) {
+            throw new Error("Referral user not found.");
+        }
+
+        // Create reward history item
+        transaction.set(rewardRef, {
+            ...reward,
+            createdAt: serverTimestamp(),
+        });
+
+        // Add points to user
+        transaction.update(userRef, {
+            rewardCount: increment(points),
+            updatedAt: serverTimestamp(),
+        });
+    });
+
+    return reward;
+}
