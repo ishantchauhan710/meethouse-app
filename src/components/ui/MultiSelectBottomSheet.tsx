@@ -148,8 +148,8 @@ export default function MultiSelectBottomSheet<T extends string>({
                     onPress={present}
                     className="flex-row items-center rounded-2xl border border-border px-4 py-1"
                     style={{
-                        backgroundColor: theme.accent + "18",
-                        borderColor: theme.accent
+                        backgroundColor: hasValue ? theme.accent + "18" : "",
+                        borderColor: hasValue ? theme.accent : theme.border
                     }}
                 >
                     {/* Leading icon */}
