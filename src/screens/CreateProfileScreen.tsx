@@ -150,6 +150,7 @@ export default function CreateProfileScreen() {
         profileCompleted: true,
         accountVerified: true,
         dateOfBirth: dob.toISOString(),
+        hasPremium: false
       });
 
       setUser(user);
