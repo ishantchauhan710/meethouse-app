@@ -1,4 +1,5 @@
 import { Timestamp } from "@react-native-firebase/firestore";
+import { Message } from "../types/db";
 
 export function getRelativeTime(date: Date | null | undefined) {
     if (!date) return "";
@@ -187,3 +188,27 @@ export function formatDate(date: Date | string | number): string {
 
     return `${day}${suffix} ${month} ${year}, ${time.toLowerCase()}`;
 }
+
+
+export function getMessageDate(message: Message) {
+    if (!message.createdAt) return null;
+
+    return message.createdAt instanceof Date
+        ? message.createdAt
+        : message.createdAt.toDate();
+};
+
+export function isSameDay(a: Date, b: Date) {
+    return a.getFullYear() === b.getFullYear() &&
+        a.getMonth() === b.getMonth() &&
+        a.getDate() === b.getDate()
+
+};
+
+export function formatDateSeparator(date: Date) {
+    return date.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+    });
+};

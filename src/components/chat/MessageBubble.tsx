@@ -48,8 +48,8 @@ export default function MessageBubble({
             >
                 <View
                     className={`max-w-[82%] flex-row ${mine
-                            ? "flex-row-reverse"
-                            : "flex-row"
+                        ? "flex-row-reverse"
+                        : "flex-row"
                         }`}
                 >
                     {/* Avatar */}
@@ -102,15 +102,15 @@ export default function MessageBubble({
                     {/* Message */}
                     <View
                         className={`${mine
-                                ? "rounded-[22px] rounded-br-[7px] bg-violet-50"
-                                : "rounded-[22px] rounded-bl-[7px] bg-primary"
+                            ? "rounded-[22px] rounded-br-[7px] bg-violet-50"
+                            : "rounded-[22px] rounded-bl-[7px] bg-primary"
                             } px-4 py-3`}
                     >
                         <Text
                             selectable
                             className={`text-[15px] leading-[21px] ${mine
-                                    ? "text-foreground"
-                                    : "text-white"
+                                ? "text-foreground"
+                                : "text-white"
                                 }`}
                         >
                             {message.text ?? ""}
@@ -120,14 +120,14 @@ export default function MessageBubble({
                         {time ? (
                             <View
                                 className={`mt-1 flex-row items-center ${mine
-                                        ? "justify-end"
-                                        : "justify-start"
+                                    ? "justify-end"
+                                    : "justify-start"
                                     }`}
                             >
                                 <Text
                                     className={`text-[10px] ${mine
-                                            ? "text-foreground/60"
-                                            : "text-white"
+                                        ? "text-foreground/60"
+                                        : "text-white"
                                         }`}
                                 >
                                     {time}
@@ -156,7 +156,7 @@ export default function MessageBubble({
                 </View>
             </View>
 
-    
+
         </>
     );
 }

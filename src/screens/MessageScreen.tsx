@@ -20,6 +20,7 @@ import Pressable from "../components/ui/Pressable";
 import Text from "../components/ui/Text";
 import { userRepository } from "../repository";
 import { useUserStore } from "../store/user";
+import { formatDateSeparator, getMessageDate, isSameDay } from "../util/date";
 import { showSuccess } from "../util/toast";
 
 export default function MessageScreen() {
@@ -225,8 +226,7 @@ export default function MessageScreen() {
                             keyExtractor={item => item.id}
                             renderItem={({ item, index }) => {
                                 const mine =
-                                    item.senderId ===
-                                    authUser?.uid;
+                                    item.senderId === authUser?.uid;
 
                                 const previousMessage =
                                     messages[index - 1];
@@ -236,51 +236,66 @@ export default function MessageScreen() {
 
                                 const isFirstInGroup =
                                     !previousMessage ||
-                                    previousMessage.senderId !==
-                                    item.senderId;
+                                    previousMessage.senderId !== item.senderId;
 
                                 const isLastInGroup =
                                     !nextMessage ||
-                                    nextMessage.senderId !==
-                                    item.senderId;
+                                    nextMessage.senderId !== item.senderId;
+
+                                const currentDate = getMessageDate(item);
+                                const previousDate = previousMessage
+                                    ? getMessageDate(previousMessage)
+                                    : null;
+
+                                const showDateSeparator =
+                                    !!currentDate &&
+                                    (!previousDate ||
+                                        !isSameDay(currentDate, previousDate));
 
                                 return (
-                                    <View
-                                        style={{
-                                            marginTop:
-                                                isFirstInGroup
-                                                    ? 10
-                                                    : 0,
-                                            marginBottom:
-                                                isLastInGroup
-                                                    ? 10
-                                                    : 4,
-                                        }}
-                                    >
-                                        <MessageBubble
-                                            message={item}
-                                            mine={mine}
-                                            user={
-                                                mine
-                                                    ? user
-                                                    : chat?.otherUser
-                                            }
-                                            showSeen={
-                                                mine &&
-                                                item.id ===
-                                                lastMyMessageId
-                                            }
-                                            seen={
-                                                !!chat?.otherUser &&
-                                                item.seenBy.includes(
-                                                    chat.otherUser.id
-                                                )
-                                            }
-                                            showAvatar={
-                                                !mine &&
-                                                isLastInGroup
-                                            }
-                                        />
+                                    <View>
+                                        {/* Date separator */}
+                                        {showDateSeparator && currentDate && (
+                                            <View className="items-center py-3">
+                                                <View className="rounded-full px-3 py-1">
+                                                    <Text className="text-[10px] font-medium text-neutral-500">
+                                                        {formatDateSeparator(currentDate)}
+                                                    </Text>
+                                                </View>
+                                            </View>
+                                        )}
+
+                                        {/* Message */}
+                                        <View
+                                            style={{
+                                                marginTop: isFirstInGroup ? 10 : 0,
+                                                marginBottom: isLastInGroup ? 10 : 4,
+                                            }}
+                                        >
+                                            <MessageBubble
+                                                message={item}
+                                                mine={mine}
+                                                user={
+                                                    mine
+                                                        ? user
+                                                        : chat?.otherUser
+                                                }
+                                                showSeen={
+                                                    mine &&
+                                                    item.id === lastMyMessageId
+                                                }
+                                                seen={
+                                                    !!chat?.otherUser &&
+                                                    item.seenBy.includes(
+                                                        chat.otherUser.id
+                                                    )
+                                                }
+                                                showAvatar={
+                                                    !mine &&
+                                                    isLastInGroup
+                                                }
+                                            />
+                                        </View>
                                     </View>
                                 );
                             }}
