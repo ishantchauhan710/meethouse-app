@@ -193,7 +193,7 @@ export default function EditProfileScreen() {
 
     function handleDobChange(date: Date) {
 
-        if(!isAtLeast18(date)) {
+        if (!isAtLeast18(date)) {
             showInfo("You must be at least 18 years old.");
             return;
         }
@@ -549,39 +549,36 @@ export default function EditProfileScreen() {
         );
     }
 
-    const photoGridData = Array.from(
-        { length: 6 },
-        (_, index) => photos[index] ?? null
-    );
+    const photoGridData = useMemo(() => {
+        return Array.from({ length: 6 }, (_, index) => ({
+            id: photos[index] ? `photo-${photos[index]}` : `empty-${index}`,
+            uri: photos[index] ?? null,
+            index,
+        }));
+    }, [photos]);
 
-    const renderPhotoItem: SortableGridRenderItem<string | null> = ({
+    const renderPhotoItem: SortableGridRenderItem<{ id: string; uri: string | null; index: number }> = ({
         item,
-        index,
     }) => {
-        if (item) {
+        if (item.uri) {
             return (
-                <Pressable
-                    onPress={() => openImagePreview(photos)}
-                    className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-muted"
-                >
-                    <Image
-                        source={{ uri: item }}
-                        contentFit="cover"
-                        transition={150}
-                        style={{
-                            width: "100%",
-                            height: "100%",
-                        }}
-                    />
+                <View className="relative aspect-square w-full overflow-hidden rounded-[18px] bg-muted">
+                    <Pressable
+                        onPress={() => openImagePreview(photos)}
+                        className="h-full w-full"
+                    >
+                        <Image
+                            source={{ uri: item.uri }}
+                            contentFit="cover"
+                            transition={150}
+                            style={{ width: "100%", height: "100%" }}
+                        />
+                    </Pressable>
 
-                    <View className="absolute inset-0 bg-black/5" />
+                    <View className="absolute inset-0 bg-black/5 pointer-events-none" />
 
                     <Pressable
-                        onPress={() => {
-                            setPhotos((current) =>
-                                current.filter((photo) => photo !== item)
-                            );
-                        }}
+                        onPress={() => removePhoto(item.index)}
                         hitSlop={8}
                         className="absolute right-2 top-2 h-7 w-7 items-center justify-center rounded-full bg-black/65"
                     >
@@ -591,7 +588,7 @@ export default function EditProfileScreen() {
                             color="white"
                         />
                     </Pressable>
-                </Pressable>
+                </View>
             );
         }
 
@@ -702,16 +699,17 @@ export default function EditProfileScreen() {
                                 <Sortable.Grid
                                     columns={3}
                                     data={photoGridData}
+                                    keyExtractor={(item) => item.id}
                                     renderItem={renderPhotoItem}
                                     rowGap={10}
                                     columnGap={10}
+                                    onDragStart={() => console.log("Drag started")}
                                     onDragEnd={({ data }) => {
-                                        setPhotos(
-                                            data.filter(
-                                                (item): item is string =>
-                                                    typeof item === "string" && item.length > 0
-                                            )
-                                        );
+                                        const updatedPhotos = data
+                                            .map((item) => item.uri)
+                                            .filter((uri): uri is string => Boolean(uri));
+
+                                        setPhotos(updatedPhotos);
                                     }}
                                 />
 
