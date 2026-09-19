@@ -275,6 +275,7 @@ export default function MessageScreen() {
                                             <MessageBubble
                                                 message={item}
                                                 mine={mine}
+                                                chatId={chatId}
                                                 user={
                                                     mine
                                                         ? user

@@ -14,6 +14,7 @@ type Props = {
     showSeen?: boolean;
     seen?: boolean;
     user?: User | null;
+    chatId?: string;
     showAvatar?: boolean;
 };
 
@@ -23,6 +24,7 @@ export default function MessageBubble({
     showSeen,
     seen,
     user,
+    chatId,
     showAvatar = true,
 }: Props) {
     const time = (() => {
@@ -71,35 +73,41 @@ export default function MessageBubble({
                         </View>
 
                         {/* Text */}
-                        <View className="ml-3 items-start flex-1">
-                            <Text
-                                className={`text-[15px] font-semibold ${mine
-                                    ? "text-foreground"
-                                    : "text-white"
-                                    }`}
-                            >
-                                {mine ? "Voice call" : "Incoming voice call"}
-                            </Text>
-                            <View className="w-full flex-row items-center justify-between">
+                        <Pressable className="ml-3 items-start flex-1" onPress={() => { 
+                            router.replace(
+                                `/room/${chatId}`,
+                            );
+                        }}>
+                            <View className="items-start flex-1">
                                 <Text
-                                    className={`text-[12px] ${mine
+                                    className={`text-[15px] font-semibold ${mine
+                                        ? "text-foreground"
+                                        : "text-white"
+                                        }`}
+                                >
+                                    {mine ? "Voice call" : "Incoming voice call"}
+                                </Text>
+                                <View className="w-full flex-row items-center justify-between">
+                                    <Text
+                                        className={`text-[12px] ${mine
                                             ? "text-muted-foreground"
                                             : "text-white/70"
-                                        }`}
-                                >
-                                    Tap to call
-                                </Text>
+                                            }`}
+                                    >
+                                        Tap to call
+                                    </Text>
 
-                                <Text
-                                    className={`text-[10px] ${mine
+                                    <Text
+                                        className={`text-[10px] ${mine
                                             ? "text-foreground/50"
                                             : "text-white/60"
-                                        }`}
-                                >
-                                    {time}
-                                </Text>
+                                            }`}
+                                    >
+                                        {time}
+                                    </Text>
+                                </View>
                             </View>
-                        </View>
+                        </Pressable>
 
 
 
