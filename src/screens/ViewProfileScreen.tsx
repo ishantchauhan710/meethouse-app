@@ -17,6 +17,7 @@ import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 import { useImagePreview } from "../providers/ImageViewProvider";
+import { useTheme } from "../providers/ThemeProvider";
 import { getUser } from "../repository/user";
 
 interface ViewProfileScreenProps {
@@ -143,7 +144,7 @@ export default function ViewProfileScreen({
 
         openImagePreview(reorderedPhotos);
     };
-    
+
 
     if (!user) {
         return (
@@ -183,7 +184,7 @@ export default function ViewProfileScreen({
             padding={false}
             loading={loading}
         >
-            <VStack gap="none" className="pb-12">
+            <VStack gap="xl" className="pb-12">
                 {/* ═══════════════════════════════════════
                     PHOTO GALLERY
                 ═══════════════════════════════════════ */}
@@ -200,8 +201,8 @@ export default function ViewProfileScreen({
                 ═══════════════════════════════════════ */}
 
                 <VStack
-                    gap="sm"
-                    className="px-6 pt-6"
+                    gap="xs"
+                    className="px-6"
                 >
                     <HStack
                         align="center"
@@ -250,15 +251,13 @@ export default function ViewProfileScreen({
                         {/* Vibe */}
                         <Pressable
                             onPress={() => {
-                                router.push(`/rate-profile/${user.id}?displayName=${user.displayName}`);
+                                router.push(
+                                    `/rate-profile/${user.id}?displayName=${user.displayName}`
+                                );
                             }}
                             className="ml-auto flex-row items-center gap-1 rounded-full border border-border bg-card px-3 py-2 active:opacity-70"
                         >
-                            <Ionicons
-                                name="sparkles-outline"
-                                size={15}
-                                className="text-primary"
-                            />
+                            <Text className="text-lg">😎</Text>
 
                             <Text className="text-sm font-semibold">
                                 {user.rating}
@@ -309,7 +308,10 @@ export default function ViewProfileScreen({
                             <ScrollView
                                 horizontal
                                 showsHorizontalScrollIndicator={false}
-                                contentContainerStyle={{ gap: 8 }}
+                                contentContainerStyle={{
+                                    gap: 8,
+                                    alignItems: "flex-start",
+                                }}
                             >
                                 {!!user.gender && (
                                     <View className="w-48 overflow-hidden rounded-sm border border-border bg-card">
@@ -482,7 +484,7 @@ function PhotoGallery({
                     source={photos[0]}
                     style={{
                         width: "100%",
-                        height: 460,
+                        height: 360,
                     }}
                 />
             </Pressable>
@@ -505,7 +507,7 @@ function PhotoGallery({
                     cachePolicy="memory-disk"
                     style={{
                         width: "100%",
-                        height: 500,
+                        height: 380,
                     }}
                 />
             </Pressable>
@@ -523,9 +525,7 @@ function PhotoGallery({
                     return (
                         <Pressable
                             key={photo}
-                            onPress={() =>
-                                onPress(actualIndex)
-                            }
+                            onPress={() => onPress(actualIndex)}
                             className="relative flex-1 overflow-hidden"
                         >
                             <Image
@@ -556,7 +556,6 @@ function PhotoGallery({
         </View>
     );
 }
-
 /* ═══════════════════════════════════════════════════
    SECTION
 ═══════════════════════════════════════════════════ */
@@ -571,7 +570,7 @@ function ProfileSection({
     children: React.ReactNode;
 }) {
     return (
-        <VStack gap="sm" className="px-6 pt-9">
+        <VStack gap="sm" className="px-6">
             <VStack gap="none">
                 <Text className="text-xl font-bold tracking-tight">
                     {title}
@@ -626,16 +625,17 @@ function InfoRow({
     value: string;
     last?: boolean;
 }) {
+    const theme = useTheme()
     return (
         <HStack
             align="center"
             className={`px-2 py-2`}
         >
-            <View className="h-10 w-10 items-center justify-center rounded-full bg-muted">
+            <View className="h-10 w-10 items-center justify-center rounded-full bg-accent/20">
                 <Ionicons
                     name={icon}
                     size={19}
-                    className="text-foreground"
+                    color={theme.accent}
                 />
             </View>
 

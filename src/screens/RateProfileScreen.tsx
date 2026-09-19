@@ -6,6 +6,7 @@ import {
 } from "react";
 import { View } from "react-native";
 
+import { MaterialCommunityIcons } from "@expo/vector-icons";
 import AppScreen from "../components/ui/AppScreen";
 import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
@@ -13,6 +14,7 @@ import Text from "../components/ui/Text";
 import { useTheme } from "../providers/ThemeProvider";
 import { profileRatingRepository } from "../repository";
 import { useUserStore } from "../store/user";
+import { showInfo } from "../util/toast";
 
 const RATING_VALUES = [
     { value: 1, label: "Not great" },
@@ -187,7 +189,7 @@ export default function RateProfileScreen({
 
             setHasExistingRating(true);
 
-            console.log(
+            showInfo(
                 hasExistingRating
                     ? "Profile rating updated."
                     : "Profile rating submitted.",
@@ -300,7 +302,7 @@ const RatingRow = memo(function RatingRow({
     categoryId,
     primaryColor,
     last,
-    disabled
+    disabled,
 }: {
     title: string;
     subtitle: string;
@@ -311,110 +313,49 @@ const RatingRow = memo(function RatingRow({
     last?: boolean;
     disabled?: boolean;
 }) {
-    const selectedRating = RATING_VALUES.find(
-        (item) => item.value === value,
-    );
-
     return (
         <View
-            className={`rounded-2xl px-4 py-5 ${value !== undefined
-                ? "bg-muted/50"
-                : ""
-                } ${!last ? "mb-2" : ""}`}
+            className={`flex-row items-center px-4 py-3.5`}
         >
-            {/* TITLE + SCORE */}
+            {/* LEFT — TITLE + DESCRIPTION */}
+            <VStack gap="none" className="flex-1 pr-3">
+                <Text className="text-base font-semibold">
+                    {title}
+                </Text>
 
-            <HStack align="center">
-                <VStack
-                    gap="none"
-                    className="flex-1"
-                >
-                    <Text className="text-[15px] font-semibold text-black">
-                        {title}
-                    </Text>
-
-                    <Text className="mt-0.5 text-xs text-muted-foreground">
-                        {subtitle}
-                    </Text>
-                </VStack>
-
-                {value !== undefined && (
-                    <VStack
-                        gap="none"
-                        align="end"
-                        className="min-w-[42px]"
-                    >
-                        <View className="flex-row items-center">
-                            <Text className="pr-1 text-xl font-bold leading-6 text-primary">
-                                {value}
-                            </Text>
-
-                            <Text className="text-[10px] text-muted-foreground">
-                                / 5
-                            </Text>
-                        </View>
-                    </VStack>
-                )}
-            </HStack>
-
-            {/* RATING SELECTOR */}
-
-            <VStack
-                gap="xs"
-                className="pt-4"
-            >
-                <HStack
-                    align="center"
-                    justify="between"
-                >
-                    {RATING_VALUES.map((item) => {
-                        const selected =
-                            value === item.value;
-
-                        return (
-                            <Pressable
-                                key={item.value}
-                                onPress={() => {
-                                    if (disabled) {
-                                        return;
-                                    }
-                                    onChange(
-                                        categoryId,
-                                        item.value,
-                                    )
-                                }
-                                }
-                                className={`h-11 flex-1 items-center justify-center rounded-xl ${selected
-                                    ? "bg-primary"
-                                    : "bg-transparent active:bg-muted"
-                                    }`}
-                            >
-                                <Text
-                                    className={`text-sm font-bold ${selected
-                                        ? "text-primary-foreground"
-                                        : "text-black"
-                                        }`}
-                                >
-                                    {item.value}
-                                </Text>
-                            </Pressable>
-                        );
-                    })}
-                </HStack>
-
-                {/* SELECTED LABEL */}
-
-                {selectedRating && (
-                    <Text
-                        className="pt-0.5 text-center text-xs font-medium"
-                        style={{
-                            color: primaryColor,
-                        }}
-                    >
-                        {selectedRating.label}
-                    </Text>
-                )}
+                <Text className="mt-0.5 text-xs leading-4 text-muted-foreground">
+                    {subtitle}
+                </Text>
             </VStack>
+
+            {/* RIGHT — 5 STARS */}
+            <HStack gap="none" align="center">
+                {[1, 2, 3, 4, 5].map((star) => {
+                    const selected =
+                        value !== undefined && star <= value;
+
+                    return (
+                        <Pressable
+                            key={star}
+                            disabled={disabled}
+                            onPress={() =>
+                                onChange(categoryId, star)
+                            }
+                            className="h-8 w-7 items-center justify-center"
+                        >
+                            <MaterialCommunityIcons
+                                name={selected ? "star" : "star-outline"}
+                                size={18}
+                                color={
+                                    selected
+                                        ? "#FACC15"
+                                        : "#D1D5DB"
+                                }
+                            />
+                        </Pressable>
+                    );
+                })}
+            </HStack>
         </View>
     );
 });

@@ -139,41 +139,43 @@ export default function ChatCard({
          {imageUri}
         </Text> */}
 
-        <View className="ml-4 flex-1">
-          <View className="flex-row items-center">
-            <Text className="text-xl font-bold text-neutral-900">
-              {user.user?.displayName},{" "}
-              {user.user?.age}
-            </Text>
+        <Pressable onPress={showProfile}>
+          <View className="ml-4 flex-1">
+            <View className="flex-row items-center">
+              <Text className="text-xl font-bold text-neutral-900">
+                {user.user?.displayName},{" "}
+                {user.user?.age}
+              </Text>
 
-            {user.user?.emailVerified && (
+              {user.user?.emailVerified && (
+                <Ionicons
+                  name="checkmark-circle"
+                  size={18}
+                  color="#0000ff"
+                  style={{ marginLeft: 6 }}
+                />
+              )}
+            </View>
+
+            <View className="mt-1 flex-row items-center">
               <Ionicons
-                name="checkmark-circle"
-                size={18}
-                color="#0000ff"
-                style={{ marginLeft: 6 }}
+                name="location-outline"
+                size={15}
+                color="#6b7280"
               />
+
+              <Text className="ml-1 text-sm text-neutral-500">
+                {distance}
+              </Text>
+            </View>
+
+            {user.user?.occupation && (
+              <Text className="mt-2 text-sm font-medium text-neutral-700">
+                {user.user.occupation}
+              </Text>
             )}
           </View>
-
-          <View className="mt-1 flex-row items-center">
-            <Ionicons
-              name="location-outline"
-              size={15}
-              color="#6b7280"
-            />
-
-            <Text className="ml-1 text-sm text-neutral-500">
-              {distance}
-            </Text>
-          </View>
-
-          {user.user?.occupation && (
-            <Text className="mt-2 text-sm font-medium text-neutral-700">
-              {user.user.occupation}
-            </Text>
-          )}
-        </View>
+        </Pressable>
       </View>
 
       {user.user?.bio && (

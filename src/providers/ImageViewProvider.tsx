@@ -1,8 +1,9 @@
+import { Image } from "expo-image";
 import { createContext, useCallback, useContext, useState } from "react";
 import ImageViewing from "react-native-image-viewing";
 
 type ImagePreviewContextType = {
-    openImagePreview: (images: string[]) => void;
+    openImagePreview: (images: string[], index?: number) => void;
     closeImagePreview: () => void;
 };
 
@@ -28,15 +29,35 @@ export default function ImagePreviewProvider({
 }) {
     const [visible, setVisible] = useState(false);
     const [images, setImages] = useState<string[]>([]);
+    const [imageIndex, setImageIndex] = useState(0);
 
     const openImagePreview = useCallback(
-        (images: string[]) => {
-            if (!images.length) {
-                return;
+        async (uris: string[], index = 0) => {
+            if (!uris.length) return;
+
+            // Preload the image the user actually tapped.
+            try {
+                await Image.prefetch(
+                    uris[index],
+                    "memory-disk"
+                );
+            } catch {
+                // Let ImageViewing handle the error.
             }
 
-            setImages(images);
+            setImages(uris);
+            setImageIndex(index);
             setVisible(true);
+
+            // Preload the rest without blocking the viewer.
+            uris.forEach((uri, i) => {
+                if (i !== index) {
+                    Image.prefetch(
+                        uri,
+                        "memory-disk"
+                    ).catch(() => {});
+                }
+            });
         },
         []
     );
@@ -55,8 +76,10 @@ export default function ImagePreviewProvider({
             {children}
 
             <ImageViewing
-                images={images.map((uri) => ({ uri }))}
-                imageIndex={0}
+                images={images.map((uri) => ({
+                    uri,
+                }))}
+                imageIndex={imageIndex}
                 visible={visible}
                 onRequestClose={closeImagePreview}
             />
