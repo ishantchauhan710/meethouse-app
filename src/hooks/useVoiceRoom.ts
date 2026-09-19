@@ -13,6 +13,7 @@ import { getApp } from "@react-native-firebase/app";
 import { getFunctions } from "@react-native-firebase/functions";
 
 import { getAgoraEngine } from "../services/agoraService";
+import { useChatMessages } from "./useChatMessages";
 
 type Props = {
     channelName: string;
@@ -34,6 +35,12 @@ const functions = getFunctions(
 export function useVoiceRoom({
     channelName,
 }: Props) {
+
+    // Firebase notifications
+    const {
+        sendCall
+    } = useChatMessages(channelName); // channelName = roomId = chatId
+
     /*
      * --------------------------------------------------
      * Engine
@@ -230,6 +237,8 @@ export function useVoiceRoom({
 
                 joinedRef.current =
                     true;
+
+                sendCall();
 
                 setJoined(true);
             },

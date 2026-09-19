@@ -153,6 +153,8 @@ export interface Message {
 
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
+
+    type: 'message' | 'call'
 }
 
 export interface ProfileVisit {

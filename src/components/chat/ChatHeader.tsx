@@ -129,7 +129,7 @@ export default function ChatHeader({
                     {/* Call Icon */}
                     <Pressable
                         onPress={() => {
-                            router.push(`/room/${chatId}`);
+                            router.replace(`/room/${chatId}`);
                         }}
                         className="ml-2 h-10 w-10 items-center justify-center rounded-full active:bg-neutral-100"
                     >

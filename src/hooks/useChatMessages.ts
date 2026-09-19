@@ -49,12 +49,26 @@ export function useChatMessages(chatId: string) {
                     senderId: authUser!.uid,
                     text: text.trim(),
                     seenBy: [authUser!.uid],
+                    type: "message",
                 });
             } finally {
                 setSending(false);
             }
         },
         [authUser, chatId, sending]
+    );
+
+    const sendCall = useCallback(
+        async () => {
+            if (!authUser) return;
+            await messageRepository.createMessage(chatId, {
+                senderId: authUser.uid,
+                text: "📞 Voice call",
+                type: "call",
+                seenBy: [authUser.uid],
+            });
+        },
+        [authUser, chatId]
     );
 
     const setTyping = useCallback(
@@ -73,6 +87,7 @@ export function useChatMessages(chatId: string) {
         authUser,
         messages,
         send,
+        sendCall,
         setTyping,
         lastMyMessageId,
     };
