@@ -135,9 +135,9 @@ export default function AppScreen({
                     }}
                 >
                     <LoaderKitView
-                        style={{ width: 50, height: 50 }}
-                        name={'BallSpinFadeLoader'}
-                        animationSpeedMultiplier={1.0} // speed up/slow down animation, default: 1.0, larger is faster
+                        style={{ width: 40, height: 40 }}
+                        name={'BallPulse'}
+                        animationSpeedMultiplier={0.7} // speed up/slow down animation, default: 1.0, larger is faster
                         color={theme.primary} // Optional: color can be: 'red', 'green',... or '#ddd', '#ffffff',...
                     />
                 </View>
