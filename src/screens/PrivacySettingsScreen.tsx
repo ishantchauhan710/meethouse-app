@@ -87,8 +87,6 @@ export default function PrivacySettingsScreen() {
                 value={ghostMode}
                 onValueChange={async value => {
 
-                  if (!verifyPremium()) return;
-
                   setGhostMode(value);
 
                   if (!user?.id) return;

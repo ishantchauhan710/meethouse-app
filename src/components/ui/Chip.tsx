@@ -1,7 +1,8 @@
 import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { Pressable, View } from "react-native";
+import { View } from "react-native";
 
 import { useTheme } from "@/src/providers/ThemeProvider";
+import Pressable from "./Pressable";
 import Text from "./Text";
 
 type ChipProps = {

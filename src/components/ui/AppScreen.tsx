@@ -62,6 +62,7 @@ export default function AppScreen({
             }}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
         >
             {children}
         </ScrollView>
