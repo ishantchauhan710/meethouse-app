@@ -13,10 +13,10 @@ import MapView, {
 } from "react-native-maps";
 import UserMarker from "./UserMarker";
 
-const CURRENT_USER_MARKER_SIZE = 64;
-const CURRENT_USER_BORDER_WIDTH = 3;
+const CURRENT_USER_MARKER_SIZE = 52;
+const CURRENT_USER_BORDER_WIDTH = 2;
 
-const NEARBY_USER_MARKER_SIZE = 56;
+const NEARBY_USER_MARKER_SIZE = 52;
 const NEARBY_USER_BORDER_WIDTH = 2;
 
 const CURRENT_LOCATION_DELTA = {
@@ -69,7 +69,8 @@ export default function Map({
         onRegionChangeComplete={onRegionChangeComplete}
         showsUserLocation={false}
         showsMyLocationButton={false}
-        showsCompass
+        showsCompass={true}
+        rotateEnabled={true}
         showsScale
         showsTraffic={false}
         showsBuildings

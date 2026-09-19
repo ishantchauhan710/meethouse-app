@@ -172,23 +172,18 @@ export default function LiveLocationMapScreen({
                 region={region}
                 onRegionChangeComplete={setRegion}
                 showsUserLocation={false}
-                // showsCompass={false}
-                // showsScale={false}
-                // showsTraffic={false}
-                // toolbarEnabled={false}
-
+                showsCompass={true}
+                rotateEnabled={true}
+                showsScale={true}
+                showsTraffic={true}
+                toolbarEnabled={true}
                 // showsUserLocation={false}
                 showsMyLocationButton={false}
-                // showsCompass
-                showsScale
-                showsTraffic={false}
                 showsBuildings
                 showsIndoors
                 showsIndoorLevelPicker
-                toolbarEnabled
                 zoomEnabled
                 zoomControlEnabled
-                rotateEnabled
                 scrollEnabled
                 pitchEnabled
                 loadingEnabled
@@ -220,7 +215,7 @@ export default function LiveLocationMapScreen({
                                 ? "You"
                                 : marker.displayName
                         }
-                        size={56}
+                        size={52}
                         borderWidth={2}
                         onItemSelected={() => { }}
                     />
