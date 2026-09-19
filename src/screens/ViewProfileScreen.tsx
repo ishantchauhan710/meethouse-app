@@ -43,8 +43,8 @@ export default function ViewProfileScreen({
         async function fetchUser() {
             try {
                 setUserLoading(true);
-
-                const result = await getUser(id, true);
+                const shouldNotify = user?.anonymousBrowseMode
+                const result = await getUser(id, shouldNotify);
 
                 if (mounted) {
                     setUser(result ?? null);
