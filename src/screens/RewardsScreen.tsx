@@ -8,14 +8,15 @@ import Button from "../components/ui/Button";
 import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 
+import { Timestamp } from "@react-native-firebase/firestore";
 import { Accelerometer } from "expo-sensors";
 import Pressable from "../components/ui/Pressable";
 import { couponRepository, rewardRepository } from "../repository";
+import { COUPON_COST } from "../services/db/coupon";
 import { getRewardPoints } from "../services/db/reward";
 import { useUserStore } from "../store/user";
 import { Coupon, Reward } from "../types/db";
-
-const REWARD_THRESHOLD = 100;
+import { formatDate } from "../util/date";
 
 export default function RewardsScreen() {
     const [rewards, setRewards] = useState<Reward[]>([]);
@@ -50,22 +51,22 @@ export default function RewardsScreen() {
         loadRewards();
     }, [loadRewards]);
 
-    const { user, incrementReward, decrementReward } = useUserStore((state) => state)
+    const { user, incrementReward, decrementReward, updateUser } = useUserStore((state) => state)
 
     const rewardCount = user?.rewardCount || 0
 
     const progress = Math.min(
-        rewardCount / REWARD_THRESHOLD,
+        rewardCount / COUPON_COST,
         1,
     );
 
     const remaining = Math.max(
-        REWARD_THRESHOLD - rewardCount,
+        COUPON_COST - rewardCount,
         0,
     );
 
     const isUnlocked =
-        rewardCount >= REWARD_THRESHOLD;
+        rewardCount >= COUPON_COST;
 
     const handleCreateReward = async () => {
         if (!userId || creating) return;
@@ -85,6 +86,8 @@ export default function RewardsScreen() {
             setRewards((prevRewards) => [result, ...prevRewards]);
 
             incrementReward(getRewardPoints("daily_login"));
+            updateUser({ lastRewardClaimedOn: Timestamp.now() });
+
 
         } catch (error) {
             console.error("Failed to create reward:", error);
@@ -154,7 +157,7 @@ export default function RewardsScreen() {
 
             setCoupons((prev) => [coupon, ...prev]);
 
-            decrementReward(100);
+            decrementReward(COUPON_COST);
 
 
             setShowConfetti(true);
@@ -171,6 +174,8 @@ export default function RewardsScreen() {
             setGeneratingCoupon(false);
         }
     };
+
+    const isEligibleToClaimReward = user?.lastRewardClaimedOn ? new Date(user.lastRewardClaimedOn.toDate()).toDateString() !== new Date().toDateString() : true
 
     return (
         <AppScreen
@@ -211,7 +216,7 @@ export default function RewardsScreen() {
                                     </Text>
 
                                     <Text className="text-base text-muted-foreground">
-                                        / {REWARD_THRESHOLD}
+                                        / {COUPON_COST}
                                     </Text>
                                 </HStack>
                             </VStack>
@@ -220,23 +225,19 @@ export default function RewardsScreen() {
                                 className="h-14 w-14 items-center justify-center rounded-full"
                                 style={{
                                     backgroundColor: isUnlocked
-                                        ? "rgba(34, 197, 94, 0.12)"
-                                        : "rgba(124, 92, 255, 0.12)",
+                                        ? "rgba(34, 197, 94, 0.03)"
+                                        : "rgba(124, 92, 255, 0.03)",
                                 }}
                             >
-                                <Ionicons
-                                    name={
-                                        isUnlocked
-                                            ? "checkmark-circle-outline"
-                                            : "diamond-outline"
-                                    }
-                                    size={28}
-                                    className={
-                                        isUnlocked
-                                            ? "text-green-500"
-                                            : "text-primary"
-                                    }
-                                />
+                                {isUnlocked ? (
+                                    <Ionicons
+                                        name="checkmark-circle-outline"
+                                        size={28}
+                                        className="text-green-500"
+                                    />
+                                ) : (
+                                    <Text className="text-2xl">💎</Text>
+                                )}
                             </View>
                         </HStack>
 
@@ -265,37 +266,46 @@ export default function RewardsScreen() {
                         </VStack>
 
                         {/* Generate Reward */}
-                        <Button
+                        {/* <Button
                             startIcon="gift-outline"
-                            disabled={creating}
+                            disabled={creating || !isEligibleToClaimReward}
                             onPress={handleCreateReward}
                         >
                             {creating
                                 ? "Adding reward..."
                                 : "Generate Reward"}
-                        </Button>
+                        </Button> */}
 
                         {/* Shake */}
+                        {/* Daily Reward Status */}
                         <View className="rounded-2xl bg-background px-4 py-5">
-                            <VStack
-                                gap="sm"
-                                align="center"
-                            >
-                                <View className="h-14 w-14 items-center justify-center rounded-full">
+                            <VStack gap="sm" align="center">
+                                <View className="h-14 w-14 items-center justify-center rounded-full bg-primary/10">
                                     <Ionicons
-                                        name="phone-portrait-outline"
-                                        size={34}
-                                        className="text-primary"
+                                        name={
+                                            isEligibleToClaimReward
+                                                ? "phone-portrait-outline"
+                                                : "checkmark-circle-outline"
+                                        }
+                                        size={32}
+                                        className={
+                                            isEligibleToClaimReward
+                                                ? "text-primary"
+                                                : "text-success"
+                                        }
                                     />
                                 </View>
 
                                 <Text className="text-base font-semibold text-foreground">
-                                    Shake to claim
+                                    {isEligibleToClaimReward
+                                        ? "Shake to claim"
+                                        : "Reward Claimed"}
                                 </Text>
 
                                 <Text className="px-4 text-center text-xs leading-5 text-muted-foreground">
-                                    Shake your phone to claim your available
-                                    reward when you've reached the required count.
+                                    {isEligibleToClaimReward
+                                        ? "Shake your phone to claim today's reward."
+                                        : "You've already claimed today's reward. Come back tomorrow!"}
                                 </Text>
                             </VStack>
                         </View>
@@ -457,9 +467,7 @@ export default function RewardsScreen() {
 
                                                     <Text className="text-xs text-muted-foreground">
                                                         {reward.createdAt
-                                                            ? reward.createdAt
-                                                                .toDate()
-                                                                .toLocaleString()
+                                                            ? formatDate(reward.createdAt.toDate())
                                                             : "Just now"}
                                                     </Text>
                                                 </VStack>
@@ -551,9 +559,7 @@ export default function RewardsScreen() {
 
                                                     <Text className="text-xs text-muted-foreground">
                                                         {coupon.expiresAt
-                                                            ? `Expires ${coupon.expiresAt
-                                                                .toDate()
-                                                                .toLocaleDateString()}`
+                                                            ? `Expires ${formatDate(coupon.expiresAt.toDate())}`
                                                             : "No expiration"}
                                                     </Text>
                                                 </VStack>

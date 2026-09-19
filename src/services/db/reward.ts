@@ -63,6 +63,29 @@ export async function createReward(
             throw new Error("User profile not found.");
         }
 
+        const lastRewardClaimedOn =
+            userSnapshot.data()?.lastRewardClaimedOn?.toDate?.() ?? null;
+
+        const now = new Date();
+
+        if (lastRewardClaimedOn) {
+            const lastDate = new Date(
+                lastRewardClaimedOn.getFullYear(),
+                lastRewardClaimedOn.getMonth(),
+                lastRewardClaimedOn.getDate()
+            );
+
+            const today = new Date(
+                now.getFullYear(),
+                now.getMonth(),
+                now.getDate()
+            );
+
+            if (lastDate.getTime() === today.getTime()) {
+                throw new Error("Reward already claimed today.");
+            }
+        }
+
         transaction.set(rewardRef, {
             ...reward,
             createdAt: serverTimestamp(),
@@ -70,6 +93,7 @@ export async function createReward(
 
         transaction.update(userRef, {
             rewardCount: increment(points),
+            lastRewardClaimedOn: serverTimestamp(),
             updatedAt: serverTimestamp(),
         });
     });
@@ -110,9 +134,9 @@ export async function getRewards(
 export function getRewardPoints(type: RewardType): number {
     switch (type) {
         case "daily_login":
-            return 10;
-        case "referral":
             return 20;
+        case "referral":
+            return 40;
         default:
             return 0;
     }

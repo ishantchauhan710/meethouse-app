@@ -42,23 +42,28 @@ const COLORS = {
 const BENEFITS: Benefit[] = [
     {
         icon: "infinity",
-        title: "Unlimited messages to anyone",
-        description: "Chat without limits and build deeper connections.",
-    },
-    {
-        icon: "eye-outline",
-        title: "See who viewed your profile",
-        description: "Get insights and see who's interested in you.",
+        title: "Unlimited Messages",
+        description: "Send unlimited messages and connect with anyone you like.",
     },
     {
         icon: "email-outline",
-        title: "Send custom invitations",
-        description: "Personalize your invites and stand out.",
+        title: "Custom Invitations",
+        description: "Add a personal message to your invitations and stand out.",
     },
     {
-        icon: "map-marker-star-outline",
-        title: "Stand out with an enhanced map marker",
-        description: "Be easily noticed on the map.",
+        icon: "eye-outline",
+        title: "Profile Visitors",
+        description: "See who has viewed your profile and discover who's interested.",
+    },
+    {
+        icon: "map-marker-radius-outline",
+        title: "Expand Your Discovery",
+        description: "Increase your visibility radius and discover more people around you.",
+    },
+    {
+        icon: "airplane-marker",
+        title: "Travel Mode",
+        description: "Explore and connect with people before you arrive at a new destination.",
     },
 ];
 
@@ -356,7 +361,7 @@ export default function PremiumScreen() {
 
             <BuyPremiumSheet
                 ref={buyPremiumSheetRef}
-                onOpen={() => {} }
+                onOpen={() => { }}
             />
         </View>
     );

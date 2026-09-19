@@ -1,6 +1,53 @@
 import * as ImagePicker from "expo-image-picker";
+import { Alert } from "react-native";
 
 export async function pickImage(): Promise<string | null> {
+    const choice = await new Promise<"camera" | "gallery" | null>(
+        (resolve) => {
+            Alert.alert(
+                "Choose Photo",
+                "Select where you want to pick your photo from",
+                [
+                    {
+                        text: "Camera",
+                        onPress: () => resolve("camera"),
+                    },
+                    {
+                        text: "Gallery",
+                        onPress: () => resolve("gallery"),
+                    },
+                    {
+                        text: "Cancel",
+                        style: "cancel",
+                        onPress: () => resolve(null),
+                    },
+                ]
+            );
+        }
+    );
+
+    if (!choice) return null;
+
+    if (choice === "camera") {
+        const permission =
+            await ImagePicker.requestCameraPermissionsAsync();
+
+        if (!permission.granted) {
+            return null;
+        }
+
+        const result = await ImagePicker.launchCameraAsync({
+            mediaTypes: ["images"],
+            allowsEditing: true,
+            aspect: [1, 1],
+            quality: 0.8,
+        });
+
+        if (result.canceled) return null;
+
+        return result.assets[0].uri;
+    }
+
     const permission =
         await ImagePicker.requestMediaLibraryPermissionsAsync();
 
@@ -15,9 +62,7 @@ export async function pickImage(): Promise<string | null> {
         quality: 0.8,
     });
 
-    if (result.canceled) {
-        return null;
-    }
+    if (result.canceled) return null;
 
     return result.assets[0].uri;
 }

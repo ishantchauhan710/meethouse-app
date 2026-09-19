@@ -73,6 +73,7 @@ export interface User {
     hasPremium: boolean;
 
     rewardCount: number;
+    lastRewardClaimedOn?: Timestamp;
 
     createdAt?: Timestamp;
     updatedAt?: Timestamp;

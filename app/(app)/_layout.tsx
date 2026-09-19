@@ -1,6 +1,7 @@
 import { useAuthStore } from "@/src/store/auth";
 import { useChatStore } from "@/src/store/chat";
 import { useChatRequestStore } from "@/src/store/chatRequest";
+import { useUserStore } from "@/src/store/user";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { Image, View } from "react-native";
@@ -26,6 +27,10 @@ const COLORS = {
 export default function AppLayout() {
     const authUser = useAuthStore(
         (state) => state.authUser
+    );
+
+    const user = useUserStore(
+        (state) => state.user
     );
 
     const requests = useChatRequestStore(
@@ -128,6 +133,8 @@ export default function AppLayout() {
             </View>
         );
     };
+
+    const isEligibleToClaimReward = user?.lastRewardClaimedOn ? new Date(user.lastRewardClaimedOn.toDate()).toDateString() !== new Date().toDateString() : true
 
     return (
         <Tabs
@@ -253,6 +260,8 @@ export default function AppLayout() {
                         "star",
                         "star",
                     ),
+
+                    tabBarBadge: isEligibleToClaimReward ? "1" : undefined
                 }}
             />
 

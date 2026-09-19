@@ -19,13 +19,12 @@ import { USERS_COLLECTION } from "./user";
 const db = getFirestore();
 
 export const COUPONS_COLLECTION = "coupons";
-
+export const COUPON_COST = 200;
 
 export async function createCoupon(
     userId: string,
     type: CouponType,
 ): Promise<Coupon> {
-    const COUPON_COST = 100;
 
     const currentUser = getAuth().currentUser;
 
