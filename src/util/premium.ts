@@ -1,12 +1,12 @@
 import { useUserStore } from "@/src/store/user";
-import { usePremium } from "../store/premium";
+import { router } from "expo-router";
 
 export function verifyPremium(): boolean {
     const hasPremium =
         useUserStore.getState().user?.hasPremium ?? false;
 
     if (!hasPremium) {
-        usePremium.getState().showPremiumSheet();
+        router.push("/premium");
         return false;
     }
 

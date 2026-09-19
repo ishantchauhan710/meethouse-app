@@ -11,7 +11,6 @@ import {
   Poppins_700Bold,
 } from "@expo-google-fonts/poppins";
 
-import GlobalPremiumSheet from "@/src/components/sheets/GlobalPremiumSheet";
 import InAppAlert from "@/src/components/ui/InAppAlert";
 import AppSplashScreen from "@/src/components/ui/SplashScreen";
 import ImagePreviewProvider from "@/src/providers/ImageViewProvider";
@@ -79,7 +78,6 @@ function AppContent() {
                 bottomOffset={70}
               />
 
-              <GlobalPremiumSheet />
             </ImagePreviewProvider>
           </SafeAreaView>
         </SafeAreaProvider>
