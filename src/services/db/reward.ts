@@ -134,9 +134,11 @@ export async function getRewards(
 export function getRewardPoints(type: RewardType): number {
     switch (type) {
         case "daily_login":
-            return 20;
+            return Math.floor(Math.random() * 7) + 15; // 15–21
+
         case "referral":
-            return 40;
+            return 250;
+
         default:
             return 0;
     }

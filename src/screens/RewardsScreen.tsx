@@ -15,7 +15,6 @@ import Pressable from "../components/ui/Pressable";
 import { couponRepository, rewardRepository } from "../repository";
 import { Analytics } from "../services/analytics";
 import { COUPON_COST } from "../services/db/coupon";
-import { getRewardPoints } from "../services/db/reward";
 import { useUserStore } from "../store/user";
 import { Coupon, Reward } from "../types/db";
 import { formatDate } from "../util/date";
@@ -88,7 +87,7 @@ export default function RewardsScreen() {
 
             setRewards((prevRewards) => [result, ...prevRewards]);
 
-            incrementReward(getRewardPoints("daily_login"));
+            incrementReward(result.points)
             updateUser({ lastRewardClaimedOn: Timestamp.now() });
 
 
@@ -203,7 +202,7 @@ export default function RewardsScreen() {
 
                     <Text className="px-8 text-center text-sm text-muted-foreground">
                         Log in daily or invite friends to increase
-                        your reward count and unlock Premium for free.
+                        your reward count and unlock Monthly Premium for free.
                     </Text>
                 </VStack>
 
@@ -623,9 +622,7 @@ export default function RewardsScreen() {
                             </Text>
 
                             <Text className="text-sm leading-5 text-muted-foreground">
-                                Generate a reward to increase your reward
-                                count. More ways to earn rewards will be
-                                added later.
+                                Earn upto 20 points every day you log in. Or you can refer a friend and earn 150 points.
                             </Text>
                         </VStack>
                     </HStack>
