@@ -1,4 +1,3 @@
-import { getAuth } from "@react-native-firebase/auth";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 
@@ -19,11 +18,12 @@ import { Image } from "expo-image";
 import { ChatRequest } from "../types/db";
 
 export default function RequestsScreen() {
-  const uid = getAuth().currentUser!.uid;
 
   const user = useUserStore(
     state => state.user
   );
+
+  const uid = user?.uid
 
   const allRequests =
     useChatRequestStore(
