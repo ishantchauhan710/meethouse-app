@@ -15,6 +15,7 @@ import { useChatRequestStore } from "../store/chatRequest";
 import { useProfileVisitStore } from "../store/profileVisit";
 import { useUserStore } from "../store/user";
 
+import { Image } from "expo-image";
 import { ChatRequest } from "../types/db";
 
 export default function RequestsScreen() {
@@ -154,8 +155,8 @@ export default function RequestsScreen() {
             >
               <Text
                 className={`text-base ${isReceived
-                    ? "font-semibold text-foreground"
-                    : "font-medium text-muted-foreground"
+                  ? "font-semibold text-foreground"
+                  : "font-medium text-muted-foreground"
                   }`}
               >
                 Received
@@ -176,8 +177,8 @@ export default function RequestsScreen() {
             >
               <Text
                 className={`text-base ${isSent
-                    ? "font-semibold text-foreground"
-                    : "font-medium text-muted-foreground"
+                  ? "font-semibold text-foreground"
+                  : "font-medium text-muted-foreground"
                   }`}
               >
                 Sent
@@ -202,8 +203,8 @@ export default function RequestsScreen() {
               >
                 <Text
                   className={`text-base ${isViews
-                      ? "font-semibold text-foreground"
-                      : "font-medium text-muted-foreground"
+                    ? "font-semibold text-foreground"
+                    : "font-medium text-muted-foreground"
                     }`}
                 >
                   Views
@@ -259,6 +260,17 @@ export default function RequestsScreen() {
               justify="center"
               className="flex-1 px-10 pb-20"
             >
+
+              <Image
+                source={require("@/assets/images/app/requests_blank.png")}
+                contentFit="contain"
+                style={{
+                  width: 160,
+                  height: 160,
+                  marginBottom: 20,
+                }}
+              />
+
               <Text className="text-center text-[16px] font-medium text-foreground">
                 No profile views yet
               </Text>
@@ -322,6 +334,16 @@ export default function RequestsScreen() {
             justify="center"
             className="flex-1 px-10 pb-20"
           >
+            <Image
+              source={require("@/assets/images/app/requests_blank.png")}
+              contentFit="contain"
+              style={{
+                width: 160,
+                height: 160,
+                marginBottom: 20,
+              }}
+            />
+
             <Text className="text-center text-[16px] font-medium text-foreground">
               {isReceived
                 ? "You're all caught up"

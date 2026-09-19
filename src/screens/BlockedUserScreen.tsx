@@ -14,6 +14,7 @@ import ConfirmationDialog, {
 import { VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 
+import { Image } from "expo-image";
 import { userRepository } from "../repository";
 import { User } from "../types/db";
 
@@ -121,6 +122,16 @@ export default function BlockedUsersScreen() {
                                 justify="center"
                                 className="flex-1 px-10 pb-20"
                             >
+                                <Image
+                                    source={require("@/assets/images/app/blocklist_blank.png")}
+                                    contentFit="contain"
+                                    style={{
+                                        width: 160,
+                                        height: 160,
+                                        marginBottom: 20,
+                                    }}
+                                />
+
                                 <Text className="text-center text-[16px] font-medium text-foreground">
                                     No blocked people
                                 </Text>

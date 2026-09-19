@@ -7,6 +7,7 @@ import AppScreen from "../components/ui/AppScreen";
 import { VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 
+import { Image } from "expo-image";
 import { useAuthStore } from "../store/auth";
 import { useChatStore } from "../store/chat";
 import { useUserStore } from "../store/user";
@@ -24,7 +25,7 @@ export default function ChatScreen() {
     );
 
     const EMPTY_ARRAY: string[] = [];
-    
+
     const archivedChatIds = useUserStore(
         state => state.user?.archivedChatIds ?? EMPTY_ARRAY
     );
@@ -128,6 +129,16 @@ export default function ChatScreen() {
                             justify="center"
                             className="flex-1 px-10 pb-20"
                         >
+                            <Image
+                                source={require("@/assets/images/app/messages_blank.png")}
+                                contentFit="contain"
+                                style={{
+                                    width: 160,
+                                    height: 160,
+                                    marginBottom: 20,
+                                }}
+                            />
+
                             <Text className="text-center text-[16px] font-medium text-foreground">
                                 No conversations yet
                             </Text>
