@@ -14,11 +14,13 @@ import { userRepository } from "@/src/repository";
 import { useChatStore } from "@/src/store/chat";
 import { useChatRequestStore } from "@/src/store/chatRequest";
 import { useMessageStore } from "@/src/store/message";
+import { useProfileVisitStore } from "@/src/store/profileVisit";
 
 import {
     Chat,
     ChatRequest,
     Message,
+    ProfileVisit,
     User,
 } from "@/src/types/db";
 
@@ -30,11 +32,17 @@ import { USERS_COLLECTION } from "./db/user";
 
 const db = getFirestore();
 
+const PROFILE_VISITS_COLLECTION = "profileVisits";
+
 let chatsUnsubscribe:
     | (() => void)
     | undefined;
 
 let requestsUnsubscribe:
+    | (() => void)
+    | undefined;
+
+let profileVisitsUnsubscribe:
     | (() => void)
     | undefined;
 
@@ -52,7 +60,6 @@ export function listenChats() {
 
     let latestChats: Chat[] = [];
 
-    // Apply current blocked list to chats
     const updateChatStore = async (
         blockedUserIds: string[]
     ) => {
@@ -98,7 +105,6 @@ export function listenChats() {
             );
     };
 
-    // Listen to chats
     const unsubscribeChats = onSnapshot(
         query(
             collection(db, CHATS_COLLECTION),
@@ -139,7 +145,6 @@ export function listenChats() {
         }
     );
 
-    // Listen to current user's blocked list
     const unsubscribeUser = onSnapshot(
         doc(db, USERS_COLLECTION, uid),
         async snapshot => {
@@ -151,19 +156,12 @@ export function listenChats() {
             const blockedUserIds =
                 user.blockedUserIds ?? [];
 
-            console.log(
-                "[Realtime] Block list updated",
-                blockedUserIds
-            );
-
-            // Keep UserStore in sync
             useUserStore
                 .getState()
                 .updateUser({
                     blockedUserIds,
                 });
 
-            // Re-filter existing chats
             await updateChatStore(
                 blockedUserIds
             );
@@ -176,7 +174,6 @@ export function listenChats() {
         }
     );
 
-    // Store both listeners in one unsubscribe
     chatsUnsubscribe = () => {
         unsubscribeChats();
         unsubscribeUser();
@@ -212,10 +209,16 @@ export function listenRequests() {
     let sent: ChatRequest[] = [];
 
     async function update() {
-        const requests = [...received, ...sent];
+        const requests = [
+            ...received,
+            ...sent,
+        ];
 
         if (requests.length === 0) {
-            useChatRequestStore.getState().setRequests([]);
+            useChatRequestStore
+                .getState()
+                .setRequests([]);
+
             return;
         }
 
@@ -302,6 +305,99 @@ export function listenRequests() {
     };
 }
 
+export function listenProfileVisits() {
+    const uid = getAuth().currentUser?.uid;
+
+    if (!uid) {
+        console.log(
+            "[Realtime] Cannot listen to profile views: no user"
+        );
+        return;
+    }
+
+    console.log(
+        "[Realtime] Listening to profile views..."
+    );
+
+    const profileVisitsQuery = query(
+        collection(
+            db,
+            PROFILE_VISITS_COLLECTION
+        ),
+        where(
+            "profileOwnerId",
+            "==",
+            uid
+        ),
+        orderBy(
+            "lastVisitedAt",
+            "desc"
+        )
+    );
+
+    profileVisitsUnsubscribe = onSnapshot(
+        profileVisitsQuery,
+        async snapshot => {
+            console.log(
+                `[Realtime] Profile views updated • ${snapshot.size} views`
+            );
+
+            const profileVisits =
+                snapshot.docs.map(
+                    doc =>
+                        doc.data() as ProfileVisit
+                );
+
+            if (profileVisits.length === 0) {
+                useProfileVisitStore
+                    .getState()
+                    .setProfileVisits([]);
+
+                return;
+            }
+
+            // Get all users who viewed the profile
+            const visitorIds = [
+                ...new Set(
+                    profileVisits.map(
+                        visit =>
+                            visit.visitorId
+                    )
+                ),
+            ];
+
+            const users =
+                await userRepository.getUsersByIds(
+                    visitorIds
+                );
+
+            // Attach the User object to each visit
+            const populatedProfileVisits =
+                profileVisits.map(
+                    visit => ({
+                        ...visit,
+                        visitor:
+                            users.get(
+                                visit.visitorId
+                            ),
+                    })
+                );
+
+            useProfileVisitStore
+                .getState()
+                .setProfileVisits(
+                    populatedProfileVisits
+                );
+        },
+        error => {
+            console.error(
+                "[Realtime] Profile views listener failed",
+                error
+            );
+        }
+    );
+}
+
 export function listenMessages(
     chatId: string
 ) {
@@ -377,6 +473,7 @@ export function start() {
 
     listenChats();
     listenRequests();
+    listenProfileVisits();
 }
 
 export function stop() {
@@ -386,9 +483,11 @@ export function stop() {
 
     chatsUnsubscribe?.();
     requestsUnsubscribe?.();
+    profileVisitsUnsubscribe?.();
 
     chatsUnsubscribe = undefined;
     requestsUnsubscribe = undefined;
+    profileVisitsUnsubscribe = undefined;
 
     messageListeners.forEach(
         unsubscribe => unsubscribe()
@@ -404,6 +503,10 @@ export function stop() {
         .getState()
         .clear();
 
+    useProfileVisitStore
+        .getState()
+        .clear();
+
     useMessageStore
         .getState()
         .clear();
@@ -412,4 +515,3 @@ export function stop() {
         "[Realtime] Stopped"
     );
 }
-

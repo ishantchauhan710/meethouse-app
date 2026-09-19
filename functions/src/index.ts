@@ -294,6 +294,129 @@ export const onChatRequestAccepted = onDocumentUpdated(
   }
 );
 
+import { Timestamp } from "firebase-admin/firestore";
+import {
+  onDocumentWritten,
+} from "firebase-functions/v2/firestore";
+
+export const onProfileViewed = onDocumentWritten(
+  "profileVisits/{visitId}",
+  async (event) => {
+    const before = event.data?.before;
+    const after = event.data?.after;
+
+    // Ignore deletes
+    if (!after?.exists) return;
+
+    const visit = after.data();
+
+    if (!visit) return;
+
+    const visitorId = visit.visitorId;
+    const profileOwnerId = visit.profileOwnerId;
+
+    if (!visitorId || !profileOwnerId) return;
+
+    // Don't notify yourself
+    if (visitorId === profileOwnerId) return;
+
+    // Only continue when lastVisitedAt changed.
+    // This also allows the first document creation.
+    const beforeVisitedAt =
+      before?.exists
+        ? before.data()?.lastVisitedAt?.toMillis?.()
+        : null;
+
+    const afterVisitedAt =
+      visit.lastVisitedAt?.toMillis?.();
+
+    if (
+      beforeVisitedAt &&
+      afterVisitedAt &&
+      beforeVisitedAt === afterVisitedAt
+    ) {
+      return;
+    }
+
+    // Get visitor and profile owner
+    const [visitorSnap, ownerSnap] = await Promise.all([
+      db
+        .collection("users")
+        .doc(visitorId)
+        .get(),
+
+      db
+        .collection("users")
+        .doc(profileOwnerId)
+        .get(),
+    ]);
+
+    if (!visitorSnap.exists || !ownerSnap.exists) return;
+
+    const visitor = visitorSnap.data();
+    const owner = ownerSnap.data();
+
+    if (!visitor || !owner) return;
+
+    // Don't notify if visitor is using Ghost Mode
+    if (visitor.ghostMode === true) return;
+
+    const fcmToken = owner.fcmToken;
+
+    if (!fcmToken) return;
+
+    const isPremium = owner.hasPremium === true;
+
+    // 30-minute global cooldown
+    const lastViewedNotificationTime =
+      owner.lastViewedNotificationTime?.toDate?.() ?? null;
+
+    if (lastViewedNotificationTime) {
+      const minutesSince =
+        (Date.now() - lastViewedNotificationTime.getTime()) /
+        (1000 * 60);
+
+      if (minutesSince < 30) {
+        return;
+      }
+    }
+
+    // Premium users can see who viewed them
+    if (isPremium) {
+      await sendNotification({
+        token: fcmToken,
+        title: "👀 Profile Viewed",
+        body: `${visitor.displayName ?? "Someone"} viewed your profile`,
+        data: {
+          type: "profile_view",
+          visitorId: visitor.uid ?? visitorId,
+          visitorName: visitor.displayName ?? "",
+          visitorPhoto:
+            visitor.profilePictureUrl ?? "",
+        },
+      });
+    } else {
+      // Free users don't get the visitor's identity
+      await sendNotification({
+        token: fcmToken,
+        title: "👀 Profile Viewed",
+        body: "Someone viewed your profile. Upgrade to Premium to see who.",
+        data: {
+          type: "profile_view",
+        },
+      });
+    }
+
+    // Start the 30-minute cooldown
+    await db
+      .collection("users")
+      .doc(profileOwnerId)
+      .update({
+        lastViewedNotificationTime: Timestamp.now(),
+      });
+  }
+);
+
 export const ensureNearbyUsers = onCall({
   region: "asia-south2",
 }, async (request) => {

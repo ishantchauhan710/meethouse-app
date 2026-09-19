@@ -9,27 +9,40 @@ import { router } from "expo-router";
 import { useRef } from "react";
 import { View } from "react-native";
 import { AppBottomSheetRef } from "../ui/AppBottomSheet";
+import Pressable from "../ui/Pressable";
 
 type Props = {
     visit: ProfileVisit;
     user: User;
+    blurForFreeUser?: boolean;
 };
 
-export default function ProfileViewCard({ visit, user }: Props) {
+export default function ProfileViewCard({
+    visit,
+    user,
+    blurForFreeUser = false,
+}: Props) {
     const theme = useTheme();
 
     const isAnonymousBrowsingMode = user.ghostMode === true;
 
     const profileSheetRef = useRef<AppBottomSheetRef>(null);
 
+    const isBlurred = blurForFreeUser && !isAnonymousBrowsingMode;
+
     function openProfile() {
-        if (isAnonymousBrowsingMode) return;
+        if (isAnonymousBrowsingMode || isBlurred) return;
         router.push(`/profile/${user.id}`);
     }
 
     return (
-        <>
-            <View className="px-1 py-3 border-b border-border">
+        <View
+            className="border-b border-border px-1 py-3"
+            style={{
+                opacity: isBlurred ? 0.85 : 1,
+            }}
+        >
+            <Pressable onPress={openProfile}>
                 <HStack align="start" gap="md">
 
                     {/* Avatar */}
@@ -50,7 +63,18 @@ export default function ProfileViewCard({ visit, user }: Props) {
                                 borderColor: theme.border,
                             }}
                             contentFit="cover"
+                            blurRadius={isBlurred ? 18 : 0}
                         />
+
+                        {isBlurred && (
+                            <View className="absolute inset-0 items-center justify-center rounded-full">
+                                <Ionicons
+                                    name="lock-closed"
+                                    size={16}
+                                    color="white"
+                                />
+                            </View>
+                        )}
                     </View>
 
                     <VStack gap="none" className="min-w-0 flex-1">
@@ -59,7 +83,11 @@ export default function ProfileViewCard({ visit, user }: Props) {
                                 numberOfLines={1}
                                 className="flex-1 text-lg font-semibold"
                             >
-                                {isAnonymousBrowsingMode ? "Someone" : user.displayName}
+                                {isAnonymousBrowsingMode
+                                    ? "Someone"
+                                    : isBlurred
+                                        ? "Hidden Profile"
+                                        : user.displayName}
                             </Text>
 
                             <Text className="ml-2 text-sm text-muted-foreground/70">
@@ -76,13 +104,15 @@ export default function ProfileViewCard({ visit, user }: Props) {
 
                             <Text className="text-sm text-foreground/75">
                                 {isAnonymousBrowsingMode
-                                    ? `Someone viewed your profile`
-                                    : "Viewed your profile"}
+                                    ? "Someone viewed your profile"
+                                    : isBlurred
+                                        ? "Someone viewed your profile"
+                                        : "Viewed your profile"}
                             </Text>
                         </HStack>
                     </VStack>
                 </HStack>
-            </View>
-        </>
+            </Pressable>
+        </View>
     );
 }

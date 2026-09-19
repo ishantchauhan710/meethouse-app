@@ -57,7 +57,7 @@ export function useVoiceRoom({
         useState<number | null>(null);
 
     const [speakerOn, setSpeakerOn] =
-        useState(true);
+        useState(false);
 
     const [muted, setMuted] =
         useState(false);
@@ -744,7 +744,7 @@ export function useVoiceRoom({
                     speakerResult
                 );
 
-                setSpeakerOn(true);
+                setSpeakerOn(false);
 
                 console.log(
                     "Calling enableAudioVolumeIndication"
@@ -911,7 +911,7 @@ export function useVoiceRoom({
 
                 setMuted(false);
 
-                setSpeakerOn(true);
+                setSpeakerOn(false);
             } catch (error) {
                 console.error(
                     "Agora leave failed",

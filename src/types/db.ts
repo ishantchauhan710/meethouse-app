@@ -156,12 +156,10 @@ export interface Message {
 
 export interface ProfileVisit {
     id: string;
-
     visitorId: string;
     profileOwnerId: string;
-
-    firstVisitedAt?: Timestamp;
-    lastVisitedAt?: Timestamp;
+    lastVisitedAt: Timestamp;
+    visitor?: User;
 }
 
 export interface ProfileRating {

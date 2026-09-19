@@ -1,5 +1,5 @@
 import { getAuth } from "@react-native-firebase/auth";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { View } from "react-native";
 
 import ChatRequestCard from "../components/chat/ChatRequestCard";
@@ -9,144 +9,79 @@ import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 
-import {
-  chatRequestRepository,
-  profileVisitRepository,
-  userRepository,
-} from "../repository";
+import { chatRequestRepository } from "../repository";
 
 import { useChatRequestStore } from "../store/chatRequest";
-import {
-  ChatRequest,
-  ProfileVisit,
-  User,
-} from "../types/db";
+import { useProfileVisitStore } from "../store/profileVisit";
+import { useUserStore } from "../store/user";
+
+import { ChatRequest } from "../types/db";
 
 export default function RequestsScreen() {
   const uid = getAuth().currentUser!.uid;
+
+  const user = useUserStore(
+    state => state.user
+  );
+
+  const allRequests =
+    useChatRequestStore(
+      state => state.requests
+    );
+
+  const profileVisits =
+    useProfileVisitStore(
+      state => state.profileVisits
+    );
 
   const [tab, setTab] = useState<
     "received" | "sent" | "views"
   >("received");
 
-  const [profileVisits, setProfileVisits] =
-    useState<ProfileVisit[]>([]);
-
-  const [viewers, setViewers] = useState<
-    Map<string, User>
-  >(new Map());
-
-  const [profileVisitsLoading, setProfileVisitsLoading] =
-    useState(false);
-
   const [actionLoadingId, setActionLoadingId] =
     useState<string | null>(null);
-
-  const allRequests =
-    useChatRequestStore(
-      (state) => state.requests,
-    );
 
   const receivedRequests = useMemo(
     () =>
       allRequests.filter(
-        (request) =>
+        request =>
           request.receiverId === uid &&
-          request.status === "pending",
+          request.status === "pending"
       ),
-    [allRequests, uid],
+    [allRequests, uid]
   );
 
   const sentRequests = useMemo(
     () =>
       allRequests.filter(
-        (request) =>
+        request =>
           request.senderId === uid &&
-          request.status === "pending",
+          request.status === "pending"
       ),
-    [allRequests, uid],
+    [allRequests, uid]
   );
 
-  const isReceived = tab === "received";
-  const isSent = tab === "sent";
-  const isViews = tab === "views";
+  const isReceived =
+    tab === "received";
+
+  const isSent =
+    tab === "sent";
+
+  const isViews =
+    tab === "views";
 
   const requests = isReceived
     ? receivedRequests
     : sentRequests;
 
-  useEffect(() => {
-    if (!isViews) {
-      return;
-    }
-
-    let mounted = true;
-
-    async function fetchProfileViews() {
-      try {
-        setProfileVisitsLoading(true);
-
-        const visits =
-          await profileVisitRepository.getProfileVisitsReceived(
-            uid,
-          );
-
-        if (!mounted) {
-          return;
-        }
-
-        setProfileVisits(visits);
-
-        const visitorIds = visits.map(
-          (visit) => visit.visitorId,
-        );
-
-        if (visitorIds.length === 0) {
-          setViewers(new Map());
-          return;
-        }
-
-        const users =
-          await userRepository.getUsersByIds(
-            visitorIds,
-          );
-
-        if (mounted) {
-          setViewers(users);
-        }
-      } catch (error) {
-        console.error(
-          "Failed to fetch profile views:",
-          error,
-        );
-
-        if (mounted) {
-          setProfileVisits([]);
-          setViewers(new Map());
-        }
-      } finally {
-        if (mounted) {
-          setProfileVisitsLoading(false);
-        }
-      }
-    }
-
-    fetchProfileViews();
-
-    return () => {
-      mounted = false;
-    };
-  }, [isViews, uid]);
-
   async function onAccept(
-    request: ChatRequest,
+    request: ChatRequest
   ) {
     try {
       setActionLoadingId(request.id);
 
-      await chatRequestRepository.acceptChatRequest(
-        request,
-      );
+      await chatRequestRepository
+        .acceptChatRequest(request);
     } catch (error) {
       console.error(error);
     } finally {
@@ -155,17 +90,18 @@ export default function RequestsScreen() {
   }
 
   async function onDecline(
-    request: ChatRequest,
+    request: ChatRequest
   ) {
     try {
       setActionLoadingId(request.id);
 
-      await chatRequestRepository.updateChatRequest(
-        request.id,
-        {
-          status: "declined",
-        },
-      );
+      await chatRequestRepository
+        .updateChatRequest(
+          request.id,
+          {
+            status: "declined",
+          }
+        );
     } catch (error) {
       console.error(error);
     } finally {
@@ -174,14 +110,15 @@ export default function RequestsScreen() {
   }
 
   async function onCancel(
-    request: ChatRequest,
+    request: ChatRequest
   ) {
     try {
       setActionLoadingId(request.id);
 
-      await chatRequestRepository.deleteChatRequest(
-        request.id,
-      );
+      await chatRequestRepository
+        .deleteChatRequest(
+          request.id
+        );
     } catch (error) {
       console.error(error);
     } finally {
@@ -204,20 +141,22 @@ export default function RequestsScreen() {
 
         <View>
           <HStack gap="lg">
+
             {/* Received */}
 
             <Pressable
               onPress={() =>
-                setTab("received")
+                setTab(
+                  "received"
+                )
               }
               className="pb-2"
             >
               <Text
-                className={`text-base ${
-                  isReceived
+                className={`text-base ${isReceived
                     ? "font-semibold text-foreground"
                     : "font-medium text-muted-foreground"
-                }`}
+                  }`}
               >
                 Received
               </Text>
@@ -236,11 +175,10 @@ export default function RequestsScreen() {
               className="pb-2"
             >
               <Text
-                className={`text-base ${
-                  isSent
+                className={`text-base ${isSent
                     ? "font-semibold text-foreground"
                     : "font-medium text-muted-foreground"
-                }`}
+                  }`}
               >
                 Sent
               </Text>
@@ -258,15 +196,24 @@ export default function RequestsScreen() {
               }
               className="pb-2"
             >
-              <Text
-                className={`text-base ${
-                  isViews
-                    ? "font-semibold text-foreground"
-                    : "font-medium text-muted-foreground"
-                }`}
+              <HStack
+                align="center"
+                gap="xs"
               >
-                Views
-              </Text>
+                <Text
+                  className={`text-base ${isViews
+                      ? "font-semibold text-foreground"
+                      : "font-medium text-muted-foreground"
+                    }`}
+                >
+                  Views
+                </Text>
+
+                {profileVisits.length >
+                  0 && (
+                    <View className="h-1.5 w-1.5 rounded-full bg-danger" />
+                  )}
+              </HStack>
 
               {isViews && (
                 <View className="absolute -bottom-0.5 left-0 right-0 h-[2px] rounded-full bg-foreground" />
@@ -277,30 +224,19 @@ export default function RequestsScreen() {
           <View className="mt-1 h-px bg-border/40" />
         </View>
 
-        {/* Views */}
+        {/* Profile Views */}
 
         {isViews ? (
-          profileVisitsLoading ? (
-            <VStack
-              align="center"
-              justify="center"
-              className="flex-1"
-            >
-              <Text className="text-sm text-muted-foreground">
-                Loading views...
-              </Text>
-            </VStack>
-          ) : profileVisits.length > 0 ? (
+          profileVisits.length >
+            0 ? (
             <VStack
               gap="none"
               className="flex-1"
             >
               {profileVisits.map(
-                (visit) => {
+                visit => {
                   const viewer =
-                    viewers.get(
-                      visit.visitorId,
-                    );
+                    visit;
 
                   if (!viewer) {
                     return null;
@@ -310,10 +246,11 @@ export default function RequestsScreen() {
                     <ProfileViewCard
                       key={visit.id}
                       visit={visit}
-                      user={viewer}
+                      user={visit.visitor!}
+                      blurForFreeUser={user?.hasPremium}
                     />
                   );
-                },
+                }
               )}
             </VStack>
           ) : (
@@ -327,12 +264,15 @@ export default function RequestsScreen() {
               </Text>
 
               <Text className="mt-2 max-w-[250px] text-center text-sm text-muted-foreground">
-                When someone views your
-                profile, they'll appear here.
+                When someone views
+                your profile,
+                they'll appear
+                here.
               </Text>
             </VStack>
           )
-        ) : requests.length > 0 ? (
+        ) : requests.length >
+          0 ? (
           /* Requests */
 
           <VStack
@@ -340,22 +280,40 @@ export default function RequestsScreen() {
             className="flex-1"
           >
             {requests.map(
-              (request, index) => (
-                <View key={request.id}>
+              (
+                request,
+                index
+              ) => (
+                <View
+                  key={
+                    request.id
+                  }
+                >
                   <ChatRequestCard
-                    request={request}
-                    received={isReceived}
-                    onAccept={onAccept}
-                    onDecline={onDecline}
-                    onCancel={onCancel}
+                    request={
+                      request
+                    }
+                    received={
+                      isReceived
+                    }
+                    onAccept={
+                      onAccept
+                    }
+                    onDecline={
+                      onDecline
+                    }
+                    onCancel={
+                      onCancel
+                    }
                   />
 
                   {index <
-                    requests.length - 1 && (
-                    <View className="mx-1 h-px bg-border/40" />
-                  )}
+                    requests.length -
+                    1 && (
+                      <View className="mx-1 h-px bg-border/40" />
+                    )}
                 </View>
-              ),
+              )
             )}
           </VStack>
         ) : (

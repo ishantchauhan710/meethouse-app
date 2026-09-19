@@ -69,7 +69,7 @@ export default function HomeScreen() {
   const updatingRef = useRef(false);
 
 
-  const NEARBY_RADIUS_KM = user?.discoveryRadius || 5; // getNearbyRadius();
+  const NEARBY_RADIUS_KM = 22222222;//user?.discoveryRadius || 5; // getNearbyRadius();
 
   // Refresh location
   const refreshLiveLocation = useCallback(

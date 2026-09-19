@@ -1,6 +1,7 @@
 import { useAuthStore } from "@/src/store/auth";
 import { useChatStore } from "@/src/store/chat";
 import { useChatRequestStore } from "@/src/store/chatRequest";
+import { useProfileVisitStore } from "@/src/store/profileVisit";
 import { useUserStore } from "@/src/store/user";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
@@ -26,37 +27,54 @@ const COLORS = {
 
 export default function AppLayout() {
     const authUser = useAuthStore(
-        (state) => state.authUser
+        state => state.authUser
     );
 
     const user = useUserStore(
-        (state) => state.user
+        state => state.user
     );
 
     const requests = useChatRequestStore(
-        (state) => state.requests
+        state => state.requests
     );
 
     const chats = useChatStore(
-        (state) => state.chats
+        state => state.chats
     );
 
-    const receivedRequestsCount = requests.filter(
-        (request) =>
-            request.receiverId === authUser?.uid &&
-            request.status === "pending"
-    ).length;
+    const profileViews = useProfileVisitStore(
+        state => state.profileVisits
+    );
 
-    const unreadChatsCount = chats.filter(
-        (chat) =>
-            (chat.unreadCounts?.[authUser?.uid ?? ""] ?? 0) > 0
-    ).length;
+    const receivedRequestsCount =
+        requests.filter(
+            request =>
+                request.receiverId ===
+                authUser?.uid &&
+                request.status === "pending"
+        ).length;
+
+    const unreadChatsCount =
+        chats.filter(
+            chat =>
+                (chat.unreadCounts?.[
+                    authUser?.uid ?? ""
+                ] ?? 0) > 0
+        ).length;
+
+    const profileViewsCount =
+        profileViews.length;
 
     const tabIcon = (
         icon: keyof typeof MaterialCommunityIcons.glyphMap,
         focusedIcon: keyof typeof MaterialCommunityIcons.glyphMap,
     ) => {
-        return ({ focused }: { color: string; focused: boolean }) => (
+        return ({
+            focused,
+        }: {
+            color: string;
+            focused: boolean;
+        }) => (
             <View
                 style={{
                     width: 48,
@@ -66,7 +84,11 @@ export default function AppLayout() {
                 }}
             >
                 <MaterialCommunityIcons
-                    name={focused ? focusedIcon : icon}
+                    name={
+                        focused
+                            ? focusedIcon
+                            : icon
+                    }
                     size={30}
                     color={
                         focused
@@ -83,7 +105,8 @@ export default function AppLayout() {
     }: {
         focused: boolean;
     }) => {
-        const photoURL = authUser?.photoURL;
+        const photoURL =
+            authUser?.photoURL;
 
         return (
             <View
@@ -94,13 +117,19 @@ export default function AppLayout() {
                     alignItems: "center",
                     justifyContent: "center",
 
-                    borderWidth: focused ? 2 : 0,
-                    borderColor: COLORS.activeBorder,
+                    borderWidth: focused
+                        ? 2
+                        : 0,
+
+                    borderColor:
+                        COLORS.activeBorder,
                 }}
             >
                 {photoURL ? (
                     <Image
-                        source={{ uri: photoURL }}
+                        source={{
+                            uri: photoURL,
+                        }}
                         style={{
                             width: 36,
                             height: 36,
@@ -113,10 +142,13 @@ export default function AppLayout() {
                             width: 36,
                             height: 36,
                             borderRadius: 18,
-                            backgroundColor: COLORS.placeholder,
+                            backgroundColor:
+                                COLORS.placeholder,
 
-                            alignItems: "center",
-                            justifyContent: "center",
+                            alignItems:
+                                "center",
+                            justifyContent:
+                                "center",
                         }}
                     >
                         <MaterialCommunityIcons
@@ -134,7 +166,13 @@ export default function AppLayout() {
         );
     };
 
-    const isEligibleToClaimReward = user?.lastRewardClaimedOn ? new Date(user.lastRewardClaimedOn.toDate()).toDateString() !== new Date().toDateString() : true
+    const isEligibleToClaimReward =
+        user?.lastRewardClaimedOn
+            ? new Date(
+                user.lastRewardClaimedOn.toDate()
+            ).toDateString() !==
+            new Date().toDateString()
+            : true;
 
     return (
         <Tabs
@@ -146,7 +184,8 @@ export default function AppLayout() {
                     height: 60,
 
                     // Pure AMOLED black
-                    backgroundColor: COLORS.tabBackground,
+                    backgroundColor:
+                        COLORS.tabBackground,
 
                     borderTopWidth: 0,
 
@@ -172,13 +211,18 @@ export default function AppLayout() {
                     alignSelf: "center",
                 },
 
-                tabBarActiveTintColor: COLORS.active,
-                tabBarInactiveTintColor: COLORS.inactive,
+                tabBarActiveTintColor:
+                    COLORS.active,
+
+                tabBarInactiveTintColor:
+                    COLORS.inactive,
 
                 tabBarHideOnKeyboard: true,
 
                 tabBarBadgeStyle: {
-                    backgroundColor: COLORS.badge,
+                    backgroundColor:
+                        COLORS.badge,
+
                     color: "#FFFFFF",
 
                     fontSize: 10,
@@ -222,8 +266,10 @@ export default function AppLayout() {
                     ),
 
                     tabBarBadge:
-                        receivedRequestsCount > 0
-                            ? receivedRequestsCount > 99
+                        receivedRequestsCount >
+                            0
+                            ? receivedRequestsCount >
+                                99
                                 ? "99+"
                                 : receivedRequestsCount
                             : undefined,
@@ -242,8 +288,10 @@ export default function AppLayout() {
                     ),
 
                     tabBarBadge:
-                        unreadChatsCount > 0
-                            ? unreadChatsCount > 99
+                        unreadChatsCount >
+                            0
+                            ? unreadChatsCount >
+                                99
                                 ? "99+"
                                 : unreadChatsCount
                             : undefined,
@@ -261,7 +309,10 @@ export default function AppLayout() {
                         "star",
                     ),
 
-                    tabBarBadge: isEligibleToClaimReward ? "1" : undefined
+                    tabBarBadge:
+                        isEligibleToClaimReward
+                            ? "1"
+                            : undefined,
                 }}
             />
 
@@ -270,7 +321,10 @@ export default function AppLayout() {
                 name="profile"
                 options={{
                     title: "Profile",
-                    tabBarIcon: profileTabIcon,
+
+                    tabBarIcon:
+                        profileTabIcon,
+
                 }}
             />
         </Tabs>

@@ -107,7 +107,7 @@ export default function MessageBubble({
                     {/* Message */}
                     <View
                         className={`${mine
-                                ? "rounded-[22px] rounded-br-[7px] bg-neutral-100"
+                                ? "rounded-[22px] rounded-br-[7px] bg-violet-50"
                                 : "rounded-[22px] rounded-bl-[7px] bg-primary"
                             } px-4 py-3`}
                     >
@@ -149,7 +149,7 @@ export default function MessageBubble({
                                             size={13}
                                             color={
                                                 seen
-                                                    ? "#ffffff"
+                                                    ? "#3B82F6"
                                                     : "rgba(255,255,255,0.55)"
                                             }
                                         />
