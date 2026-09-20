@@ -10,6 +10,7 @@ import Text from "../components/ui/Text";
 
 import { Timestamp } from "@react-native-firebase/firestore";
 import * as Clipboard from "expo-clipboard";
+import { Image } from "expo-image";
 import { Accelerometer } from "expo-sensors";
 import Pressable from "../components/ui/Pressable";
 import { couponRepository, rewardRepository } from "../repository";
@@ -287,8 +288,16 @@ export default function RewardsScreen() {
 
                         {/* Shake */}
                         {/* Daily Reward Status */}
-                        <View className="rounded-2xl bg-background px-4 py-5">
-                            <VStack gap="sm" align="center">
+                        <View className="rounded-2xl flex-row items-center justify-center">
+                            <Image
+                                source={isEligibleToClaimReward ? require("@/assets/images/app/reward_claimed.png") : require("@/assets/images/app/shake_reward.png")}
+                                // contentFit="contain"
+                                style={{
+                                    width: isEligibleToClaimReward ? "100%" : "50%",
+                                    height: isEligibleToClaimReward ? 280 : 200,
+                                }}
+                            />
+                            {/* <VStack gap="sm" align="center">
                                 <View className="h-14 w-14 items-center justify-center rounded-full bg-primary/10">
                                     <Ionicons
                                         name={
@@ -316,7 +325,7 @@ export default function RewardsScreen() {
                                         ? "Shake your phone to claim today's reward."
                                         : "You've already claimed today's reward. Come back tomorrow!"}
                                 </Text>
-                            </VStack>
+                            </VStack> */}
                         </View>
 
                         {/* Premium */}
