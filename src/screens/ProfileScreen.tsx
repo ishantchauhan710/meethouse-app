@@ -108,6 +108,12 @@ export default function ProfileScreen() {
         router.push(`/profile/${user?.id}`);
     }
 
+    function openRateProfile() {
+        router.push(
+            `/rate-profile/${user?.id}?displayName=${user?.displayName}`
+        );
+    }
+
     function openPremium() {
         router.push("/premium");
     }
@@ -151,6 +157,13 @@ export default function ProfileScreen() {
                     title: "Edit Profile",
                     subtitle: "Update your photos, bio and personal details.",
                     onPress: openEditProfile,
+                },
+                // Personality Score
+                {
+                    icon: "person-outline",
+                    title: "Personality Score",
+                    subtitle: "What others think about you.",
+                    onPress: openRateProfile,
                 },
             ],
         },

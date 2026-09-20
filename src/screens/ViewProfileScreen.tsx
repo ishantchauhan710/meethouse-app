@@ -219,7 +219,7 @@ export default function ViewProfileScreen({
             padding={false}
             loading={loading}
         >
-            <VStack gap="xl" className="pb-12">
+            <VStack gap="md" className="pb-12">
                 {/* ═══════════════════════════════════════
                     PHOTO GALLERY
                 ═══════════════════════════════════════ */}
@@ -330,9 +330,11 @@ export default function ViewProfileScreen({
                     {/* Bio */}
 
                     {!!user.bio && (
-                        <Text className="pt-3 text-base leading-7">
-                            {user.bio}
-                        </Text>
+                        <View className="px-6 py-2 bg-violet-100 rounded-xl">
+                            <Text className="text-base leading-7">
+                                {user.bio}
+                            </Text>
+                        </View>
                     )}
                 </VStack>
 
@@ -345,7 +347,11 @@ export default function ViewProfileScreen({
                     user.religiousBelief ||
                     user.zodiac ||
                     user.meetupFrequency) && (
-                        <ProfileSection title="About">
+                        <ProfileSection
+                            title="About"
+                            description="Write about yourself"
+                            icon="person-outline"
+                        >
                             <ScrollView
                                 horizontal
                                 showsHorizontalScrollIndicator={false}
@@ -429,6 +435,7 @@ export default function ViewProfileScreen({
                     <ProfileSection
                         title="Looking for"
                         description="What they are hoping to find"
+                        icon="search-outline"
                     >
                         <ChipList
                             items={user.lookingFor.map(String)}
@@ -444,6 +451,7 @@ export default function ViewProfileScreen({
                     <ProfileSection
                         title="Interests"
                         description="Things they enjoy"
+                        icon="heart-outline"
                     >
                         <ChipList
                             items={user.interests.map(String)}
@@ -459,6 +467,7 @@ export default function ViewProfileScreen({
                     <ProfileSection
                         title="Vibes"
                         description="What they are like"
+                        icon="sparkles-outline"
                     >
                         <ChipList items={user.vibes} />
                     </ProfileSection>
@@ -469,7 +478,10 @@ export default function ViewProfileScreen({
                 ═══════════════════════════════════════ */}
 
                 {!!user.languages?.length && (
-                    <ProfileSection title="Languages">
+                    <ProfileSection
+                        title="Languages"
+                        icon="language-outline"
+                    >
                         <ChipList items={user.languages} />
                     </ProfileSection>
                 )}
@@ -604,31 +616,46 @@ function PhotoGallery({
 function ProfileSection({
     title,
     description,
+    icon,
     children,
 }: {
     title: string;
     description?: string;
+    icon?: React.ComponentProps<typeof Ionicons>["name"];
     children: React.ReactNode;
 }) {
+    const theme = useTheme();
+
     return (
         <VStack gap="sm" className="px-6">
-            <VStack gap="none">
-                <Text className="text-xl font-bold tracking-tight">
-                    {title}
-                </Text>
-
-                {!!description && (
-                    <Text className="mt-1 text-sm text-muted-foreground">
-                        {description}
-                    </Text>
+            <HStack align="center" gap="sm">
+                {icon && (
+                    <View className="h-10 w-10 items-center justify-center rounded-full bg-violet-50">
+                        <Ionicons
+                            name={icon}
+                            size={20}
+                            color={theme.accent}
+                        />
+                    </View>
                 )}
-            </VStack>
+
+                <VStack gap="none" className="flex-1">
+                    <Text className="text-lg font-bold tracking-tight">
+                        {title}
+                    </Text>
+
+                    {!!description && (
+                        <Text className="text-sm text-muted-foreground">
+                            {description}
+                        </Text>
+                    )}
+                </VStack>
+            </HStack>
 
             {children}
         </VStack>
     );
 }
-
 /* ═══════════════════════════════════════════════════
    CHIPS
 ═══════════════════════════════════════════════════ */
@@ -645,6 +672,7 @@ function ChipList({
                     key={`${item}-${index}`}
                     label={item}
                     showCheck={false}
+                    className="bg-violet-100"
                 />
             ))}
         </View>
@@ -671,7 +699,7 @@ function InfoRow({
     return (
         <HStack
             align="center"
-            className="px-1.5 py-1.5"
+            className="px-1.5 py-1 bg-violet-100"
             gap="sm"
         >
             <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/20">
@@ -690,7 +718,7 @@ function InfoRow({
                     {label}
                 </Text>
 
-                <Text className="mt-1 text-[15px] font-medium">
+                <Text className="text-base font-medium">
                     {value}
                 </Text>
             </VStack>

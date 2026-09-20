@@ -166,6 +166,8 @@ export async function hasAcceptedChatRequest(
 ): Promise<boolean> {
     const uid = getAuth().currentUser!.uid;
 
+    if(uid === otherUserId) return true;
+
     const [sent, received] = await Promise.all([
         getDocs(
             query(

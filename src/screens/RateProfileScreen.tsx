@@ -2,6 +2,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { memo, useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
+import { Image } from "expo-image";
 import AppScreen from "../components/ui/AppScreen";
 import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
@@ -290,7 +291,7 @@ export default function RateProfileScreen({
         <AppScreen
             showHeader
             showBackButton
-            headerTitle={isMe ? "Ratings" : "Rate profile"}
+            headerTitle={isMe ? "Personality Score" : `${displayName}'s Personality Score`}
             scrollable
             padding={false}
         >
@@ -299,15 +300,24 @@ export default function RateProfileScreen({
 
                 <VStack
                     gap="none"
-                    className="px-6 pt-6 pb-3"
+                    className="px-6 pb-3"
                 >
-                    <Text className="text-[26px] font-bold tracking-tight">
+                    {/* <Text className="text-[26px] font-bold tracking-tight">
                         {isMe
                             ? "Your Ratings"
                             : `Rate ${displayName || "this profile"}`}
-                    </Text>
+                    </Text> */}
+                    <View className="flex-row justify-center">
+                        <Image
+                            source={require("@/assets/images/app/personality_score.png")}
+                            style={{
+                                width: 312,
+                                height: 104,
+                            }}
+                        />
+                    </View>
 
-                    <Text className="mt-1.5 text-sm text-muted-foreground">
+                    <Text className="mt-1.5 text-sm text-muted-foreground text-center">
                         {isMe
                             ? "What others have said about you."
                             : "How was your experience with them?"}
@@ -355,8 +365,8 @@ export default function RateProfileScreen({
                                 {submitting
                                     ? "Saving..."
                                     : hasExistingRating
-                                      ? "Update"
-                                      : "Submit"}
+                                        ? "Update"
+                                        : "Submit"}
                             </Text>
                         </Pressable>
                     </VStack>
@@ -394,9 +404,7 @@ const RatingRow = memo(function RatingRow({
 }) {
     return (
         <View
-            className={`flex-row items-center px-4 py-3.5 ${
-                !last ? "border-b border-border" : ""
-            }`}
+            className={`flex-row items-center px-4 py-3.5 border-t border-border`}
         >
             {/* LEFT — TITLE + DESCRIPTION */}
 

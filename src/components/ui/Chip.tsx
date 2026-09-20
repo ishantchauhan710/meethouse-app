@@ -2,6 +2,7 @@ import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { View } from "react-native";
 
 import { useTheme } from "@/src/providers/ThemeProvider";
+import clsx from "clsx";
 import Pressable from "./Pressable";
 import Text from "./Text";
 
@@ -12,6 +13,7 @@ type ChipProps = {
   onRemove?: () => void;
   disabled?: boolean;
   showCheck?: boolean;
+  className?: string;
 };
 
 export default function Chip({
@@ -21,6 +23,7 @@ export default function Chip({
   onRemove,
   disabled = false,
   showCheck = true,
+  className = "",
 }: ChipProps) {
   const theme = useTheme();
 
@@ -28,19 +31,21 @@ export default function Chip({
     <Pressable
       onPress={onPress}
       disabled={disabled}
-      className={`min-h-11 flex-row items-center justify-center rounded-full border px-4 ${
-        selected ? "border-accent" : "border-border bg-card"
-      } ${disabled ? "opacity-50" : ""}`}
-      style={{
-        backgroundColor: selected
-          ? theme.accent + "18"
-          : theme.card,
-      }}
+      className={clsx(`min-h-11 flex-row items-center justify-center rounded-full border px-4 ${selected ? "border-accent" : "border-border bg-card"
+        } ${disabled ? "opacity-50" : ""}`, className)}
+      style={
+        className !== ""
+          ? undefined
+          : {
+            backgroundColor: selected
+              ? theme.accent + "18"
+              : theme.card,
+          }
+      }
     >
       <Text
-        className={`text-sm font-medium ${
-          selected ? "text-accent" : "text-foreground"
-        }`}
+        className={`text-sm font-medium ${selected ? "text-accent" : "text-foreground"
+          }`}
       >
         {label}
       </Text>

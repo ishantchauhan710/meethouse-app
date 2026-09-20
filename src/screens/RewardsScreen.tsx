@@ -67,9 +67,10 @@ export default function RewardsScreen() {
         COUPON_COST - rewardCount,
         0,
     );
+    const isEligibleToClaimReward = user?.lastRewardClaimedOn ? new Date(user.lastRewardClaimedOn.toDate()).toDateString() !== new Date().toDateString() : true
 
-    const isUnlocked =
-        rewardCount >= COUPON_COST;
+    const isUnlocked = rewardCount >= COUPON_COST;
+
 
     const handleCreateReward = async () => {
         if (!userId || creating) return;
@@ -178,8 +179,6 @@ export default function RewardsScreen() {
             setGeneratingCoupon(false);
         }
     };
-
-    const isEligibleToClaimReward = user?.lastRewardClaimedOn ? new Date(user.lastRewardClaimedOn.toDate()).toDateString() !== new Date().toDateString() : true
 
     const handleCopyReferralId = async () => {
         await Clipboard.setStringAsync(user!.id);
@@ -290,11 +289,11 @@ export default function RewardsScreen() {
                         {/* Daily Reward Status */}
                         <View className="rounded-2xl flex-row items-center justify-center">
                             <Image
-                                source={isEligibleToClaimReward ? require("@/assets/images/app/reward_claimed.png") : require("@/assets/images/app/shake_reward.png")}
+                                source={isUnlocked ? require("@/assets/images/app/premium_unlocked.png") : isEligibleToClaimReward ? require("@/assets/images/app/reward_claimed.png") : require("@/assets/images/app/shake_reward.png")}
                                 // contentFit="contain"
                                 style={{
-                                    width: isEligibleToClaimReward ? "100%" : "50%",
-                                    height: isEligibleToClaimReward ? 280 : 200,
+                                    width: isUnlocked ? "100%" : isEligibleToClaimReward ? "100%" : "100%",
+                                    height: isUnlocked ? 180 : isEligibleToClaimReward ? 240 : 240,
                                 }}
                             />
                             {/* <VStack gap="sm" align="center">
@@ -631,7 +630,7 @@ export default function RewardsScreen() {
                             </Text>
 
                             <Text className="text-sm leading-5 text-muted-foreground">
-                                Earn upto 20 points every day you log in. Or you can refer a friend and earn 150 points.
+                                Shake and earn points every day or refer a friend to earn 250 points.
                             </Text>
                         </VStack>
                     </HStack>
