@@ -263,7 +263,7 @@ export default function RequestsScreen() {
             >
 
               <Image
-                source={require("@/assets/images/app/requests_blank.png")}
+                source={require("@/assets/images/app/viewed_blank.png")}
                 contentFit="contain"
                 style={{
                   width: 160,
@@ -336,7 +336,7 @@ export default function RequestsScreen() {
             className="flex-1 px-10 pb-20"
           >
             <Image
-              source={require("@/assets/images/app/requests_blank.png")}
+              source={isReceived ? require("@/assets/images/app/requests_blank.png"): require("@/assets/images/app/sent_blank.png")}
               contentFit="contain"
               style={{
                 width: 160,
