@@ -88,7 +88,7 @@ export default function AuthScreen() {
         }}
         onTermsPress={
           () => {
-          router.push("https://meethouse.in/terms-and-conditions")
+          router.push("https://meethouse.in/terms-of-use")
           }
         }
         />

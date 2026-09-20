@@ -29,7 +29,7 @@ export default function TermsAndPrivacy({
                         className={`text-xs leading-5 underline ${dark ? "text-white/90" : "text-foreground"
                             }`}
                     >
-                        Terms of Service
+                        Terms of Use
                     </Text>
                 </Pressable>
 

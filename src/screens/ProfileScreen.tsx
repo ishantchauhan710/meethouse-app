@@ -131,11 +131,11 @@ export default function ProfileScreen() {
     }
 
     function openCrisisHotline() {
-        router.push("https://www.meethouse.in/crisis-hotline");
+        router.push("https://www.meethouse.in/crisis-support");
     }
 
     function openDeleteAccount() {
-        router.push("https://www.meethouse.in/delete-account");
+        router.push("https://www.meethouse.in/data-deletion");
     }
 
     async function handleLogout() {
