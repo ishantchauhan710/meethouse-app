@@ -189,7 +189,7 @@ export default function DiscoverySettingsScreen() {
                     <RadiusSlider
                         value={radius}
                         onChange={value => {
-                            if (!verifyPremium()) return;
+                            // if (!verifyPremium()) return;
                             setRadius(Math.round(value))
                         }
                         }
