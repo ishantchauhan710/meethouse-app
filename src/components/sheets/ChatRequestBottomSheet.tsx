@@ -48,15 +48,15 @@ const ChatRequestBottomSheet = forwardRef<AppBottomSheetRef, Props>(
 
     return (
       <AppBottomSheet ref={sheetRef} minHeight={520}>
-        <VStack gap="lg">
+        <VStack gap="md">
           <VStack>
-            <Text className="text-3xl font-semibold">
+            <Text className="text-2xl font-semibold">
               Send Chat Request
             </Text>
 
             {!!user && (
               <Text className="mt-1 text-lg text-muted-foreground">
-                to {user.displayName}
+                To {user.displayName}{":"}
               </Text>
             )}
           </VStack>
