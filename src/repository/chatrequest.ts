@@ -53,6 +53,14 @@ export function hasPendingChatRequest(
     );
 }
 
+export function hasAcceptedChatRequest(
+    otherUserId: string
+) {
+    return chatRequestService.hasAcceptedChatRequest(
+        otherUserId
+    );
+}
+
 export function getChatStatus(
     targetUserId: string
 ) {

@@ -165,6 +165,13 @@ export default function ChatCard({
               <Text className="ml-1 text-sm text-neutral-500">
                 {distance}
               </Text>
+
+              {user.user?.rating && user.user?.rating !== 0 && (<>
+                <Text className="mx-2 text-neutral-300">•</Text>
+
+                <Text className="text-sm font-semibold text-neutral-700">
+                  😎 {user.user?.rating ?? 0}
+                </Text></>)}
             </View>
 
             {user.user?.occupation && (

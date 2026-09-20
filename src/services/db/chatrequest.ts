@@ -161,6 +161,33 @@ export async function hasPendingChatRequest(
     return !sent.empty || !received.empty;
 }
 
+export async function hasAcceptedChatRequest(
+    otherUserId: string
+): Promise<boolean> {
+    const uid = getAuth().currentUser!.uid;
+
+    const [sent, received] = await Promise.all([
+        getDocs(
+            query(
+                collection(db, CHAT_REQUESTS_COLLECTION),
+                where("senderId", "==", uid),
+                where("receiverId", "==", otherUserId),
+                where("status", "==", "accepted")
+            )
+        ),
+        getDocs(
+            query(
+                collection(db, CHAT_REQUESTS_COLLECTION),
+                where("senderId", "==", otherUserId),
+                where("receiverId", "==", uid),
+                where("status", "==", "accepted")
+            )
+        ),
+    ]);
+
+    return !sent.empty || !received.empty;
+}
+
 export async function acceptChatRequest(
     request: ChatRequest
 ): Promise<void> {

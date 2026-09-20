@@ -18,7 +18,9 @@ import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 import { useImagePreview } from "../providers/ImageViewProvider";
 import { useTheme } from "../providers/ThemeProvider";
+import { chatRequestRepository } from "../repository";
 import { getUser } from "../repository/user";
+import { showInfo } from "../util/toast";
 
 interface ViewProfileScreenProps {
     id: string;
@@ -145,6 +147,39 @@ export default function ViewProfileScreen({
         openImagePreview(reorderedPhotos);
     };
 
+    const [canRate, setCanRate] = useState(false);
+
+    useEffect(() => {
+        if (!id) return;
+
+        let mounted = true;
+
+        async function checkChatRequest() {
+            try {
+                const exists = await chatRequestRepository.hasAcceptedChatRequest(id);
+
+                if (mounted) {
+                    setCanRate(exists);
+                }
+            } catch (error) {
+                console.error(
+                    "Failed to check chat request:",
+                    error
+                );
+
+                if (mounted) {
+                    setCanRate(false);
+                }
+            }
+        }
+
+        checkChatRequest();
+
+        return () => {
+            mounted = false;
+        };
+    }, [id]);
+
 
     if (!user) {
         return (
@@ -251,6 +286,12 @@ export default function ViewProfileScreen({
                         {/* Vibe */}
                         <Pressable
                             onPress={() => {
+                                if (!canRate) {
+                                    showInfo("Can't rate until you connect first.");
+                                    return;
+                                }
+
+
                                 router.push(
                                     `/rate-profile/${user.id}?displayName=${user.displayName}`
                                 );
@@ -304,80 +345,80 @@ export default function ViewProfileScreen({
                     user.religiousBelief ||
                     user.zodiac ||
                     user.meetupFrequency) && (
-                     <ProfileSection title="About">
-    <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={{
-            gap: 8,
-            alignItems: "flex-start",
-        }}
-    >
-        {!!user.gender && (
-            <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
-                <InfoRow
-                    icon="person-outline"
-                    label="Gender"
-                    value={String(user.gender)}
-                />
-            </View>
-        )}
+                        <ProfileSection title="About">
+                            <ScrollView
+                                horizontal
+                                showsHorizontalScrollIndicator={false}
+                                contentContainerStyle={{
+                                    gap: 8,
+                                    alignItems: "flex-start",
+                                }}
+                            >
+                                {!!user.gender && (
+                                    <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                                        <InfoRow
+                                            icon="person-outline"
+                                            label="Gender"
+                                            value={String(user.gender)}
+                                        />
+                                    </View>
+                                )}
 
-        {!!user.occupation && (
-            <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
-                <InfoRow
-                    icon="briefcase-outline"
-                    label="Occupation"
-                    value={String(user.occupation)}
-                />
-            </View>
-        )}
+                                {!!user.occupation && (
+                                    <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                                        <InfoRow
+                                            icon="briefcase-outline"
+                                            label="Occupation"
+                                            value={String(user.occupation)}
+                                        />
+                                    </View>
+                                )}
 
-        {!!user.religiousBelief && (
-            <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
-                <InfoRow
-                    icon="heart-outline"
-                    label="Religious belief"
-                    value={
-                        RELIGIOUS_BELIEF_OPTIONS.find(
-                            (option) =>
-                                option.id === user.religiousBelief
-                        )?.name ?? String(user.religiousBelief)
-                    }
-                />
-            </View>
-        )}
+                                {!!user.religiousBelief && (
+                                    <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                                        <InfoRow
+                                            icon="heart-outline"
+                                            label="Religious belief"
+                                            value={
+                                                RELIGIOUS_BELIEF_OPTIONS.find(
+                                                    (option) =>
+                                                        option.id === user.religiousBelief
+                                                )?.name ?? String(user.religiousBelief)
+                                            }
+                                        />
+                                    </View>
+                                )}
 
-        {!!user.zodiac && (
-            <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
-                <InfoRow
-                    icon="sparkles-outline"
-                    label="Zodiac"
-                    value={
-                        ZODIAC_OPTIONS.find(
-                            (option) => option.id === user.zodiac
-                        )?.name ?? String(user.zodiac)
-                    }
-                />
-            </View>
-        )}
+                                {!!user.zodiac && (
+                                    <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                                        <InfoRow
+                                            icon="sparkles-outline"
+                                            label="Zodiac"
+                                            value={
+                                                ZODIAC_OPTIONS.find(
+                                                    (option) => option.id === user.zodiac
+                                                )?.name ?? String(user.zodiac)
+                                            }
+                                        />
+                                    </View>
+                                )}
 
-        {!!user.meetupFrequency && (
-            <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
-                <InfoRow
-                    icon="calendar-outline"
-                    label="Meetup frequency"
-                    value={
-                        MEETUP_FREQUENCY_OPTIONS.find(
-                            (option) =>
-                                option.id === user.meetupFrequency
-                        )?.label ?? String(user.meetupFrequency)
-                    }
-                />
-            </View>
-        )}
-    </ScrollView>
-</ProfileSection>
+                                {!!user.meetupFrequency && (
+                                    <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                                        <InfoRow
+                                            icon="calendar-outline"
+                                            label="Meetup frequency"
+                                            value={
+                                                MEETUP_FREQUENCY_OPTIONS.find(
+                                                    (option) =>
+                                                        option.id === user.meetupFrequency
+                                                )?.label ?? String(user.meetupFrequency)
+                                            }
+                                        />
+                                    </View>
+                                )}
+                            </ScrollView>
+                        </ProfileSection>
                     )}
 
                 {/* ═══════════════════════════════════════
