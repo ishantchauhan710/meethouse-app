@@ -131,7 +131,7 @@ export default function ProfileScreen() {
     }
 
     function openCrisisHotline() {
-        router.push("https://www.meethouse.in/crisis-support");
+        router.push("https://www.meethouse.in/crisis-hotline");
     }
 
     function openDeleteAccount() {

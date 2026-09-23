@@ -111,8 +111,8 @@ export default function EditProfileScreen() {
     );
 
     const [meetupFrequency, setMeetupFrequency] =
-        useState<MeetupFrequency>(
-            user?.meetupFrequency ?? "whenever"
+        useState<MeetupFrequency | undefined>(
+            user?.meetupFrequency ?? undefined
         )
 
     const [meetupPlaces, setMeetupPlaces] = useState<string[]>(

@@ -81,7 +81,7 @@ type Ratings = Record<RatingCategoryId, number>;
 const DEFAULT_RATINGS: Ratings = Object.fromEntries(
     RATING_CATEGORIES.map((category) => [
         category.id,
-        3,
+        0,
     ]),
 ) as Ratings;
 

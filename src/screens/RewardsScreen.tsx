@@ -207,7 +207,7 @@ export default function RewardsScreen() {
                 </VStack>
 
                 {/* Reward Progress */}
-                <View className="rounded-[32px] bg-card px-6 py-7">
+                <View className="rounded-[32px] bg-card px-6 pb-7">
                     <VStack gap="lg">
 
                         <HStack
@@ -289,12 +289,18 @@ export default function RewardsScreen() {
                         {/* Daily Reward Status */}
                         <View className="rounded-2xl flex-row items-center justify-center">
                             <Image
-                                source={isUnlocked ? require("@/assets/images/app/premium_unlocked.png") : isEligibleToClaimReward ? require("@/assets/images/app/reward_claimed.png") : require("@/assets/images/app/shake_reward.png")}
-                                // contentFit="contain"
+                                source={
+                                    isUnlocked
+                                        ? require("@/assets/images/app/premium_unlocked.png")
+                                        : isEligibleToClaimReward
+                                            ? require("@/assets/images/app/shake_reward.png")
+                                            : require("@/assets/images/app/reward_claimed.png")
+                                }
                                 style={{
-                                    width: isUnlocked ? "100%" : isEligibleToClaimReward ? "100%" : "100%",
-                                    height: isUnlocked ? 180 : isEligibleToClaimReward ? 240 : 240,
+                                    width: "100%",
+                                    aspectRatio: 1, // change based on your image's actual ratio
                                 }}
+                                contentFit="contain"
                             />
                             {/* <VStack gap="sm" align="center">
                                 <View className="h-14 w-14 items-center justify-center rounded-full bg-primary/10">

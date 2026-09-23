@@ -7,6 +7,7 @@ import { usePresenceStore } from "@/src/store/presence";
 import { User } from "@/src/types/db";
 import { formatLastSeen } from "@/src/util/date";
 
+import { verifyPremium } from "@/src/util/premium";
 import LiveLocationSheet from "../sheets/LiveLocationSheet";
 import { AppBottomSheetRef } from "../ui/AppBottomSheet";
 import Pressable from "../ui/Pressable";
@@ -129,6 +130,7 @@ export default function ChatHeader({
                     {/* Call Icon */}
                     <Pressable
                         onPress={() => {
+                            if(!verifyPremium()) return;
                             router.replace(`/room/${chatId}`);
                         }}
                         className="ml-2 h-10 w-10 items-center justify-center rounded-full active:bg-neutral-100"

@@ -65,7 +65,7 @@ export async function createOrUpdateProfileRating(
         criteria.some(
             (value) =>
                 !Number.isInteger(value) ||
-                value < 1 ||
+                value < 0 ||
                 value > 5,
         )
     ) {
