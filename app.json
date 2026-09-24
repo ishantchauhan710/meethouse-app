@@ -11,7 +11,7 @@
 
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.meethouse.app",
+      "bundleIdentifier": "com.meethouse.android",
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Meethouse needs microphone access for voice rooms."
@@ -19,7 +19,7 @@
     },
 
     "android": {
-      "package": "com.meethouse.app",
+      "package": "com.meethouse.android",
       "googleServicesFile": "./google-services.json",
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
