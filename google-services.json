@@ -15,80 +15,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "455260022925-dohce7q896qhpovrrmp5vm2gr69trnhv.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyD7v6cJDhsCSjAg9FeANX6TRiBNzg924OA"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "455260022925-dohce7q896qhpovrrmp5vm2gr69trnhv.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:455260022925:android:0fa245e33c29afd7491ac4",
-        "android_client_info": {
-          "package_name": "com.meethouse.app"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "455260022925-0q5e84f6i2demo0613buo4g1dr4v1vh9.apps.googleusercontent.com",
+          "client_id": "455260022925-vifbsvvpk5ocshjvjhsetdg0005f5n8j.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.meethouse.app",
-            "certificate_hash": "de863f58b33223455eb6cd0163dd7a46aad72f99"
-          }
-        },
-        {
-          "client_id": "455260022925-22egbuom9mrs65p6hf9qmnkukthgra4t.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.meethouse.app",
-            "certificate_hash": "b313fb454e2425683fd33c9ccd07e08be86dce87"
-          }
-        },
-        {
-          "client_id": "455260022925-3g1j56h1lq5qfdmcrdmkprmgr7p4eg7i.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.meethouse.app",
-            "certificate_hash": "6ee5297a86263bb0985c1ffed77db5c3606fe6c0"
-          }
-        },
-        {
-          "client_id": "455260022925-7m4tt24bu6q9rqborf4vf14uem11o3fb.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.meethouse.app",
-            "certificate_hash": "1524553c5772371ed43b78438f56459c818b2294"
-          }
-        },
-        {
-          "client_id": "455260022925-7ubb5fdc2olnj3tltl85c2u18p9e9qel.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.meethouse.app",
-            "certificate_hash": "5e8f16062ea3cd2c4a9d547876baa6f38cabf625"
-          }
-        },
-        {
-          "client_id": "455260022925-jo43up0ltv7dhmohqqfo95v24g90po72.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.meethouse.app",
-            "certificate_hash": "bf0ba113e98432cf198be30c4d58b77779e1b18d"
+            "package_name": "com.meethouse.android",
+            "certificate_hash": "388739b5f41ec83f3f7ab5a2bb458194f341ac30"
           }
         },
         {
