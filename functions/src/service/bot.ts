@@ -239,7 +239,24 @@ async function shouldCreateBots(
     longitude: number,
     radiusInM: number,
 ): Promise<boolean> {
-    const targetCount = Math.ceil(radiusInM / 1000);
+    // const targetCount = Math.ceil(radiusInM / 1000);
+
+    let targetCount = 3;
+    let km = radiusInM / 1000;
+
+    if (km < 5) {
+        targetCount = 3;
+    } else if (km < 10) {
+        targetCount = 5;
+    } else if (km < 15) {
+        targetCount = 7;
+    } else if (km < 20) {
+        targetCount = 10;
+    } else if (km < 25) {
+        targetCount = 12;
+    }
+
+    console.log("Target bot count for radius:", targetCount);
 
     const bounds = geohashQueryBounds(
         [latitude, longitude],
