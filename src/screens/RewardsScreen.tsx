@@ -188,7 +188,17 @@ export default function RewardsScreen() {
                 referralId = await userRepository.generateReferralId(user!.id);
             }
 
-            await Clipboard.setStringAsync(referralId);
+            const copyMsg = `
+Say Hi! You never know who you will meet.
+
+Get guaranteed 250 points for Meethouse Premium version.
+
+Use referral code ${referralId} & get points.
+
+Download the app at https://play.google.com/store/apps/details?id=com.meethouse.android
+            `
+
+            await Clipboard.setStringAsync(copyMsg);
             showInfo("Referral ID copied");
         } catch (error) {
             console.error("Failed to copy referral ID:", error);

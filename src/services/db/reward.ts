@@ -146,10 +146,11 @@ export function getRewardPoints(type: RewardType): number {
 
 export async function giveReferralPoints(
     referralId: string,
-): Promise<Reward | null> {
+): Promise<Reward[] | null> {
     if (!referralId) return null;
 
-    if (!getAuth().currentUser) return null;
+    const loggedInUser = getAuth().currentUser;
+    if (!loggedInUser) return null;
 
     const usersSnapshot = await getDocs(
         query(
@@ -163,31 +164,63 @@ export async function giveReferralPoints(
         return null;
     }
 
-    const userDoc = usersSnapshot.docs[0];
-    const userRef = userDoc.ref;
-    const points = getRewardPoints("referral");
-    const rewardRef = doc(collection(db, REWARDS_COLLECTION));
+    const referredUserDoc = usersSnapshot.docs[0];
+    const referredUserRef = referredUserDoc.ref;
+    const loggedInUserRef = doc(db, USERS_COLLECTION, loggedInUser.uid);
 
-    const reward: Reward = {
-        id: rewardRef.id,
-        userId: userDoc.id,
+    // Prevent rewarding the same user twice if they refer themselves.
+    if (loggedInUser.uid === referredUserDoc.id) return null;
+
+    const points = getRewardPoints("referral");
+
+    const loggedInRewardRef = doc(collection(db, REWARDS_COLLECTION));
+    const referredRewardRef = doc(collection(db, REWARDS_COLLECTION));
+
+    const loggedInReward: Reward = {
+        id: loggedInRewardRef.id,
+        userId: loggedInUser.uid,
         type: "referral",
         title: "Referral Reward",
-        description: "You earned points from a referral.",
+        description: "You earned points for referring a user.",
+        points,
+    };
+
+    const referredReward: Reward = {
+        id: referredRewardRef.id,
+        userId: referredUserDoc.id,
+        type: "referral",
+        title: "Welcome Referral Reward",
+        description: "You earned points for joining through a referral.",
         points,
     };
 
     const success = await runTransaction(db, async (transaction) => {
-        const userSnapshot = await transaction.get(userRef);
+        const loggedInUserSnapshot = await transaction.get(loggedInUserRef);
+        const referredUserSnapshot = await transaction.get(referredUserRef);
 
-        if (!userSnapshot.exists()) return false;
+        if (
+            !loggedInUserSnapshot.exists() ||
+            !referredUserSnapshot.exists()
+        ) {
+            return false;
+        }
 
-        transaction.set(rewardRef, {
-            ...reward,
+        transaction.set(loggedInRewardRef, {
+            ...loggedInReward,
             createdAt: serverTimestamp(),
         });
 
-        transaction.update(userRef, {
+        transaction.set(referredRewardRef, {
+            ...referredReward,
+            createdAt: serverTimestamp(),
+        });
+
+        transaction.update(loggedInUserRef, {
+            rewardCount: increment(points),
+            updatedAt: serverTimestamp(),
+        });
+
+        transaction.update(referredUserRef, {
             rewardCount: increment(points),
             updatedAt: serverTimestamp(),
         });
@@ -195,5 +228,5 @@ export async function giveReferralPoints(
         return true;
     });
 
-    return success ? reward : null;
+    return success ? [loggedInReward, referredReward] : null;
 }
