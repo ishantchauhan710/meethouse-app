@@ -242,7 +242,7 @@ export default function PremiumScreen() {
 
                         <View className="mt-6 flex-row justify-center items-center gap-1">
                             <Text className="text-center text-3xl font-bold  text-[#17171D]">
-                                Unlock
+                                Upgrade to{" "}
                             </Text>
 
                             <Text className="text-center text-3xl font-bold  text-[#EC3478]">

@@ -145,61 +145,55 @@ export function getRewardPoints(type: RewardType): number {
 }
 
 export async function giveReferralPoints(
-    rewardId: string,
+    referralId: string,
 ): Promise<Reward | null> {
-    if (!rewardId) {
-        console.error("rewardId is required.");
+    if (!referralId) return null;
+
+    if (!getAuth().currentUser) return null;
+
+    const usersSnapshot = await getDocs(
+        query(
+            collection(db, USERS_COLLECTION),
+            where("referralId", "==", referralId)
+        )
+    );
+
+    if (usersSnapshot.empty) {
+        console.log("Referral user not found.");
         return null;
     }
 
-    const currentUser = getAuth().currentUser;
-
-    if (!currentUser) {
-        console.log("User is not authenticated.");
-        return null;
-    }
-
+    const userDoc = usersSnapshot.docs[0];
+    const userRef = userDoc.ref;
     const points = getRewardPoints("referral");
-
-    const userRef = doc(
-        db,
-        USERS_COLLECTION,
-        rewardId,
-    );
-
-    const rewardRef = doc(
-        collection(db, REWARDS_COLLECTION),
-    );
+    const rewardRef = doc(collection(db, REWARDS_COLLECTION));
 
     const reward: Reward = {
         id: rewardRef.id,
-        userId: rewardId,
+        userId: userDoc.id,
         type: "referral",
         title: "Referral Reward",
         description: "You earned points from a referral.",
         points,
     };
 
-    await runTransaction(db, async (transaction) => {
+    const success = await runTransaction(db, async (transaction) => {
         const userSnapshot = await transaction.get(userRef);
 
-        if (!userSnapshot.exists()) {
-            console.log("Referral user not found.");
-            return null;
-        }
+        if (!userSnapshot.exists()) return false;
 
-        // Create reward history item
         transaction.set(rewardRef, {
             ...reward,
             createdAt: serverTimestamp(),
         });
 
-        // Add points to user
         transaction.update(userRef, {
             rewardCount: increment(points),
             updatedAt: serverTimestamp(),
         });
+
+        return true;
     });
 
-    return reward;
+    return success ? reward : null;
 }

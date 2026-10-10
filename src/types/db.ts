@@ -81,6 +81,8 @@ export interface User {
     rewardCount: number;
     lastRewardClaimedOn?: Timestamp;
 
+    referralId?: string;
+
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }

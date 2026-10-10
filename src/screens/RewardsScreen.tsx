@@ -13,7 +13,7 @@ import * as Clipboard from "expo-clipboard";
 import { Image } from "expo-image";
 import { Accelerometer } from "expo-sensors";
 import Pressable from "../components/ui/Pressable";
-import { couponRepository, rewardRepository } from "../repository";
+import { couponRepository, rewardRepository, userRepository } from "../repository";
 import { Analytics } from "../services/analytics";
 import { COUPON_COST } from "../services/db/coupon";
 import { useUserStore } from "../store/user";
@@ -181,8 +181,19 @@ export default function RewardsScreen() {
     };
 
     const handleCopyReferralId = async () => {
-        await Clipboard.setStringAsync(user!.id);
-        showInfo("Referral ID copied");
+        try {
+            let referralId = user?.referralId;
+
+            if (!referralId) {
+                referralId = await userRepository.generateReferralId(user!.id);
+            }
+
+            await Clipboard.setStringAsync(referralId);
+            showInfo("Referral ID copied");
+        } catch (error) {
+            console.error("Failed to copy referral ID:", error);
+            showInfo("Failed to copy referral ID");
+        }
     };
 
 

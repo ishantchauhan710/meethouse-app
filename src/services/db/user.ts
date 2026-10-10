@@ -8,6 +8,7 @@ import {
   getDocs,
   getFirestore,
   query,
+  runTransaction,
   serverTimestamp,
   setDoc,
   updateDoc,
@@ -101,22 +102,31 @@ export async function getUsersByIds(
 }
 
 export async function createUser(
-  user: Omit<User, "uid" | "createdAt" | "updatedAt">
+  user: Omit<User, "uid" | "createdAt" | "updatedAt" | "referralId">
 ): Promise<User> {
-  await setDoc(
-    doc(db, USERS_COLLECTION, user.id),
-    {
-      ...user,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    }
-  );
+  const userRef = doc(db, USERS_COLLECTION, user.id);
 
-  userCache.set(user.id, user as User);
+  await setDoc(userRef, {
+    ...user,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  });
 
-  return user;
+  const referralId = await generateReferralId(user.id);
+
+  const newUser = {
+    ...user,
+    referralId,
+  } as User;
+
+  userCache.set(user.id, newUser);
+
+  if (useUserStore.getState().user?.id === user.id) {
+    useUserStore.getState().updateUser({ referralId });
+  }
+
+  return newUser;
 }
-
 export async function updateUser(
   id: string,
   data: Partial<Omit<User, "id" | "createdAt" | "updatedAt">>
@@ -372,4 +382,69 @@ export function isChatArchived(
       ?.archivedChatIds
       ?.includes(chatId) ?? false
   );
+}
+
+export async function generateReferralId(
+  uid: string
+): Promise<string> {
+  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+
+  while (true) {
+    let referralId = "";
+
+    for (let i = 0; i < 8; i++) {
+      referralId += chars[Math.floor(Math.random() * chars.length)];
+    }
+
+    const referralRef = doc(db, "referrals", referralId);
+    const userRef = doc(db, USERS_COLLECTION, uid);
+
+    try {
+      await runTransaction(db, async (transaction) => {
+        const referralSnapshot = await transaction.get(referralRef);
+
+        if (referralSnapshot.exists()) {
+          throw new Error("REFERRAL_ID_EXISTS");
+        }
+
+        transaction.set(referralRef, {
+          uid,
+          createdAt: serverTimestamp(),
+        });
+
+        transaction.update(userRef, {
+          referralId,
+          updatedAt: serverTimestamp(),
+        });
+      });
+
+      // Update repository cache
+      const cached = userCache.get(uid);
+
+      if (cached) {
+        userCache.set(uid, {
+          ...cached,
+          referralId,
+        });
+      }
+
+      // Update Zustand store
+      if (useUserStore.getState().user?.id === uid) {
+        useUserStore.getState().updateUser({
+          referralId,
+        });
+      }
+
+      return referralId;
+    } catch (error) {
+      if (
+        error instanceof Error &&
+        error.message === "REFERRAL_ID_EXISTS"
+      ) {
+        continue;
+      }
+
+      throw error;
+    }
+  }
 }

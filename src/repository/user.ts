@@ -55,3 +55,7 @@ export function archiveChat(chatId: string) {
 export function unarchiveChat(chatId: string) {
   return userService.unarchiveChat(chatId);
 }
+
+export function generateReferralId(userId: string) {
+  return userService.generateReferralId(userId);
+}
