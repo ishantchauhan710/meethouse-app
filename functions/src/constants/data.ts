@@ -25,8 +25,6 @@ export const WELCOME_CAROUSEL_DATA = [
 
 export const INTEREST_OPTIONS = [
   "Networking",
-  "Café",
-  "Concerts",
   "Club Partner",
   "Travel",
   "Gaming",
@@ -38,8 +36,6 @@ export const INTEREST_OPTIONS = [
 
 export const LOOKING_FOR_OPTIONS = [
   "Networking",
-  "Café",
-  "Concerts",
   "Club Partner",
   "New Friends",
   "Study Buddy",

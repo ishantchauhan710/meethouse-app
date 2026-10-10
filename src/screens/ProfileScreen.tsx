@@ -1,7 +1,6 @@
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
-import * as StoreReview from "expo-store-review";
 import { useRef } from "react";
 import { Linking, Text as NativeText, View } from "react-native";
 import PanicModeBottomSheet from "../components/sheets/PanicModeBottomSheet";
@@ -227,13 +226,16 @@ export default function ProfileScreen() {
             items: [
                 {
                     icon: "star-outline",
-                    title: "Rate MeetHouse",
+                    title: "Ratfe MeetHouse",
                     subtitle: "Enjoying MeetHouse? Leave us a rating.",
+
                     onPress: async () => {
-                        if (
-                            await StoreReview.isAvailableAsync()
-                        ) {
-                            await StoreReview.requestReview();
+                        try {
+                            await Linking.openURL(
+                                "https://play.google.com/store/apps/details?id=com.meethouse.android&showAllReviews=true"
+                            );
+                        } catch (error) {
+                            console.error("Store review error:", error);
                         }
                     },
                 },

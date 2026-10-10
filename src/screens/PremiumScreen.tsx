@@ -41,6 +41,11 @@ const COLORS = {
 
 const BENEFITS: Benefit[] = [
     {
+        icon: "map-marker-radius-outline",
+        title: "Expand Your Discovery",
+        description: "Increase your visibility radius and discover more people around you.",
+    },
+    {
         icon: "infinity",
         title: "Unlimited Messages",
         description: "Send unlimited messages and connect with anyone you like.",
@@ -54,11 +59,6 @@ const BENEFITS: Benefit[] = [
         icon: "eye-outline",
         title: "Profile Visitors",
         description: "See who has viewed your profile and discover who's interested.",
-    },
-    {
-        icon: "map-marker-radius-outline",
-        title: "Expand Your Discovery",
-        description: "Increase your visibility radius and discover more people around you.",
     },
     {
         icon: "airplane-marker",

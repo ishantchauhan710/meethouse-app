@@ -1,7 +1,6 @@
 import MultiSelectBottomSheet from "../ui/MultiSelectBottomSheet";
 
 export const MEETUP_PLACE_OPTIONS = [
-    "☕ Cafe",
     "🍽️ Restaurant",
     "🍿 Cinema Hall",
     "🏋️ Gym",
@@ -12,7 +11,6 @@ export const MEETUP_PLACE_OPTIONS = [
     "🥾 Adventure Park",
     "🍻 Night out",
     "🎤 Event",
-    "🎵 Concert",
 ] as const;
 
 export default function MeetupPlaceBottomSheet({

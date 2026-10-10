@@ -6,6 +6,7 @@ import Text from "../ui/Text";
 
 type Props = {
   value: number;
+  disabled?: boolean;
   onChange: (value: number) => void;
   onChangeComplete?: (value: number) => void;
 
@@ -21,6 +22,7 @@ type Props = {
 export default function RadiusSlider({
   value,
   onChange,
+  disabled = false,
   onChangeComplete,
   minimum = 1,
   maximum = 25,
@@ -67,6 +69,7 @@ export default function RadiusSlider({
             minimumTrackTintColor="#E94B87"
             maximumTrackTintColor="#D4D4D8"
             thumbTintColor="#E94B87"
+            disabled={disabled}
           />
 
           <HStack

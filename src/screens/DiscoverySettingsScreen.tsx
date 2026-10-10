@@ -53,6 +53,8 @@ export default function DiscoverySettingsScreen() {
                 user?.customLocationLongitude ?? 77.1025,
         });
 
+    const isPremium = user?.hasPremium ?? false;
+
     return (
         <AppScreen
             scrollable
@@ -188,6 +190,7 @@ export default function DiscoverySettingsScreen() {
                 <View className="mt-8">
                     <RadiusSlider
                         value={radius}
+                        disabled={!isPremium}
                         onChange={value => {
                             // if (!verifyPremium()) return;
                             setRadius(Math.round(value))
