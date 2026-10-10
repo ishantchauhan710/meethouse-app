@@ -197,7 +197,10 @@ export default function DiscoverySettingsScreen() {
                         }
                         }
                         onChangeComplete={async value => {
-                            if (!verifyPremium()) return;
+                            if (!verifyPremium()) {
+                                setRadius(user?.discoveryRadius ?? 5);
+                                return;
+                            }
                             const newRadius = Math.round(value);
 
                             setRadius(newRadius);

@@ -69,7 +69,7 @@ export default function RadiusSlider({
             minimumTrackTintColor="#E94B87"
             maximumTrackTintColor="#D4D4D8"
             thumbTintColor="#E94B87"
-            disabled={disabled}
+            // disabled={disabled}
           />
 
           <HStack
