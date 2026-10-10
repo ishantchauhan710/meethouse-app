@@ -330,7 +330,7 @@ export default function ViewProfileScreen({
                     {/* Bio */}
 
                     {!!user.bio && (
-                        <View className="px-6 py-2 bg-gray-50 rounded-xl">
+                        <View className="px-6 py-2 bg-violet-50 rounded-xl">
                             <Text className="text-base leading-7">
                                 {user.bio}
                             </Text>
@@ -627,8 +627,8 @@ function ProfileSection({
     const theme = useTheme();
 
     return (
-        <VStack gap="sm" className="px-6 border-t border-border pt-4">
-            <HStack align="center" gap="sm">
+        <VStack gap="sm" className="px-6">
+            <HStack align="center" gap="sm" className=" border-t border-border pt-4">
                 {icon && (
                     <View className="h-10 w-10 items-center justify-center rounded-full bg-violet-50">
                         <Ionicons
@@ -672,7 +672,7 @@ function ChipList({
                     key={`${item}-${index}`}
                     label={item}
                     showCheck={false}
-                    className="bg-gray-50"
+                    className="bg-violet-50"
                 />
             ))}
         </View>
@@ -699,7 +699,7 @@ function InfoRow({
     return (
         <HStack
             align="center"
-            className="px-1.5 py-1 bg-gray-50"
+            className="px-1.5 py-1 bg-violet-50"
             gap="sm"
         >
             <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/20">
