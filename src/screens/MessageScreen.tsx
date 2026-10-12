@@ -282,8 +282,8 @@ export default function MessageScreen() {
                                                         : chat?.otherUser
                                                 }
                                                 showSeen={
-                                                    mine &&
-                                                    item.id === lastMyMessageId
+                                                    mine
+                                                    //  && item.id === lastMyMessageId
                                                 }
                                                 seen={
                                                     !!chat?.otherUser &&

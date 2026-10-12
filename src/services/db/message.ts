@@ -15,6 +15,7 @@ import {
     updateDoc,
 } from "@react-native-firebase/firestore";
 
+import { useMessageStore } from "@/src/store/message";
 import { Message } from "../../types/db";
 import { CHATS_COLLECTION } from "./chat";
 
@@ -193,31 +194,29 @@ export async function markMessageSeen(
 export async function markAllMessagesSeen(
     chatId: string
 ): Promise<void> {
-    const uid = getAuth().currentUser!.uid;
+    const uid = getAuth().currentUser?.uid;
+    if (!uid) return;
 
-    const unread =
-        await getUnreadMessages(chatId);
+    const unread = await getUnreadMessages(chatId);
 
     await Promise.all([
-        ...unread.map(message =>
-            updateDoc(
-                getMessageDocument(
-                    chatId,
-                    message.id
-                ),
+        ...unread.map(async message => {
+            await updateDoc(
+                getMessageDocument(chatId, message.id),
                 {
                     seenBy: arrayUnion(uid),
-                    // updatedAt:
-                    //     serverTimestamp(),
                 }
-            )
-        ),
+            );
+
+            useMessageStore
+                .getState()
+                .updateSeenBy(chatId, message.id, uid);
+        }),
 
         updateDoc(
             doc(db, CHATS_COLLECTION, chatId),
             {
                 [`unreadCounts.${uid}`]: 0,
-                // updatedAt: serverTimestamp(),
             }
         ),
     ]);
