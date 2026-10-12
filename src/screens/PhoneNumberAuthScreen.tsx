@@ -106,7 +106,7 @@ export default function PhoneNumberAuthScreen() {
                                 align="center"
                                 className="px-4"
                             >
-                                <Text className="text-center text-[30px] font-bold leading-9 text-foreground">
+                                <Text className="text-center text-2xl font-bold leading-9 text-foreground">
                                     Enter your phone number
                                 </Text>
 
