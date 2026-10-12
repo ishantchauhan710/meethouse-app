@@ -330,53 +330,55 @@ export default function ProfileScreen() {
                 </VStack>
 
                 {/* Premium */}
-                <Pressable
-                    onPress={openPremium}
-                    className="my-7 overflow-hidden rounded-sm border border-[#F4D6A0]/20 bg-zinc-900 px-4 py-4"
-                >
-                    {/* Decorative glow */}
-                    {/* <View className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#F4D6A0]/10" /> */}
+                {!(user?.hasPremium) && (
+                    <Pressable
+                        onPress={openPremium}
+                        className="my-7 overflow-hidden rounded-sm border border-[#F4D6A0]/20 bg-zinc-900 px-4 py-4"
+                    >
+                        {/* Decorative glow */}
+                        {/* <View className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#F4D6A0]/10" /> */}
 
-                    <HStack align="center" gap="md">
-                        {/* Crown */}
-                        <View className="h-12 w-12 items-center justify-center rounded-2xl bg-[#E94B87]/10">
-                            {/* <MaterialCommunityIcons
+                        <HStack align="center" gap="md">
+                            {/* Crown */}
+                            <View className="h-12 w-12 items-center justify-center rounded-2xl bg-[#E94B87]/10">
+                                {/* <MaterialCommunityIcons
                                 name="crown"
                                 size={24}
                                 color="#F4D6A0"
                             /> */}
-                            <Text className="text-xl font-bold">👑</Text>
-                        </View>
-
-                        {/* Content */}
-                        <View className="flex-1">
-                            <View className="flex-row items-center gap-2">
-                                <NativeText className="text-[16px] font-bold text-[#FFF9FC]">
-                                    Premium
-                                </NativeText>
-
-                                <View className="rounded-full bg-[#F4D6A0]/15 px-2 py-0.5">
-                                    <NativeText className="text-[8px] font-bold tracking-wider text-[#DDDDDD]">
-                                        UPGRADE
-                                    </NativeText>
-                                </View>
+                                <Text className="text-xl font-bold">👑</Text>
                             </View>
 
-                            <NativeText className="mt-1 text-[12px] leading-4 text-[#AFA4B3]">
-                                More visibility. More connections.
-                            </NativeText>
-                        </View>
+                            {/* Content */}
+                            <View className="flex-1">
+                                <View className="flex-row items-center gap-2">
+                                    <NativeText className="text-[16px] font-bold text-[#FFF9FC]">
+                                        Premium
+                                    </NativeText>
 
-                        {/* Arrow */}
-                        <View className="h-9 w-9 items-center justify-center rounded-full bg-[#211A29]">
-                            <Ionicons
-                                name="arrow-forward"
-                                size={17}
-                                color="#F4D6A0"
-                            />
-                        </View>
-                    </HStack>
-                </Pressable>
+                                    <View className="rounded-full bg-[#F4D6A0]/15 px-2 py-0.5">
+                                        <NativeText className="text-[8px] font-bold tracking-wider text-[#DDDDDD]">
+                                            UPGRADE
+                                        </NativeText>
+                                    </View>
+                                </View>
+
+                                <NativeText className="mt-1 text-[12px] leading-4 text-[#AFA4B3]">
+                                    More visibility. More connections.
+                                </NativeText>
+                            </View>
+
+                            {/* Arrow */}
+                            <View className="h-9 w-9 items-center justify-center rounded-full bg-[#211A29]">
+                                <Ionicons
+                                    name="arrow-forward"
+                                    size={17}
+                                    color="#F4D6A0"
+                                />
+                            </View>
+                        </HStack>
+                    </Pressable>
+                )}
 
                 {/* Settings */}
                 {settings.map((section) => (

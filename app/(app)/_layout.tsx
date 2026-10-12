@@ -9,7 +9,7 @@ import { Image, View } from "react-native";
 
 const COLORS = {
     // AMOLED
-    tabBackground: "#000000",
+    tabBackground: "#111111",
 
     // Premium dating-app red
     active: "#FF3B7F",

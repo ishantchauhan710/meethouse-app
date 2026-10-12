@@ -190,7 +190,7 @@ export default function RewardsScreen() {
             }
 
             const copyMsg = `
-Say Hi! You never know who you will meet.
+Say Hi! You never know who you’ll meet.
 
 Get guaranteed 250 points for Meethouse Premium version.
 

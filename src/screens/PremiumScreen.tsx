@@ -7,16 +7,7 @@ import { ScrollView } from "react-native-gesture-handler";
 import BuyPremiumSheet from "../components/sheets/BuyPremiumSheet";
 import { AppBottomSheetRef } from "../components/ui/AppBottomSheet";
 import Pressable from "../components/ui/Pressable";
-
-
-type Plan = {
-    id: string;
-    title: string;
-    price: string;
-    subtitle: string;
-    badge?: string;
-    secondaryText?: string;
-};
+import { getPremiumPlans, Plan } from "../services/remoteConfig";
 
 type Benefit = {
     icon: keyof typeof MaterialCommunityIcons.glyphMap;
@@ -67,40 +58,7 @@ const BENEFITS: Benefit[] = [
     },
 ];
 
-const PLANS: Plan[] = [
-    {
-        id: "weekly",
-        title: "Weekly Plan",
-        price: "₹999",
-        subtitle: "per week",
-        badge: "Best Offer",
-        secondaryText: "Try It Out",
-    },
-    {
-        id: "monthly",
-        title: "Monthly Plan",
-        price: "₹2,499",
-        subtitle: "per month",
-        badge: "51% OFF",
-        secondaryText: "Most Popular",
-    },
-    {
-        id: "3-month",
-        title: "3 Month Plan",
-        price: "₹5,999",
-        subtitle: "per 3 months",
-        badge: "61% OFF",
-        secondaryText: "Best Value",
-    },
-    {
-        id: "semi-annual",
-        title: "6 Month Plan",
-        price: "₹8,999",
-        subtitle: "per 6 months",
-        badge: "72% OFF",
-        secondaryText: "Maximum Savings",
-    },
-];
+const PLANS = getPremiumPlans();
 
 function BenefitItem({ benefit }: { benefit: Benefit }) {
     return (
@@ -150,7 +108,7 @@ function PlanCard({
             <View className="absolute mt-4 -top-4 left-0 right-0 items-center">
                 <View className="rounded-b-sm bg-[#EC3478] px-2 py-1">
                     <Text className="text-xs font-bold text-white">
-                        {plan.badge}
+                        {plan.badge || "Buy Now"}
                     </Text>
                 </View>
             </View>
@@ -201,7 +159,7 @@ function PlanCard({
 
 export default function PremiumScreen() {
     const [selectedPlan, setSelectedPlan] =
-        useState<PlanId>("monthly");
+        useState<string>("monthly");
 
     const selectedPlanDetails = PLANS.find(
         (plan) => plan.id === selectedPlan

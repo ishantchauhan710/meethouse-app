@@ -58,6 +58,13 @@ export default function CreateProfileScreen() {
   );
 
   function handleGoBack() {
+
+    if(step === 1) {
+      // Logout the user if they are on the first step and press back
+      handleLogout();
+      return;
+    }
+
     if (step > 1) {
       setStep((prev) => prev - 1);
       return;
@@ -186,7 +193,7 @@ export default function CreateProfileScreen() {
   }
 
   return (
-    <AppScreen showBackButton={step !== 1} loading={loading} scrollable={true} goBackPress={handleGoBack}>
+    <AppScreen showBackButton={true} loading={loading} scrollable={true} goBackPress={handleGoBack}>
 
       {step === 1 && (
         <Step1 name={name} setName={setName} age={age} setAge={setAge} dob={dob} setDob={setDob} bio={bio} setBio={setBio} onSuccess={() => handleStepChange(2)} />
@@ -203,15 +210,15 @@ export default function CreateProfileScreen() {
       {step === 4 && (
         <Step4 photo={photo} setPhoto={setPhoto} onSuccess={() => handleStepChange(5)} />
       )}
-
-      {/* <View>
+{/* 
+      <View>
         <Button
           loading={loading}
           onPress={handleLogout}
           variant="ghost"
           className="mt-2"
         >
-          Logout
+          Back
         </Button>
       </View> */}
     </AppScreen>

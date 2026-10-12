@@ -102,7 +102,7 @@ export default function Step1({
                         label="About you"
                         value={bio}
                         onChangeText={setBio}
-                        placeholder="What are you into? What brings you here?"
+                        placeholder="A short punchy intro"
                         multiline
                         maxLength={150}
                         inputClassName="min-h-32"
