@@ -1,8 +1,8 @@
 import { chatRequestRepository } from "@/src/repository";
 import { useAuthStore } from "@/src/store/auth";
 import { User, UserLocation } from "@/src/types/db";
+import { router } from "@/src/util/router";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import ChatRequestBottomSheet from "../sheets/ChatRequestBottomSheet";

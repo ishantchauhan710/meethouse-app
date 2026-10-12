@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router } from "@/src/util/router";
 import { useEffect } from "react";
 
 import {

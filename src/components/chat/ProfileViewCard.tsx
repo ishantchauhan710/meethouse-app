@@ -4,9 +4,9 @@ import { useTheme } from "@/src/providers/ThemeProvider";
 import { ProfileVisit, User } from "@/src/types/db";
 import { getRelativeTime } from "@/src/util/date";
 import { verifyPremium } from "@/src/util/premium";
+import { router } from "@/src/util/router";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { router } from "expo-router";
 import { View } from "react-native";
 import Pressable from "../ui/Pressable";
 

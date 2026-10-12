@@ -5,7 +5,7 @@ import { View } from "react-native";
 
 import { User } from "@/src/types/db";
 
-import { router } from "expo-router";
+import { router } from "@/src/util/router";
 import { ScrollView } from "react-native-gesture-handler";
 import { MEETUP_FREQUENCY_OPTIONS } from "../components/sheets/MeetupFrequencyBottomSheet";
 import { RELIGIOUS_BELIEF_OPTIONS } from "../components/sheets/ReligiousBeliefs";

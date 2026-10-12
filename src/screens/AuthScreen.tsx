@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router } from "@/src/util/router";
 import { useState } from "react";
 import { Image, Linking, View } from "react-native";
 

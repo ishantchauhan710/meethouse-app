@@ -1,6 +1,6 @@
+import { router } from "@/src/util/router";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { router } from "expo-router";
 import { useRef } from "react";
 import { Linking, Text as NativeText, View } from "react-native";
 import PanicModeBottomSheet from "../components/sheets/PanicModeBottomSheet";

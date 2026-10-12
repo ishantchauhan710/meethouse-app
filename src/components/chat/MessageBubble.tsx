@@ -4,7 +4,7 @@ import { View } from "react-native";
 
 import { Message, User } from "@/src/types/db";
 
-import { router } from "expo-router";
+import { router } from "@/src/util/router";
 import Pressable from "../ui/Pressable";
 import Text from "../ui/Text";
 

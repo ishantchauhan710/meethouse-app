@@ -1,10 +1,10 @@
+import { router } from "@/src/util/router";
 import {
     getInitialNotification,
     getMessaging,
     onMessage,
     onNotificationOpenedApp,
 } from "@react-native-firebase/messaging";
-import { router } from "expo-router";
 
 const messaging = getMessaging();
 

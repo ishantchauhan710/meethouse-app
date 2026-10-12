@@ -5,9 +5,9 @@ import {
 import { pickImage, pickImages } from "@/src/services/media";
 import { useUserStore } from "@/src/store/user";
 import { Gender, Interest, LookingFor } from "@/src/types/app";
+import { router } from "@/src/util/router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { router } from "expo-router";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 

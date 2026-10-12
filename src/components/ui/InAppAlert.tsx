@@ -1,6 +1,6 @@
 import { useInAppAlertStore } from "@/src/store/inAppAlert";
+import { router } from "@/src/util/router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { router } from "expo-router";
 import { Text, View } from "react-native";
 import Pressable from "./Pressable";
 

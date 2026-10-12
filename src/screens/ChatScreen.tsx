@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { router } from "@/src/util/router";
 import { useMemo, useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
 

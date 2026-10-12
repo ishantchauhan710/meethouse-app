@@ -1,6 +1,6 @@
 
+import { router } from "@/src/util/router";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
 import { View } from "react-native";
 import AppScreen from "../components/ui/AppScreen";
 import Button from "../components/ui/Button";

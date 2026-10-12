@@ -4,9 +4,9 @@ import { useTheme } from "@/src/providers/ThemeProvider";
 import { chatRequestRepository } from "@/src/repository";
 import { ChatRequest } from "@/src/types/db";
 import { getRelativeTime } from "@/src/util/date";
+import { router } from "@/src/util/router";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { router } from "expo-router";
 import { Pressable, View } from "react-native";
 
 type Props = {
