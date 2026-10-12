@@ -14,7 +14,6 @@ import { Image } from "expo-image";
 import { Accelerometer } from "expo-sensors";
 import Pressable from "../components/ui/Pressable";
 import { couponRepository, rewardRepository, userRepository } from "../repository";
-import { Analytics } from "../services/analytics";
 import { COUPON_COST } from "../services/db/coupon";
 import { useUserStore } from "../store/user";
 import { Coupon, Reward } from "../types/db";
@@ -121,18 +120,11 @@ export default function RewardsScreen() {
                 const acceleration = Math.sqrt(x * x + y * y + z * z);
 
                 // Shake threshold
-                if (acceleration > 1.2) {
-                    const now = Date.now();
+                if (acceleration > 1.5) {
+                    console.log("Shake detected!: ", acceleration);
+                    return;
 
-                    // Prevent multiple logs from one shake
-                    if (now - lastShakeTime.current > 1000) {
-                        lastShakeTime.current = now;
 
-                        await handleCreateReward()
-                        await Analytics.logEvent("reward_shake");
-
-                        console.log("📱 PHONE SHAKE DETECTED!");
-                    }
                 }
             });
         };
