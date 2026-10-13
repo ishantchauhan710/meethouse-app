@@ -1,12 +1,13 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
 import {
-    Animated,
-    Easing,
-    Pressable,
-    View,
+  Animated,
+  Easing,
+  Pressable,
+  View,
 } from "react-native";
 
+import { useTheme } from "@/src/providers/ThemeProvider";
 import { getRelativeMapTime } from "../../util/date";
 import { HStack, VStack } from "../ui/Stack";
 import Text from "../ui/Text";
@@ -73,6 +74,8 @@ export default function NearbyUsersHeader({
     ? getRelativeMapTime(lastFetched, now)
     : "";
 
+  const theme = useTheme();
+
   return (
     <View
       pointerEvents="box-none"
@@ -109,7 +112,7 @@ export default function NearbyUsersHeader({
           <Pressable
             onPress={onRefresh}
             disabled={refreshing}
-            className="h-10 w-10 items-center justify-center rounded-full border border-neutral-200 bg-neutral-50 active:bg-neutral-100"
+            className="h-10 w-10 items-center justify-center rounded-full border border-neutral-200 bg-violet-200 active:bg-neutral-100 shadow-sm"
             style={{
               opacity: refreshing ? 0.55 : 1,
             }}
@@ -126,7 +129,7 @@ export default function NearbyUsersHeader({
               <MaterialCommunityIcons
                 name="refresh"
                 size={19}
-                color="#3F3F46"
+                color={'#000000'}
               />
             </Animated.View>
           </Pressable>

@@ -34,9 +34,7 @@ export const INTEREST_OPTIONS = [
 
 export const LOOKING_FOR_OPTIONS = [
     "Networking",
-    "Club Partner",
     "New Friends",
-    "Study Buddy",
     "Travel Buddy",
     "Workout Partner",
     "Food Partner",
@@ -44,6 +42,8 @@ export const LOOKING_FOR_OPTIONS = [
     "Co-working Buddy",
     "Sports Partner",
     "Adventure Buddy",
+    "Study Buddy",
+    "Club Partner",
     "Local Guide",
     "Just Meeting People",
 ] as const;

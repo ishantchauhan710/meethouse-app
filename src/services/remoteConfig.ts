@@ -143,7 +143,7 @@ export function getLocationRefreshInterval() {
             ).asString()
         ) || 5;
 
-    return 10000; // value * 1000
+    return value * 1000
 }
 
 export function getNearbyRadius() {
@@ -165,21 +165,11 @@ export function getPremiumPlans(): Plan[] {
             "premium_plans"
         ).asString();
 
+        console.log("[RemoteConfig] premium_plans:", raw);
+
         const parsed: unknown = JSON.parse(raw);
 
-        if (
-            Array.isArray(parsed) &&
-            parsed.length > 0 &&
-            parsed.every(
-                (plan) =>
-                    plan !== null &&
-                    typeof plan === "object" &&
-                    typeof plan.id === "string" &&
-                    typeof plan.title === "string" &&
-                    typeof plan.price === "string" &&
-                    typeof plan.subtitle === "string"
-            )
-        ) {
+        if (parsed) {
             return parsed as Plan[];
         }
     } catch (error) {

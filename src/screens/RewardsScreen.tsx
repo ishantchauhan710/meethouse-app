@@ -121,7 +121,7 @@ export default function RewardsScreen() {
                 const acceleration = Math.sqrt(x * x + y * y + z * z);
 
                 // Shake threshold
-                if (acceleration > 1.5) {
+                if (acceleration > 1.3) {
 
                     const now = Date.now();
 

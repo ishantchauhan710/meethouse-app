@@ -30,7 +30,7 @@ export default function RequestsScreen() {
       state => state.requests
     );
 
-    console.log(allRequests);
+  console.log(allRequests);
 
   const profileVisits =
     useProfileVisitStore(
@@ -155,14 +155,23 @@ export default function RequestsScreen() {
               }
               className="pb-2"
             >
-              <Text
-                className={`text-base ${isReceived
-                  ? "font-semibold text-foreground"
-                  : "font-medium text-muted-foreground"
-                  }`}
-              >
-                Received
-              </Text>
+              <HStack 
+                align="center"
+                gap="xs">
+                <Text
+                  className={`text-base ${isReceived
+                    ? "font-semibold text-foreground"
+                    : "font-medium text-muted-foreground"
+                    }`}
+                >
+                  Received
+                </Text>
+
+
+                {receivedRequests.length > 0 && (
+                  <View className="h-1.5 w-1.5 rounded-full bg-danger" />
+                )}
+              </HStack>
 
               {isReceived && (
                 <View className="absolute -bottom-0.5 left-0 right-0 h-[2px] rounded-full bg-foreground" />
@@ -250,6 +259,7 @@ export default function RequestsScreen() {
                       key={visit.id}
                       visit={visit}
                       user={visit.visitor!}
+                      blurForFreeUser={user?.hasPremium === false}
                     />
                   );
                 }
@@ -266,13 +276,12 @@ export default function RequestsScreen() {
                 source={require("@/assets/images/app/viewed_blank.png")}
                 contentFit="contain"
                 style={{
-                  width: 160,
-                  height: 160,
-                  marginBottom: 20,
+                  width: 220,
+                  height: 220,
                 }}
               />
 
-              <Text className="text-center text-[16px] font-medium text-foreground">
+              <Text className="text-center text-[16px] font-medium text-foreground -mt-12">
                 No profile views yet
               </Text>
 
@@ -335,17 +344,31 @@ export default function RequestsScreen() {
             justify="center"
             className="flex-1 px-10 pb-20"
           >
-            <Image
-              source={isReceived ? require("@/assets/images/app/requests_blank.png"): require("@/assets/images/app/sent_blank.png")}
+            {/* <Image
+              source={isReceived ? require("@/assets/images/app/requests_blank.png") : require("@/assets/images/app/sent_blank.png")}
               contentFit="contain"
               style={{
-                width: 160,
-                height: 160,
-                marginBottom: 20,
+                width: 270,
+                height: 270,
               }}
-            />
+            /> */}
+            {isReceived ? (<Image
+              source={require("@/assets/images/app/requests_blank.png")}
+              contentFit="contain"
+              style={{
+                width: 270,
+                height: 270,
+              }}
+            />) : (<Image
+              source={require("@/assets/images/app/sent_blank.png")}
+              contentFit="contain"
+              style={{
+                width: 300,
+                height: 300,
+              }}
+            />)}
 
-            <Text className="text-center text-[16px] font-medium text-foreground">
+            <Text className={isReceived ? "text-center text-[16px] font-medium text-foreground" : "text-center text-[16px] font-medium text-foreground -mt-14"}>
               {isReceived
                 ? "You're all caught up"
                 : "Nothing here yet"}
@@ -354,7 +377,7 @@ export default function RequestsScreen() {
             <Text className="mt-2 max-w-[250px] text-center text-sm text-muted-foreground">
               {isReceived
                 ? "New connection requests will appear here."
-                : "People you connect with will appear here."}
+                : "People you send request will appear here."}
             </Text>
           </VStack>
         )}

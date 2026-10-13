@@ -287,7 +287,7 @@ export default function ViewProfileScreen({
                         <Pressable
                             onPress={() => {
                                 if (!canRate) {
-                                    showInfo("Can't rate until you connect first.");
+                                    showInfo("Connect to give personal score.");
                                     return;
                                 }
 

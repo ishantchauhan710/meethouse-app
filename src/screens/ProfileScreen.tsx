@@ -226,7 +226,7 @@ export default function ProfileScreen() {
             items: [
                 {
                     icon: "star-outline",
-                    title: "Ratfe MeetHouse",
+                    title: "Rate MeetHouse",
                     subtitle: "Enjoying MeetHouse? Leave us a rating.",
 
                     onPress: async () => {
