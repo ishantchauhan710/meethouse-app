@@ -1,5 +1,6 @@
+
 import { useMemo, useState } from "react";
-import { View } from "react-native";
+import { FlatList, View } from "react-native";
 
 import ChatRequestCard from "../components/chat/ChatRequestCard";
 import ProfileViewCard from "../components/chat/ProfileViewCard";
@@ -18,24 +19,16 @@ import { Image } from "expo-image";
 import { ChatRequest } from "../types/db";
 
 export default function RequestsScreen() {
+  const user = useUserStore(state => state.user);
+  const uid = user?.id;
 
-  const user = useUserStore(
-    state => state.user
+  const allRequests = useChatRequestStore(
+    state => state.requests
   );
 
-  const uid = user?.id
-
-  const allRequests =
-    useChatRequestStore(
-      state => state.requests
-    );
-
-  console.log(allRequests);
-
-  const profileVisits =
-    useProfileVisitStore(
-      state => state.profileVisits
-    );
+  const profileVisits = useProfileVisitStore(
+    state => state.profileVisits
+  );
 
   const [tab, setTab] = useState<
     "received" | "sent" | "views"
@@ -64,27 +57,21 @@ export default function RequestsScreen() {
     [allRequests, uid]
   );
 
-  const isReceived =
-    tab === "received";
-
-  const isSent =
-    tab === "sent";
-
-  const isViews =
-    tab === "views";
+  const isReceived = tab === "received";
+  const isSent = tab === "sent";
+  const isViews = tab === "views";
 
   const requests = isReceived
     ? receivedRequests
     : sentRequests;
 
-  async function onAccept(
-    request: ChatRequest
-  ) {
+  async function onAccept(request: ChatRequest) {
     try {
       setActionLoadingId(request.id);
 
-      await chatRequestRepository
-        .acceptChatRequest(request);
+      await chatRequestRepository.acceptChatRequest(
+        request
+      );
     } catch (error) {
       console.error(error);
     } finally {
@@ -92,19 +79,14 @@ export default function RequestsScreen() {
     }
   }
 
-  async function onDecline(
-    request: ChatRequest
-  ) {
+  async function onDecline(request: ChatRequest) {
     try {
       setActionLoadingId(request.id);
 
-      await chatRequestRepository
-        .updateChatRequest(
-          request.id,
-          {
-            status: "declined",
-          }
-        );
+      await chatRequestRepository.updateChatRequest(
+        request.id,
+        { status: "declined" }
+      );
     } catch (error) {
       console.error(error);
     } finally {
@@ -112,16 +94,13 @@ export default function RequestsScreen() {
     }
   }
 
-  async function onCancel(
-    request: ChatRequest
-  ) {
+  async function onCancel(request: ChatRequest) {
     try {
       setActionLoadingId(request.id);
 
-      await chatRequestRepository
-        .deleteChatRequest(
-          request.id
-        );
+      await chatRequestRepository.deleteChatRequest(
+        request.id
+      );
     } catch (error) {
       console.error(error);
     } finally {
@@ -133,7 +112,6 @@ export default function RequestsScreen() {
     <AppScreen>
       <VStack className="flex-1">
         {/* Header */}
-
         <View>
           <Text className="text-2xl font-bold text-foreground">
             Requests
@@ -141,32 +119,23 @@ export default function RequestsScreen() {
         </View>
 
         {/* Tabs */}
-
         <View>
           <HStack gap="lg">
-
             {/* Received */}
-
             <Pressable
-              onPress={() =>
-                setTab(
-                  "received"
-                )
-              }
+              onPress={() => setTab("received")}
               className="pb-2"
             >
-              <HStack 
-                align="center"
-                gap="xs">
+              <HStack align="center" gap="xs">
                 <Text
-                  className={`text-base ${isReceived
-                    ? "font-semibold text-foreground"
-                    : "font-medium text-muted-foreground"
-                    }`}
+                  className={`text-base ${
+                    isReceived
+                      ? "font-semibold text-foreground"
+                      : "font-medium text-muted-foreground"
+                  }`}
                 >
                   Received
                 </Text>
-
 
                 {receivedRequests.length > 0 && (
                   <View className="h-1.5 w-1.5 rounded-full bg-danger" />
@@ -179,18 +148,16 @@ export default function RequestsScreen() {
             </Pressable>
 
             {/* Sent */}
-
             <Pressable
-              onPress={() =>
-                setTab("sent")
-              }
+              onPress={() => setTab("sent")}
               className="pb-2"
             >
               <Text
-                className={`text-base ${isSent
-                  ? "font-semibold text-foreground"
-                  : "font-medium text-muted-foreground"
-                  }`}
+                className={`text-base ${
+                  isSent
+                    ? "font-semibold text-foreground"
+                    : "font-medium text-muted-foreground"
+                }`}
               >
                 Sent
               </Text>
@@ -201,30 +168,24 @@ export default function RequestsScreen() {
             </Pressable>
 
             {/* Views */}
-
             <Pressable
-              onPress={() =>
-                setTab("views")
-              }
+              onPress={() => setTab("views")}
               className="pb-2"
             >
-              <HStack
-                align="center"
-                gap="xs"
-              >
+              <HStack align="center" gap="xs">
                 <Text
-                  className={`text-base ${isViews
-                    ? "font-semibold text-foreground"
-                    : "font-medium text-muted-foreground"
-                    }`}
+                  className={`text-base ${
+                    isViews
+                      ? "font-semibold text-foreground"
+                      : "font-medium text-muted-foreground"
+                  }`}
                 >
                   Views
                 </Text>
 
-                {profileVisits.length >
-                  0 && (
-                    <View className="h-1.5 w-1.5 rounded-full bg-danger" />
-                  )}
+                {profileVisits.length > 0 && (
+                  <View className="h-1.5 w-1.5 rounded-full bg-danger" />
+                )}
               </HStack>
 
               {isViews && (
@@ -237,41 +198,35 @@ export default function RequestsScreen() {
         </View>
 
         {/* Profile Views */}
-
         {isViews ? (
-          profileVisits.length >
-            0 ? (
-            <VStack
-              gap="none"
+          profileVisits.length > 0 ? (
+            <FlatList
+              data={profileVisits}
+              keyExtractor={item => item.id}
+              showsVerticalScrollIndicator={false}
               className="flex-1"
-            >
-              {profileVisits.map(
-                visit => {
-                  const viewer =
-                    visit;
-
-                  if (!viewer) {
-                    return null;
-                  }
-
-                  return (
-                    <ProfileViewCard
-                      key={visit.id}
-                      visit={visit}
-                      user={visit.visitor!}
-                      blurForFreeUser={user?.hasPremium === false}
-                    />
-                  );
+              renderItem={({ item: visit }) => {
+                if (!visit.visitor) {
+                  return null;
                 }
-              )}
-            </VStack>
+
+                return (
+                  <ProfileViewCard
+                    visit={visit}
+                    user={visit.visitor}
+                    blurForFreeUser={
+                      user?.hasPremium === false
+                    }
+                  />
+                );
+              }}
+            />
           ) : (
             <VStack
               align="center"
               justify="center"
               className="flex-1 px-10 pb-20"
             >
-
               <Image
                 source={require("@/assets/images/app/viewed_blank.png")}
                 contentFit="contain"
@@ -286,89 +241,65 @@ export default function RequestsScreen() {
               </Text>
 
               <Text className="mt-2 max-w-[250px] text-center text-sm text-muted-foreground">
-                When someone views
-                your profile,
-                they'll appear
-                here.
+                When someone views your profile, they'll
+                appear here.
               </Text>
             </VStack>
           )
-        ) : requests.length >
-          0 ? (
+        ) : requests.length > 0 ? (
           /* Requests */
-
-          <VStack
-            gap="none"
+          <FlatList
+            data={requests}
+            keyExtractor={item => item.id}
             className="flex-1"
-          >
-            {requests.map(
-              (
-                request,
-                index
-              ) => (
-                <View
-                  key={
-                    request.id
-                  }
-                >
-                  <ChatRequestCard
-                    request={
-                      request
-                    }
-                    received={
-                      isReceived
-                    }
-                    onAccept={
-                      onAccept
-                    }
-                    onDecline={
-                      onDecline
-                    }
-                    onCancel={
-                      onCancel
-                    }
-                  />
-
-                  {index <
-                    requests.length -
-                    1 && (
-                      <View className="mx-1 h-px bg-border/40" />
-                    )}
-                </View>
-              )
+            showsVerticalScrollIndicator={false}
+            ItemSeparatorComponent={() => (
+              <View className="mx-1 h-px bg-border/40" />
             )}
-          </VStack>
+            renderItem={({ item: request }) => (
+              <ChatRequestCard
+                request={request}
+                received={isReceived}
+                onAccept={onAccept}
+                onDecline={onDecline}
+                onCancel={onCancel}
+              />
+            )}
+          />
         ) : (
+          /* Empty Requests State */
           <VStack
             align="center"
             justify="center"
             className="flex-1 px-10 pb-20"
           >
-            {/* <Image
-              source={isReceived ? require("@/assets/images/app/requests_blank.png") : require("@/assets/images/app/sent_blank.png")}
-              contentFit="contain"
-              style={{
-                width: 270,
-                height: 270,
-              }}
-            /> */}
-            {isReceived ? (<Image
-              source={require("@/assets/images/app/requests_blank.png")}
-              contentFit="contain"
-              style={{
-                width: 270,
-                height: 270,
-              }}
-            />) : (<Image
-              source={require("@/assets/images/app/sent_blank.png")}
-              contentFit="contain"
-              style={{
-                width: 300,
-                height: 300,
-              }}
-            />)}
+            {isReceived ? (
+              <Image
+                source={require("@/assets/images/app/requests_blank.png")}
+                contentFit="contain"
+                style={{
+                  width: 270,
+                  height: 270,
+                }}
+              />
+            ) : (
+              <Image
+                source={require("@/assets/images/app/sent_blank.png")}
+                contentFit="contain"
+                style={{
+                  width: 300,
+                  height: 300,
+                }}
+              />
+            )}
 
-            <Text className={isReceived ? "text-center text-[16px] font-medium text-foreground" : "text-center text-[16px] font-medium text-foreground -mt-14"}>
+            <Text
+              className={
+                isReceived
+                  ? "text-center text-[16px] font-medium text-foreground"
+                  : "text-center text-[16px] font-medium text-foreground -mt-14"
+              }
+            >
               {isReceived
                 ? "You're all caught up"
                 : "Nothing here yet"}

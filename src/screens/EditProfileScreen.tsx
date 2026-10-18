@@ -151,7 +151,8 @@ export default function EditProfileScreen() {
             religiousBelief !== user?.religiousBelief ||
             JSON.stringify(languages) !== JSON.stringify(user?.languages ?? []) ||
             JSON.stringify(vibes) !== JSON.stringify(user?.vibes ?? []) ||
-            meetupFrequency !== user?.meetupFrequency
+            meetupFrequency !== user?.meetupFrequency ||
+            JSON.stringify(meetupPlaces) !== JSON.stringify(user?.meetupPlaces ?? [])
         );
     }, [
         name,
@@ -168,7 +169,8 @@ export default function EditProfileScreen() {
         religiousBelief,
         languages,
         vibes,
-        meetupFrequency
+        meetupFrequency,
+        meetupPlaces
     ]);
 
     function calculateAge(date: Date) {

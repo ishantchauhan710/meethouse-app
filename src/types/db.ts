@@ -40,6 +40,7 @@ export interface User {
     vibes?: string[];
 
     meetupFrequency?: string;
+    meetupPlaces?: string[];
 
     blockedUserIds?: string[];
     archivedChatIds?: string[];
