@@ -8,7 +8,7 @@ import { Gender, Interest, LookingFor } from "@/src/types/app";
 import { router } from "@/src/util/router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { View } from "react-native";
 
 import Sortable, {
@@ -25,7 +25,7 @@ import AppScreen from "../components/ui/AppScreen";
 import ChipGroup from "../components/ui/ChipGroup";
 import DatePicker from "../components/ui/DatePicker";
 import Pressable from "../components/ui/Pressable";
-import { VStack } from "../components/ui/Stack";
+import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 import TextField from "../components/ui/TextField";
 import { useImagePreview } from "../providers/ImageViewProvider";
@@ -267,6 +267,7 @@ export default function EditProfileScreen() {
 
     async function handleSave() {
         if (!user?.id || !name.trim() || !bio.trim()) {
+            showInfo("Please fill in bio and name.");
             return;
         }
 
@@ -616,6 +617,52 @@ export default function EditProfileScreen() {
 
     const { openImagePreview } = useImagePreview();
 
+    const [profileCompletionPercent, setProfileCompletionPercent] = useState(0);
+
+    useEffect(() => {
+        const fields = [
+            { score: Math.min(photos.length, 6) * 5 }, // Max 30%
+
+            { completed: !!occupation?.trim(), score: 8 },
+            { completed: interests.length > 0, score: 15 },
+            { completed: lookingFor.length > 0, score: 8 },
+            { completed: !!zodiac, score: 5 },
+            { completed: languages.length > 0, score: 8 },
+            { completed: !!religiousBelief, score: 4 },
+            { completed: vibes.length > 0, score: 6 },
+            { completed: !!meetupFrequency, score: 6 },
+            { completed: meetupPlaces.length > 0, score: 10 },
+        ];
+
+        const percentage = fields.reduce(
+            (total, field) =>
+                total + ("completed" in field
+                    ? (field.completed ? field.score : 0)
+                    : field.score),
+            0
+        );
+
+        console.log("Percentage:", percentage);
+
+        setProfileCompletionPercent(Math.min(percentage, 100));
+    }, [
+        photo,
+        photos,
+        name,
+        dob,
+        bio,
+        gender,
+        occupation,
+        interests,
+        lookingFor,
+        zodiac,
+        languages,
+        religiousBelief,
+        vibes,
+        meetupFrequency,
+        meetupPlaces,
+    ]);
+
     return (
         <AppScreen
             showHeader
@@ -732,6 +779,31 @@ export default function EditProfileScreen() {
 
                         {/* Basic information */}
                         <Section title="About you">
+                            <VStack gap="sm">
+                                <HStack className="items-center justify-between">
+                                    <Text className="text-sm font-medium">
+                                        Profile completion
+                                    </Text>
+
+                                    <Text className="text-sm font-semibold text-primary">
+                                        {profileCompletionPercent}%
+                                    </Text>
+                                </HStack>
+
+                                <View className="h-2 overflow-hidden rounded-full bg-muted">
+                                    <View
+                                        className="h-full rounded-full bg-primary"
+                                        style={{ width: `${profileCompletionPercent}%` }}
+                                    />
+                                </View>
+
+                                <Text className="text-xs text-muted-foreground">
+                                    {profileCompletionPercent === 100
+                                        ? "Great! Your profile is complete."
+                                        : "Complete your details to make your profile more engaging."}
+                                </Text>
+                            </VStack>
+
                             <TextField
                                 label="Name"
                                 value={name}
@@ -757,8 +829,8 @@ export default function EditProfileScreen() {
                                 />
 
                                 <Text className="px-1 text-xs text-muted-foreground">
-                                    Keep it natural. A few genuine words are
-                                    better than a perfect introduction. Max 150 characters.
+                                    Keep it natural. A few genuine words are better than a perfect
+                                    introduction. Max 150 characters.
                                 </Text>
                             </VStack>
                         </Section>
