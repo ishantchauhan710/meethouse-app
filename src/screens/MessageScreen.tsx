@@ -349,7 +349,7 @@ export default function MessageScreen() {
 
             <ConfirmationDialog
                 ref={confirmationRef}
-                title="Block this user?"
+                title={`Block ${chat?.otherUser?.displayName}?`}
                 description="They won't be able to send you messages or interact with you."
                 actionText="Block"
                 cancelText="Cancel"
