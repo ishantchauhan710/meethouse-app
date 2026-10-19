@@ -621,17 +621,18 @@ export default function EditProfileScreen() {
 
     useEffect(() => {
         const fields = [
+            { score: 40 }, // Default completion score
             { score: Math.min(photos.length, 6) * 5 }, // Max 30%
 
-            { completed: !!occupation?.trim(), score: 8 },
-            { completed: interests.length > 0, score: 15 },
-            { completed: lookingFor.length > 0, score: 8 },
-            { completed: !!zodiac, score: 5 },
-            { completed: languages.length > 0, score: 8 },
-            { completed: !!religiousBelief, score: 4 },
-            { completed: vibes.length > 0, score: 6 },
-            { completed: !!meetupFrequency, score: 6 },
-            { completed: meetupPlaces.length > 0, score: 10 },
+            { completed: !!occupation?.trim(), score: 3 },
+            { completed: interests.length > 0, score: 6 },
+            { completed: lookingFor.length > 0, score: 3 },
+            { completed: !!zodiac, score: 2 },
+            { completed: languages.length > 0, score: 3 },
+            { completed: !!religiousBelief, score: 1 },
+            { completed: vibes.length > 0, score: 2 },
+            { completed: !!meetupFrequency, score: 2 },
+            { completed: meetupPlaces.length > 0, score: 8 },
         ];
 
         const percentage = fields.reduce(

@@ -12,6 +12,7 @@ import Text from "../components/ui/Text";
 import { useTheme } from "../providers/ThemeProvider";
 import { authRepository } from "../repository";
 import { useUserStore } from "../store/user";
+import { calculateProfileCompletionPercent } from "../util/user";
 
 type MenuItemProps = {
     icon: keyof typeof Ionicons.glyphMap;
@@ -42,7 +43,7 @@ function MenuItem({
     return (
         <Pressable
             onPress={onPress}
-            className="flex-row items-center py-4"
+            className="flex-row items-center py-3"
         >
             <View
                 className={`h-11 w-11 items-center justify-center rounded-full ${danger ? "bg-red-500/10" : "bg-muted"
@@ -137,6 +138,10 @@ export default function ProfileScreen() {
         router.push("https://www.meethouse.in/data-deletion");
     }
 
+    function openSettings() {
+        router.push("/settings");
+    }
+
     async function handleLogout() {
         try {
             await authRepository.logout();
@@ -183,11 +188,17 @@ export default function ProfileScreen() {
                     onPress: openPrivacyControls,
                 },
                 {
-                    icon: "ban-outline",
-                    title: "Blocked People",
-                    subtitle: "View and manage people you've blocked.",
-                    onPress: openBlockList,
+                    icon: "settings-outline",
+                    title: "Settings",
+                    subtitle: "Blocked users, account deletion and more.",
+                    onPress: openSettings,
                 },
+                // {
+                //     icon: "ban-outline",
+                //     title: "Blocked People",
+                //     subtitle: "View and manage people you've blocked.",
+                //     onPress: openBlockList,
+                // },
             ],
         },
 
@@ -259,18 +270,22 @@ export default function ProfileScreen() {
                         />
                     ),
                 },
-                {
-                    icon: "trash-outline",
-                    title: "Delete Account",
-                    subtitle: "Permanently delete your MeetHouse account.",
-                    onPress: () => {
-                        openDeleteAccount();
-                    },
-                    danger: true,
-                },
+                // {
+                //     icon: "trash-outline",
+                //     title: "Delete Account",
+                //     subtitle: "Permanently delete your MeetHouse account.",
+                //     onPress: () => {
+                //         openDeleteAccount();
+                //     },
+                //     danger: true,
+                // },
             ],
         },
     ];
+
+    const profileCompletionPercent = calculateProfileCompletionPercent(user!);
+
+
     return (
         <AppScreen
             showHeader
@@ -379,6 +394,31 @@ export default function ProfileScreen() {
                         </HStack>
                     </Pressable>
                 )}
+
+                <VStack gap="sm" className="mb-4">
+                    <HStack className="items-center justify-between">
+                        <Text className="text-sm font-medium">
+                            Profile completion
+                        </Text>
+
+                        <Text className="text-sm font-semibold text-primary">
+                            {profileCompletionPercent}%
+                        </Text>
+                    </HStack>
+
+                    <View className="h-2 overflow-hidden rounded-full bg-muted">
+                        <View
+                            className="h-full rounded-full bg-primary"
+                            style={{ width: `${profileCompletionPercent}%` }}
+                        />
+                    </View>
+
+                    <Text className="text-xs text-muted-foreground">
+                        {profileCompletionPercent === 100
+                            ? "Great! Your profile is complete."
+                            : "Complete your details to make your profile more engaging."}
+                    </Text>
+                </VStack>
 
                 {/* Settings */}
                 {settings.map((section) => (

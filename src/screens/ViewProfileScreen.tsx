@@ -16,6 +16,7 @@ import { AppImage } from "../components/ui/Image";
 import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
+import { EMOJI_PROFILE_MAP } from "../constants/data";
 import { useImagePreview } from "../providers/ImageViewProvider";
 import { useTheme } from "../providers/ThemeProvider";
 import { chatRequestRepository } from "../repository";
@@ -439,7 +440,10 @@ export default function ViewProfileScreen({
                         color={theme.primary}
                     >
                         <ChipList
-                            items={user.lookingFor.map(String)}
+                            items={user.lookingFor.map((item) => {
+                                const value = String(item);
+                                return `${EMOJI_PROFILE_MAP[value] ?? "✨"} ${value}`;
+                            })}
                             color={theme.accent}
                         />
                     </ProfileSection>
@@ -457,7 +461,10 @@ export default function ViewProfileScreen({
                         color={theme.primary}
                     >
                         <ChipList
-                            items={user.interests.map(String)}
+                            items={user.interests.map((item) => {
+                                const value = String(item);
+                                return `${EMOJI_PROFILE_MAP[value] ?? "✨"} ${value}`;
+                            })}
                             color={theme.accent}
                         />
                     </ProfileSection>
@@ -474,8 +481,13 @@ export default function ViewProfileScreen({
                         icon="sparkles-outline"
                         color={theme.primary}
                     >
-                        <ChipList items={user.vibes}
-                            color={theme.accent} />
+                        <ChipList
+                            items={user.vibes.map((item) => {
+                                const value = String(item);
+                                return `${EMOJI_PROFILE_MAP[value] ?? "✨"} ${value}`;
+                            })}
+                            color={theme.accent}
+                        />
                     </ProfileSection>
                 )}
 
@@ -489,7 +501,13 @@ export default function ViewProfileScreen({
                         icon="language-outline"
                         color={theme.primary}
                     >
-                        <ChipList items={user.languages} color={theme.accent} />
+                        <ChipList
+                            items={user.languages.map((item) => {
+                                const value = String(item);
+                                return `${EMOJI_PROFILE_MAP[value] ?? "🗣️"} ${value}`;
+                            })}
+                            color={theme.accent}
+                        />
                     </ProfileSection>
                 )}
 
