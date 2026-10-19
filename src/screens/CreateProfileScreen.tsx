@@ -1,12 +1,14 @@
 import { Timestamp } from "@react-native-firebase/firestore";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { BackHandler } from "react-native";
+import { BackHandler, View } from "react-native";
 import Step1 from "../components/create-profile/Step1";
 import Step2 from "../components/create-profile/Step2";
 import Step3 from "../components/create-profile/Step3";
 import Step4 from "../components/create-profile/Step4";
 import AppScreen from "../components/ui/AppScreen";
+import { HStack, VStack } from "../components/ui/Stack";
+import Text from "../components/ui/Text";
 import { authRepository, rewardRepository, userRepository } from "../repository";
 import { uploadProfilePhoto } from "../services/db/storage";
 import { useAuthStore } from "../store/auth";
@@ -210,8 +212,40 @@ export default function CreateProfileScreen() {
     }
   }
 
+  const totalSteps = 4;
+
+  const progressPercent = Math.round((step / totalSteps) * 100);
+
   return (
     <AppScreen showBackButton={true} loading={loading} scrollable={true} goBackPress={handleGoBack}>
+
+      <VStack gap="sm" className="mb-0">
+        <HStack className="items-center justify-between">
+          <Text className="text-sm font-semibold text-foreground">
+            Step {step} of {totalSteps}
+          </Text>
+
+          <Text className="text-sm font-semibold text-primary">
+            {progressPercent}% complete
+          </Text>
+        </HStack>
+
+        <View className="h-2 overflow-hidden rounded-full bg-muted">
+          <View
+            className="h-full rounded-full bg-primary"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </View>
+
+        <Text className="text-xs text-muted-foreground">
+          {[
+            "Basic information",
+            "Interests & preferences",
+            "About your lifestyle",
+            "Profile photo",
+          ][step - 1]}
+        </Text>
+      </VStack>
 
       {step === 1 && (
         <Step1 name={name} setName={setName} age={age} setAge={setAge} dob={dob} setDob={setDob} bio={bio} setBio={setBio} onSuccess={() => handleStepChange(2)} />

@@ -1,8 +1,8 @@
 import { getApp } from "@react-native-firebase/app";
 import {
-    fetchAndActivate,
-    getRemoteConfig,
-    getValue,
+  fetchAndActivate,
+  getRemoteConfig,
+  getValue,
 } from "@react-native-firebase/remote-config";
 
 const remoteConfig = getRemoteConfig(getApp());
@@ -19,7 +19,7 @@ export type Plan = {
   features?: string[];
 };
 
-const DEFAULT_PLANS: Plan[] = [
+export const DEFAULT_PLANS: Plan[] = [
   {
     id: "free",
     title: "Free Plan",

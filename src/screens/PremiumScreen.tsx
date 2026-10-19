@@ -1,13 +1,14 @@
 import { router } from "@/src/util/router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 import { ScrollView } from "react-native-gesture-handler";
 
 import BuyPremiumSheet from "../components/sheets/BuyPremiumSheet";
 import { AppBottomSheetRef } from "../components/ui/AppBottomSheet";
 import Pressable from "../components/ui/Pressable";
-import { getPremiumPlans, Plan } from "../services/remoteConfig";
+import { usePremiumPlans } from "../hooks/usePremiumPlans";
+import { Plan } from "../services/remoteConfig";
 
 type Benefit = {
     icon: keyof typeof MaterialCommunityIcons.glyphMap;
@@ -57,8 +58,6 @@ const BENEFITS: Benefit[] = [
         description: "Explore and connect with people before you arrive at a new destination.",
     },
 ];
-
-const PLANS = getPremiumPlans();
 
 function BenefitItem({ benefit }: { benefit: Benefit }) {
     return (
@@ -161,6 +160,9 @@ export default function PremiumScreen() {
     const [selectedPlan, setSelectedPlan] =
         useState<string>("monthly");
 
+
+    const { plans: PLANS, loading: plansLoading } = usePremiumPlans();
+
     const selectedPlanDetails = PLANS.find(
         (plan) => plan.id === selectedPlan
     );
@@ -233,14 +235,27 @@ export default function PremiumScreen() {
                         contentContainerClassName="gap-3"
                         className="my-6"
                     >
-                        {PLANS.map((plan) => (
-                            <PlanCard
-                                key={plan.id}
-                                plan={plan}
-                                selected={selectedPlan === plan.id}
-                                onPress={() => setSelectedPlan(plan.id)}
-                            />
-                        ))}
+                        {plansLoading ? (
+                            <View className="flex-row py-1 gap-3 items-center justify-center w-screen">
+                                <ActivityIndicator color={COLORS.primary} />
+                            </View>
+                        ) : PLANS.length > 0 ? (
+                            <View className="flex-row gap-3">
+                                {PLANS.map((plan) => (
+                                    <View key={plan.id} className="flex-1">
+                                        <PlanCard
+                                            plan={plan}
+                                            selected={selectedPlan === plan.id}
+                                            onPress={() => setSelectedPlan(plan.id)}
+                                        />
+                                    </View>
+                                ))}
+                            </View>
+                        ) : (
+                            <Text className="text-center text-muted-foreground">
+                                Plans are temporarily unavailable. Please try again.
+                            </Text>
+                        )}
                     </ScrollView>
 
                     {/* Trial */}
