@@ -210,6 +210,8 @@ export default function ViewProfileScreen({
         );
     }
 
+    const theme = useTheme();
+
     return (
         <AppScreen
             showHeader
@@ -351,6 +353,7 @@ export default function ViewProfileScreen({
                             title="About"
                             description="Write about yourself"
                             icon="person-outline"
+                            color={theme.primary}
                         >
                             <ScrollView
                                 horizontal
@@ -366,6 +369,7 @@ export default function ViewProfileScreen({
                                             icon="person-outline"
                                             label="Gender"
                                             value={String(user.gender)}
+                            color={theme.primary}
                                         />
                                     </View>
                                 )}
@@ -376,6 +380,7 @@ export default function ViewProfileScreen({
                                             icon="briefcase-outline"
                                             label="Occupation"
                                             value={String(user.occupation)}
+                            color={theme.primary}
                                         />
                                     </View>
                                 )}
@@ -391,6 +396,7 @@ export default function ViewProfileScreen({
                                                         option.id === user.religiousBelief
                                                 )?.name ?? String(user.religiousBelief)
                                             }
+                            color={theme.primary}
                                         />
                                     </View>
                                 )}
@@ -405,6 +411,7 @@ export default function ViewProfileScreen({
                                                     (option) => option.id === user.zodiac
                                                 )?.name ?? String(user.zodiac)
                                             }
+                            color={theme.primary}
                                         />
                                     </View>
                                 )}
@@ -420,9 +427,11 @@ export default function ViewProfileScreen({
                                                         option.id === user.meetupFrequency
                                                 )?.label ?? String(user.meetupFrequency)
                                             }
+                            color={theme.primary}
                                         />
                                     </View>
                                 )}
+
                             </ScrollView>
                         </ProfileSection>
                     )}
@@ -436,6 +445,7 @@ export default function ViewProfileScreen({
                         title="Looking for"
                         description="What they are hoping to find"
                         icon="search-outline"
+                            color={theme.success}
                     >
                         <ChipList
                             items={user.lookingFor.map(String)}
@@ -452,6 +462,7 @@ export default function ViewProfileScreen({
                         title="Interests"
                         description="Things they enjoy"
                         icon="heart-outline"
+                            color={theme.warning}
                     >
                         <ChipList
                             items={user.interests.map(String)}
@@ -468,6 +479,7 @@ export default function ViewProfileScreen({
                         title="Vibes"
                         description="What they are like"
                         icon="sparkles-outline"
+                            color={theme.achievementGold}
                     >
                         <ChipList items={user.vibes} />
                     </ProfileSection>
@@ -481,6 +493,7 @@ export default function ViewProfileScreen({
                     <ProfileSection
                         title="Languages"
                         icon="language-outline"
+                            color={theme.danger}
                     >
                         <ChipList items={user.languages} />
                     </ProfileSection>
@@ -613,58 +626,80 @@ function PhotoGallery({
    SECTION
 ═══════════════════════════════════════════════════ */
 
+
 function ProfileSection({
     title,
     description,
     icon,
+    color,
     children,
 }: {
     title: string;
     description?: string;
     icon?: React.ComponentProps<typeof Ionicons>["name"];
+    color?: string;
     children: React.ReactNode;
 }) {
     const theme = useTheme();
+    const sectionColor = color ?? theme.accent;
 
     return (
-        <VStack gap="sm" className="px-6">
-            <HStack align="center" gap="sm" className=" border-t border-border pt-4">
+        <VStack gap="md" className="px-5">
+            <HStack
+                align="center"
+                className="border-t border-border pt-3"
+            >
                 {icon && (
-                    <View className="h-10 w-10 items-center justify-center rounded-full bg-violet-50">
+                    <View
+                        className="h-11 w-11 items-center justify-center rounded-2xl"
+                        style={{
+                            backgroundColor: `${sectionColor}15`,
+                            borderWidth: 1,
+                            borderColor: `${sectionColor}30`,
+                        }}
+                    >
                         <Ionicons
                             name={icon}
-                            size={20}
-                            color={theme.accent}
+                            size={21}
+                            color={sectionColor}
                         />
                     </View>
                 )}
 
-                <VStack gap="none" className="flex-1">
-                    <Text className="text-lg font-bold tracking-tight">
+                <VStack gap="xs" className="flex-1">
+                    <Text className="text-base font-bold tracking-tight">
                         {title}
                     </Text>
 
                     {!!description && (
-                        <Text className="text-sm text-muted-foreground">
+                        <Text className="text-sm leading-5 text-muted-foreground">
                             {description}
                         </Text>
                     )}
                 </VStack>
             </HStack>
 
-            {children}
+            <View>
+                {children}
+            </View>
         </VStack>
     );
 }
+
 /* ═══════════════════════════════════════════════════
    CHIPS
 ═══════════════════════════════════════════════════ */
 
 function ChipList({
     items,
+    color
 }: {
     items: string[];
+    color?: string;
 }) {
+    const theme = useTheme();
+    const chipColor = color ?? theme.primary;
+
     return (
         <View className="flex-row flex-wrap gap-2">
             {items.map((item, index) => (
@@ -672,7 +707,7 @@ function ChipList({
                     key={`${item}-${index}`}
                     label={item}
                     showCheck={false}
-                    className="bg-violet-50"
+                    // className="bg-violet-50"
                 />
             ))}
         </View>
@@ -687,26 +722,39 @@ function InfoRow({
     icon,
     label,
     value,
+    color,
     last = false,
 }: {
     icon: React.ComponentProps<typeof Ionicons>["name"];
     label: string;
     value: string;
+    color?: string;
     last?: boolean;
 }) {
     const theme = useTheme();
+    const rowColor = color ?? theme.accent;
 
     return (
         <HStack
             align="center"
-            className="px-1.5 py-1 bg-violet-50"
+            className="px-1.5 py-1"
             gap="sm"
+            style={{
+                // backgroundColor: `${rowColor}0D`,
+                borderBottomColor: theme.border,
+            }}
         >
-            <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent/20">
+            <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full"
+                style={{
+                    // backgroundColor: `${rowColor}18`,
+                    borderWidth: 1,
+                    borderColor: `${rowColor}25`,
+                }}
+            >
                 <Ionicons
                     name={icon}
                     size={19}
-                    color={theme.accent}
+                    color={rowColor}
                 />
             </View>
 
@@ -725,6 +773,7 @@ function InfoRow({
         </HStack>
     );
 }
+
 
 /* ═══════════════════════════════════════════════════
    STAT
