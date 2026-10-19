@@ -365,31 +365,39 @@ export default function HomeScreen() {
     message: string
   ) => {
     try {
-      await chatRequestRepository.createChatRequest(
+      // const limit = checkChatRequestLimit(user);
+
+      // if (!limit.allowed) {
+      //   showError(
+      //     `Daily limit reached. You can send ${limit.maxRequests} chat requests per day. Try again after midnight.`
+      //   );
+      //   return;
+      // }
+
+      const result = await chatRequestRepository.createChatRequest(
         user.id,
         message
       );
+
+      if (result.chatId) {
+        showSuccess("Chat request sent");
+      }
 
       chatRequestRepository.setChatStatusCache(
         user.id,
         { status: "request_sent" }
       );
 
-
-      showSuccess(
-        "Chat request sent"
-      );
     } catch (error) {
-      console.error(
-        "Failed to send chat request:",
-        error
-      );
+      console.error("Failed to send chat request:", error);
 
       showError(
-        "An unknown error occurred"
+        error instanceof Error
+          ? error.message
+          : "An unknown error occurred"
       );
     }
-  }
+  };
 
   // Watch nearby users
 

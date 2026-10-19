@@ -84,6 +84,11 @@ export interface User {
 
     referralId?: string;
 
+    // Free limited features
+    maxRequestsPerDay: number;
+    requestsSentCount: number;
+    resetLimitsOn?: Timestamp;
+
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 }

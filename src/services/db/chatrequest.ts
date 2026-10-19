@@ -9,15 +9,18 @@ import {
     query,
     runTransaction,
     serverTimestamp,
-    setDoc,
+    Timestamp,
     updateDoc,
-    where,
+    where
 } from "@react-native-firebase/firestore";
 
 import { userRepository } from "@/src/repository";
-import { ChatRequest } from "../../types/db";
+import { useUserStore } from "@/src/store/user";
+import { verifyPremium } from "@/src/util/premium";
+import { ChatRequest, User } from "../../types/db";
 import { CHATS_COLLECTION, getChatId } from "./chat";
 import { MESSAGES_SUBCOLLECTION } from "./message";
+import { USERS_COLLECTION } from "./user";
 
 const db = getFirestore();
 
@@ -27,11 +30,18 @@ export async function createChatRequest(
     receiverId: string,
     message: string
 ): Promise<ChatRequest> {
-    const senderId = getAuth().currentUser!.uid;
+    const senderId = getAuth().currentUser?.uid;
 
-    const requestRef = doc(
-        collection(db, CHAT_REQUESTS_COLLECTION)
-    );
+    if (!senderId) {
+        throw new Error("You must be logged in to send a chat request.");
+    }
+
+    if (senderId === receiverId) {
+        throw new Error("You cannot send a chat request to yourself.");
+    }
+
+    const userRef = doc(db, USERS_COLLECTION, senderId);
+    const requestRef = doc(collection(db, CHAT_REQUESTS_COLLECTION));
 
     const request: ChatRequest = {
         id: requestRef.id,
@@ -41,10 +51,73 @@ export async function createChatRequest(
         status: "pending",
     };
 
-    await setDoc(requestRef, {
-        ...request,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
+    // Values to sync with Zustand after the transaction succeeds.
+    let updatedCount = 0;
+    let maxRequests = 5;
+    let nextReset = new Date();
+
+    await runTransaction(db, async (transaction) => {
+        const userSnap = await transaction.get(userRef);
+
+        if (!userSnap.exists()) {
+            throw new Error("User not found.");
+        }
+
+        const user = userSnap.data() as User;
+        const now = new Date();
+
+        maxRequests = user.maxRequestsPerDay ?? 5;
+        console.log("Max Requests Per Day:", maxRequests);
+
+        const resetAt = user.resetLimitsOn?.toDate();
+        console.log("Reset Limits On:", resetAt);
+        console.log("Now:", now);
+        const shouldReset = !resetAt || now >= resetAt;
+
+        console.log("Should Reset:", shouldReset);
+
+        const currentCount = shouldReset
+            ? 0
+            : (user.requestsSentCount ?? 0);
+
+        console.log("Current Count:", currentCount);
+
+        if (currentCount >= maxRequests && !(user.hasPremium) && !shouldReset) {
+            verifyPremium();
+
+            return;
+        }
+
+        nextReset = shouldReset
+            ? new Date(now)
+            : new Date(resetAt!);
+
+        if (shouldReset) {
+            nextReset.setDate(nextReset.getDate() + 1);
+            nextReset.setHours(0, 0, 0, 0);
+        }
+
+        updatedCount = currentCount + 1;
+
+        transaction.update(userRef, {
+            maxRequestsPerDay: maxRequests,
+            requestsSentCount: updatedCount,
+            resetLimitsOn: Timestamp.fromDate(nextReset),
+            updatedAt: serverTimestamp(),
+        });
+
+        transaction.set(requestRef, {
+            ...request,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+        });
+    });
+
+    // Update Zustand only after Firestore confirms success.
+    useUserStore.getState().updateUser({
+        maxRequestsPerDay: maxRequests,
+        requestsSentCount: updatedCount,
+        resetLimitsOn: Timestamp.fromDate(nextReset),
     });
 
     return request;
@@ -166,7 +239,7 @@ export async function hasAcceptedChatRequest(
 ): Promise<boolean> {
     const uid = getAuth().currentUser!.uid;
 
-    if(uid === otherUserId) return true;
+    if (uid === otherUserId) return true;
 
     const [sent, received] = await Promise.all([
         getDocs(
@@ -398,3 +471,4 @@ export function setChatStatusCache(
         expiresAt: Date.now() + CHAT_STATUS_CACHE_TTL,
     });
 }
+

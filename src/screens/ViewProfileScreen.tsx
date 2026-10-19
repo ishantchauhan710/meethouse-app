@@ -221,25 +221,19 @@ export default function ViewProfileScreen({
             padding={false}
             loading={loading}
         >
-            <VStack gap="md" className="pb-12">
-                {/* ═══════════════════════════════════════
-                    PHOTO GALLERY
-                ═══════════════════════════════════════ */}
+            <VStack gap="xs" style={{ backgroundColor: "#fafaf9" }} full className="pb-12">
 
-                {(
-                    <PhotoGallery
-                        photos={validPhotos}
-                        onPress={openPhotos}
-                    />
-                )}
-
-                {/* ═══════════════════════════════════════
-                    IDENTITY
-                ═══════════════════════════════════════ */}
+                <PhotoGallery
+                    photos={validPhotos}
+                    onPress={openPhotos}
+                />
 
                 <VStack
                     gap="xs"
-                    className="px-6"
+                    className="px-6 py-4"
+                    style={{
+                        backgroundColor: "#FFFFFF",
+                    }}
                 >
                     <HStack
                         align="center"
@@ -332,7 +326,7 @@ export default function ViewProfileScreen({
                     {/* Bio */}
 
                     {!!user.bio && (
-                        <View className="px-6 py-2 bg-violet-50 rounded-xl">
+                        <View className="px-6 py-2 rounded-sm border-border border">
                             <Text className="text-base leading-7">
                                 {user.bio}
                             </Text>
@@ -340,9 +334,6 @@ export default function ViewProfileScreen({
                     )}
                 </VStack>
 
-                {/* ═══════════════════════════════════════
-                    ABOUT
-                ═══════════════════════════════════════ */}
 
                 {(user.gender ||
                     user.occupation ||
@@ -364,29 +355,29 @@ export default function ViewProfileScreen({
                                 }}
                             >
                                 {!!user.gender && (
-                                    <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                                    <View className="self-start overflow-hidden rounded-sm border border-white bg-card">
                                         <InfoRow
                                             icon="person-outline"
                                             label="Gender"
                                             value={String(user.gender)}
-                            color={theme.primary}
+                                            color={theme.accent}
                                         />
                                     </View>
                                 )}
 
                                 {!!user.occupation && (
-                                    <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                                    <View className="self-start overflow-hidden rounded-sm border-white bg-card">
                                         <InfoRow
                                             icon="briefcase-outline"
                                             label="Occupation"
                                             value={String(user.occupation)}
-                            color={theme.primary}
+                                            color={theme.accent}
                                         />
                                     </View>
                                 )}
 
                                 {!!user.religiousBelief && (
-                                    <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                                    <View className="self-start overflow-hidden rounded-sm border-white bg-card">
                                         <InfoRow
                                             icon="heart-outline"
                                             label="Religious belief"
@@ -396,13 +387,13 @@ export default function ViewProfileScreen({
                                                         option.id === user.religiousBelief
                                                 )?.name ?? String(user.religiousBelief)
                                             }
-                            color={theme.primary}
+                                            color={theme.accent}
                                         />
                                     </View>
                                 )}
 
                                 {!!user.zodiac && (
-                                    <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                                    <View className="self-start overflow-hidden rounded-sm border-white bg-card">
                                         <InfoRow
                                             icon="sparkles-outline"
                                             label="Zodiac"
@@ -411,13 +402,13 @@ export default function ViewProfileScreen({
                                                     (option) => option.id === user.zodiac
                                                 )?.name ?? String(user.zodiac)
                                             }
-                            color={theme.primary}
+                                            color={theme.accent}
                                         />
                                     </View>
                                 )}
 
                                 {!!user.meetupFrequency && (
-                                    <View className="self-start overflow-hidden rounded-sm border border-border bg-card">
+                                    <View className="self-start overflow-hidden rounded-sm border-white bg-card">
                                         <InfoRow
                                             icon="calendar-outline"
                                             label="Meetup frequency"
@@ -427,7 +418,7 @@ export default function ViewProfileScreen({
                                                         option.id === user.meetupFrequency
                                                 )?.label ?? String(user.meetupFrequency)
                                             }
-                            color={theme.primary}
+                                            color={theme.accent}
                                         />
                                     </View>
                                 )}
@@ -445,10 +436,11 @@ export default function ViewProfileScreen({
                         title="Looking for"
                         description="What they are hoping to find"
                         icon="search-outline"
-                            color={theme.success}
+                        color={theme.primary}
                     >
                         <ChipList
                             items={user.lookingFor.map(String)}
+                            color={theme.accent}
                         />
                     </ProfileSection>
                 )}
@@ -462,10 +454,11 @@ export default function ViewProfileScreen({
                         title="Interests"
                         description="Things they enjoy"
                         icon="heart-outline"
-                            color={theme.warning}
+                        color={theme.primary}
                     >
                         <ChipList
                             items={user.interests.map(String)}
+                            color={theme.accent}
                         />
                     </ProfileSection>
                 )}
@@ -479,9 +472,10 @@ export default function ViewProfileScreen({
                         title="Vibes"
                         description="What they are like"
                         icon="sparkles-outline"
-                            color={theme.achievementGold}
+                        color={theme.primary}
                     >
-                        <ChipList items={user.vibes} />
+                        <ChipList items={user.vibes}
+                            color={theme.accent} />
                     </ProfileSection>
                 )}
 
@@ -493,37 +487,13 @@ export default function ViewProfileScreen({
                     <ProfileSection
                         title="Languages"
                         icon="language-outline"
-                            color={theme.danger}
+                        color={theme.primary}
                     >
-                        <ChipList items={user.languages} />
+                        <ChipList items={user.languages} color={theme.accent} />
                     </ProfileSection>
                 )}
 
-                {/* ═══════════════════════════════════════
-                    PROFILE DETAILS
-                ═══════════════════════════════════════ */}
 
-                {/* <ProfileSection title="Profile details">
-                    <View className="flex-row gap-3">
-                        <Stat
-                            icon="images-outline"
-                            value={photos.length}
-                            label="Photos"
-                        />
-
-                        <Stat
-                            icon="heart-outline"
-                            value={user.interests?.length ?? 0}
-                            label="Interests"
-                        />
-
-                        <Stat
-                            icon="chatbubble-ellipses-outline"
-                            value={user.languages?.length ?? 0}
-                            label="Languages"
-                        />
-                    </View>
-                </ProfileSection> */}
             </VStack>
         </AppScreen>
     );
@@ -644,45 +614,48 @@ function ProfileSection({
     const sectionColor = color ?? theme.accent;
 
     return (
-        <VStack gap="md" className="px-5">
-            <HStack
-                align="center"
-                className="border-t border-border pt-3"
-            >
-                {icon && (
-                    <View
-                        className="h-11 w-11 items-center justify-center rounded-2xl"
-                        style={{
-                            backgroundColor: `${sectionColor}15`,
-                            borderWidth: 1,
-                            borderColor: `${sectionColor}30`,
-                        }}
+        <View className="px-6 pt-2">
+            <View className="bg-white border border-border rounded-sm shadow-3xl">
+                <VStack gap="sm" className="px-3 py-3">
+                    <HStack
+                        align="center"
                     >
-                        <Ionicons
-                            name={icon}
-                            size={21}
-                            color={sectionColor}
-                        />
+                        {icon && (
+                            <View
+                                className="h-11 w-11 items-center justify-center rounded-2xl"
+                                style={{
+                                    backgroundColor: `${sectionColor}15`,
+                                    borderWidth: 1,
+                                    borderColor: `${sectionColor}30`,
+                                }}
+                            >
+                                <Ionicons
+                                    name={icon}
+                                    size={21}
+                                    color={sectionColor}
+                                />
+                            </View>
+                        )}
+
+                        <VStack gap="xs" className="flex-1">
+                            <Text className="text-base font-bold tracking-tight">
+                                {title}
+                            </Text>
+
+                            {!!description && (
+                                <Text className="text-sm leading-5 text-muted-foreground">
+                                    {description}
+                                </Text>
+                            )}
+                        </VStack>
+                    </HStack>
+
+                    <View>
+                        {children}
                     </View>
-                )}
-
-                <VStack gap="xs" className="flex-1">
-                    <Text className="text-base font-bold tracking-tight">
-                        {title}
-                    </Text>
-
-                    {!!description && (
-                        <Text className="text-sm leading-5 text-muted-foreground">
-                            {description}
-                        </Text>
-                    )}
                 </VStack>
-            </HStack>
-
-            <View>
-                {children}
             </View>
-        </VStack>
+        </View>
     );
 }
 
@@ -707,7 +680,9 @@ function ChipList({
                     key={`${item}-${index}`}
                     label={item}
                     showCheck={false}
-                    // className="bg-violet-50"
+                    style={{
+                        backgroundColor: `${chipColor}15`,
+                    }}
                 />
             ))}
         </View>
@@ -740,15 +715,16 @@ function InfoRow({
             className="px-1.5 py-1"
             gap="sm"
             style={{
-                // backgroundColor: `${rowColor}0D`,
+                backgroundColor: `${rowColor}0D`,
                 borderBottomColor: theme.border,
+                borderBottomWidth: last ? 0 : 1,
             }}
         >
             <View className="h-10 w-10 shrink-0 items-center justify-center rounded-full"
                 style={{
                     // backgroundColor: `${rowColor}18`,
-                    borderWidth: 1,
-                    borderColor: `${rowColor}25`,
+                    // borderWidth: 1,
+                    // borderColor: `${rowColor}25`,
                 }}
             >
                 <Ionicons

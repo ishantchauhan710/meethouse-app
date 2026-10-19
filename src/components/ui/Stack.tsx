@@ -1,3 +1,4 @@
+
 import clsx from "clsx";
 import React from "react";
 import { View, ViewProps } from "react-native";
@@ -11,11 +12,7 @@ export type StackGap =
   | "xl"
   | "2xl";
 
-export type StackAlign =
-  | "start"
-  | "center"
-  | "end"
-  | "stretch";
+export type StackAlign = "start" | "center" | "end" | "stretch";
 
 export type StackJustify =
   | "start"
@@ -71,7 +68,9 @@ export function Stack({
 }: StackProps) {
   return (
     <View
+      {...props}
       className={clsx(
+        "flex",
         direction === "vertical" ? "flex-col" : "flex-row",
         gapClasses[gap],
         alignClasses[align],
@@ -79,29 +78,14 @@ export function Stack({
         full && "flex-1",
         className
       )}
-      {...props}
     />
   );
 }
 
-export function VStack(
-  props: Omit<StackProps, "direction">
-) {
-  return (
-    <Stack
-      direction="vertical"
-      {...props}
-    />
-  );
+export function VStack(props: Omit<StackProps, "direction">) {
+  return <Stack direction="vertical" {...props} />;
 }
 
-export function HStack(
-  props: Omit<StackProps, "direction">
-) {
-  return (
-    <Stack
-      direction="horizontal"
-      {...props}
-    />
-  );
+export function HStack(props: Omit<StackProps, "direction">) {
+  return <Stack direction="horizontal" {...props} />;
 }

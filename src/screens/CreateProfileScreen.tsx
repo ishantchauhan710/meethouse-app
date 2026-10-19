@@ -1,3 +1,4 @@
+import { Timestamp } from "@react-native-firebase/firestore";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { BackHandler } from "react-native";
@@ -59,7 +60,7 @@ export default function CreateProfileScreen() {
 
   function handleGoBack() {
 
-    if(step === 1) {
+    if (step === 1) {
       // Logout the user if they are on the first step and press back
       handleLogout();
       return;
@@ -176,11 +177,28 @@ export default function CreateProfileScreen() {
         criteria3Rating: 0,
         criteria4Rating: 0,
         criteria5Rating: 0,
+        criteria6Rating: 0,
+        criteria7Rating: 0,
+        criteria8Rating: 0,
+        criteria9Rating: 0,
+        criteria10Rating: 0,
         rating: 0,
         ratingsReceived: 0,
 
         // Rewards
         rewardCount: 0,
+
+        // Free limited features
+        maxRequestsPerDay: 5,
+        requestsSentCount: 0,
+        resetLimitsOn: Timestamp.fromDate(
+          (() => {
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(0, 0, 0, 0);
+            return tomorrow;
+          })()
+        ),
       });
 
       const grantReward = await rewardRepository.giveReferralPoints(referralId);
@@ -210,7 +228,7 @@ export default function CreateProfileScreen() {
       {step === 4 && (
         <Step4 photo={photo} setPhoto={setPhoto} onSuccess={() => handleStepChange(5)} />
       )}
-{/* 
+      {/* 
       <View>
         <Button
           loading={loading}
