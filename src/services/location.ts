@@ -38,7 +38,7 @@ export async function checkLocationPermissions(): Promise<LocationStatus> {
 export async function getCurrentLocation(): Promise<LocationData> {
   const location =
     await Location.getCurrentPositionAsync({
-      accuracy: Location.Accuracy.Balanced,
+      accuracy: Location.Accuracy.Low,
     });
 
   const { latitude, longitude } = location.coords;
