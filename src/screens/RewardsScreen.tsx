@@ -324,35 +324,7 @@ Download the app at https://play.google.com/store/apps/details?id=com.meethouse.
                                 }}
                                 contentFit="contain"
                             />
-                            {/* <VStack gap="sm" align="center">
-                                <View className="h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-                                    <Ionicons
-                                        name={
-                                            isEligibleToClaimReward
-                                                ? "phone-portrait-outline"
-                                                : "checkmark-circle-outline"
-                                        }
-                                        size={32}
-                                        className={
-                                            isEligibleToClaimReward
-                                                ? "text-primary"
-                                                : "text-success"
-                                        }
-                                    />
-                                </View>
-
-                                <Text className="text-base font-semibold text-foreground">
-                                    {isEligibleToClaimReward
-                                        ? "Shake to claim"
-                                        : "Reward Claimed"}
-                                </Text>
-
-                                <Text className="px-4 text-center text-xs leading-5 text-muted-foreground">
-                                    {isEligibleToClaimReward
-                                        ? "Shake your phone to claim today's reward."
-                                        : "You've already claimed today's reward. Come back tomorrow!"}
-                                </Text>
-                            </VStack> */}
+                            
                         </View>
 
                         {/* Premium */}

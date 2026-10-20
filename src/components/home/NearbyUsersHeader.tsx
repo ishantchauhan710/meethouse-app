@@ -112,7 +112,7 @@ export default function NearbyUsersHeader({
           <Pressable
             onPress={onRefresh}
             disabled={refreshing}
-            className="h-10 w-10 items-center justify-center rounded-full border border-neutral-200 bg-violet-200 active:bg-neutral-100 shadow-sm"
+            className="h-10 w-10 items-center justify-center rounded-full border border-border bg-zinc-200 active:bg-neutral-100 shadow-sm"
             style={{
               opacity: refreshing ? 0.55 : 1,
             }}
@@ -129,7 +129,7 @@ export default function NearbyUsersHeader({
               <MaterialCommunityIcons
                 name="refresh"
                 size={19}
-                color={'#000000'}
+                color={theme.primary}
               />
             </Animated.View>
           </Pressable>

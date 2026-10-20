@@ -231,7 +231,7 @@ export default function ViewProfileScreen({
 
                 <VStack
                     gap="xs"
-                    className="px-6 py-4"
+                    className="px-4 py-4"
                     style={{
                         backgroundColor: "#FFFFFF",
                     }}
@@ -361,7 +361,7 @@ export default function ViewProfileScreen({
                                             icon="person-outline"
                                             label="Gender"
                                             value={String(user.gender)}
-                                            color={theme.accent}
+                                            color={theme.primary}
                                         />
                                     </View>
                                 )}
@@ -372,7 +372,7 @@ export default function ViewProfileScreen({
                                             icon="briefcase-outline"
                                             label="Occupation"
                                             value={String(user.occupation)}
-                                            color={theme.accent}
+                                            color={theme.primary}
                                         />
                                     </View>
                                 )}
@@ -388,7 +388,7 @@ export default function ViewProfileScreen({
                                                         option.id === user.religiousBelief
                                                 )?.name ?? String(user.religiousBelief)
                                             }
-                                            color={theme.accent}
+                                            color={theme.primary}
                                         />
                                     </View>
                                 )}
@@ -403,7 +403,7 @@ export default function ViewProfileScreen({
                                                     (option) => option.id === user.zodiac
                                                 )?.name ?? String(user.zodiac)
                                             }
-                                            color={theme.accent}
+                                            color={theme.primary}
                                         />
                                     </View>
                                 )}
@@ -419,7 +419,7 @@ export default function ViewProfileScreen({
                                                         option.id === user.meetupFrequency
                                                 )?.label ?? String(user.meetupFrequency)
                                             }
-                                            color={theme.accent}
+                                            color={theme.primary}
                                         />
                                     </View>
                                 )}
@@ -463,7 +463,7 @@ export default function ViewProfileScreen({
                         <ChipList
                             items={user.interests.map((item) => {
                                 const value = String(item);
-                                return `${EMOJI_PROFILE_MAP[value] ?? "✨"} ${value}`;
+                                return `${EMOJI_PROFILE_MAP[value] ?? "✨"} ${value.charAt(0).toUpperCase() + value.slice(1)}`;
                             })}
                             color={theme.accent}
                         />
@@ -632,7 +632,7 @@ function ProfileSection({
     const sectionColor = color ?? theme.accent;
 
     return (
-        <View className="px-6 pt-2">
+        <View className="px-4 pt-2">
             <View className="bg-white border border-border rounded-sm shadow-3xl">
                 <VStack gap="sm" className="px-3 py-3">
                     <HStack

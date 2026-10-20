@@ -356,7 +356,7 @@ export default function ProfileScreen() {
                 {!(user?.hasPremium) && (
                     <Pressable
                         onPress={openPremium}
-                        className="my-7 overflow-hidden rounded-sm border border-[#F4D6A0]/20 bg-zinc-900 px-4 py-4"
+                        className="mt-7 overflow-hidden rounded-sm border border-[#F4D6A0]/20 bg-zinc-900 px-4 py-4"
                     >
                         {/* Decorative glow */}
                         {/* <View className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-[#F4D6A0]/10" /> */}

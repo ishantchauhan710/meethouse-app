@@ -33,72 +33,77 @@ const SETTINGS_SECTIONS: {
     title: string;
     items: SettingConfig[];
 }[] = [
-    {
-        title: "Safety & Privacy",
-        items: [
-            {
-                icon: "ban-outline",
-                title: "Blocked Users",
-                subtitle: "Manage people you have blocked.",
-                action: () => router.push("/blocked"),
-            },
-        ],
-    },
-    {
-        title: "Policies & Information",
-        items: [
-            {
-                icon: "shield-checkmark-outline",
-                title: "Privacy Policy",
-                subtitle: "Learn how your personal data is handled.",
-                action: () => Linking.openURL(SETTINGS_LINKS.privacyPolicy),
-            },
-            {
-                icon: "document-text-outline",
-                title: "Terms of Service",
-                subtitle: "Review the rules for using MeetHouse.",
-                action: () => Linking.openURL(SETTINGS_LINKS.termsOfService),
-            },
-            {
-                icon: "information-circle-outline",
-                title: "Community Guidelines",
-                subtitle: "Learn about our community standards.",
-                action: () => Linking.openURL(SETTINGS_LINKS.communityGuidelines),
-            },
-            {
-                icon: "alert-circle-outline",
-                title: "Safety Guidelines",
-                subtitle: "Learn about our safety measures.",
-                action: () => Linking.openURL(SETTINGS_LINKS.safetyGuidelines),
-            },
-            {
-                icon: "call-outline",
-                title: "Crisis Hotline",
-                subtitle: "Call the national crisis hotline.",
-                action: () => Linking.openURL(SETTINGS_LINKS.crisisHotline),
-            },
-        ],
-    },
-    {
-        title: "Account Management",
-        items: [
-            {
-                icon: "trash-outline",
-                title: "Delete Account",
-                subtitle: "Permanently delete your account and data.",
-                action: () => router.push(SETTINGS_LINKS.deleteAccount),
-                danger: true,
-            },
-            // Uncomment to enable logout.
-            // {
-            //     icon: "log-out-outline",
-            //     title: "Log Out",
-            //     subtitle: "Sign out of your account on this device.",
-            //     action: handleLogout,
-            // },
-        ],
-    },
-];
+        {
+            title: "Safety & Privacy",
+            items: [
+                {
+                    icon: "ban-outline",
+                    title: "Blocked Users",
+                    subtitle: "Manage people you have blocked.",
+                    action: () => router.push("/blocked"),
+                },
+                {
+                    icon: "call-outline",
+                    title: "Crisis Hotline",
+                    subtitle: "Call the national crisis hotline.",
+                    action: () => Linking.openURL(SETTINGS_LINKS.crisisHotline),
+                },
+            ],
+        },
+        {
+            title: "Policies & Information",
+            items: [
+                {
+                    icon: "shield-checkmark-outline",
+                    title: "Privacy Policy",
+                    subtitle: "Learn how your personal data is handled.",
+                    action: () => Linking.openURL(SETTINGS_LINKS.privacyPolicy),
+                },
+                {
+                    icon: "document-text-outline",
+                    title: "Terms of Service",
+                    subtitle: "Review the rules for using MeetHouse.",
+                    action: () => Linking.openURL(SETTINGS_LINKS.termsOfService),
+                },
+            ],
+        },
+        {
+            title: "Community Guidelines",
+            items: [
+                {
+                    icon: "information-circle-outline",
+                    title: "Community Guidelines",
+                    subtitle: "Learn about our community standards.",
+                    action: () => Linking.openURL(SETTINGS_LINKS.communityGuidelines),
+                },
+                {
+                    icon: "alert-circle-outline",
+                    title: "Safety Guidelines",
+                    subtitle: "Learn about our safety measures.",
+                    action: () => Linking.openURL(SETTINGS_LINKS.safetyGuidelines),
+                },
+            ]
+        },
+        {
+            title: "Account Management",
+            items: [
+                {
+                    icon: "trash-outline",
+                    title: "Delete Account",
+                    subtitle: "Permanently delete your account and data.",
+                    action: () => router.push(SETTINGS_LINKS.deleteAccount),
+                    danger: true,
+                },
+                // Uncomment to enable logout.
+                // {
+                //     icon: "log-out-outline",
+                //     title: "Log Out",
+                //     subtitle: "Sign out of your account on this device.",
+                //     action: handleLogout,
+                // },
+            ],
+        },
+    ];
 
 function SettingItem({
     icon,
@@ -113,9 +118,8 @@ function SettingItem({
             className="flex-row items-center py-3.5"
         >
             <View
-                className={`h-11 w-11 items-center justify-center rounded-full ${
-                    danger ? "bg-red-500/10" : "bg-muted"
-                }`}
+                className={`h-11 w-11 items-center justify-center rounded-full ${danger ? "bg-red-500/10" : "bg-muted"
+                    }`}
             >
                 <Ionicons
                     name={icon}
@@ -126,9 +130,8 @@ function SettingItem({
 
             <View className="ml-4 flex-1">
                 <Text
-                    className={`text-base font-semibold ${
-                        danger ? "text-red-500" : "text-foreground"
-                    }`}
+                    className={`text-base font-semibold ${danger ? "text-red-500" : "text-foreground"
+                        }`}
                 >
                     {title}
                 </Text>
