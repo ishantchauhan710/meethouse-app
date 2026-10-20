@@ -30,7 +30,7 @@ export async function handleBotCreation(
     }
 
     // Number of bots = radius in kilometers eg 25Km = 25 bots with random coords within that radius
-    const botsNeeded = Math.ceil(radiusInM / 1000);
+    const botsNeeded = getBotsNeeded(radiusInM); //Math.ceil(radiusInM / 1000);
     console.log("Bots needed:", botsNeeded);
 
     // Get global bot index from DB
@@ -309,3 +309,14 @@ async function shouldCreateBots(
 
     return currentCount < targetCount;
 }
+
+const getBotsNeeded = (radiusInM: number): number => {
+    const radiusInKm = radiusInM / 1000;
+
+    if (radiusInKm <= 5) return 3;
+    if (radiusInKm <= 10) return 5;
+    if (radiusInKm <= 15) return 7;
+    if (radiusInKm <= 25) return 8;
+
+    return 8;
+};
