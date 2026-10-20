@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Linking, View } from "react-native";
+
 import AppScreen from "../components/ui/AppScreen";
 import Pressable from "../components/ui/Pressable";
 import { VStack } from "../components/ui/Stack";
@@ -14,6 +15,90 @@ type SettingItemProps = {
     onPress: () => void;
     danger?: boolean;
 };
+
+type SettingConfig = Omit<SettingItemProps, "onPress"> & {
+    action: () => void;
+};
+
+const SETTINGS_LINKS = {
+    privacyPolicy: "https://www.meethouse.in/privacy-policy",
+    termsOfService: "https://www.meethouse.in/terms-of-use",
+    communityGuidelines: "https://www.meethouse.in/community-guidelines",
+    safetyGuidelines: "https://www.meethouse.in/safety-guidelines",
+    crisisHotline: "https://www.meethouse.in/crisis-hotline",
+    deleteAccount: "https://www.meethouse.in/data-deletion",
+} as const;
+
+const SETTINGS_SECTIONS: {
+    title: string;
+    items: SettingConfig[];
+}[] = [
+    {
+        title: "Safety & Privacy",
+        items: [
+            {
+                icon: "ban-outline",
+                title: "Blocked Users",
+                subtitle: "Manage people you have blocked.",
+                action: () => router.push("/blocked"),
+            },
+        ],
+    },
+    {
+        title: "Policies & Information",
+        items: [
+            {
+                icon: "shield-checkmark-outline",
+                title: "Privacy Policy",
+                subtitle: "Learn how your personal data is handled.",
+                action: () => Linking.openURL(SETTINGS_LINKS.privacyPolicy),
+            },
+            {
+                icon: "document-text-outline",
+                title: "Terms of Service",
+                subtitle: "Review the rules for using MeetHouse.",
+                action: () => Linking.openURL(SETTINGS_LINKS.termsOfService),
+            },
+            {
+                icon: "information-circle-outline",
+                title: "Community Guidelines",
+                subtitle: "Learn about our community standards.",
+                action: () => Linking.openURL(SETTINGS_LINKS.communityGuidelines),
+            },
+            {
+                icon: "alert-circle-outline",
+                title: "Safety Guidelines",
+                subtitle: "Learn about our safety measures.",
+                action: () => Linking.openURL(SETTINGS_LINKS.safetyGuidelines),
+            },
+            {
+                icon: "call-outline",
+                title: "Crisis Hotline",
+                subtitle: "Call the national crisis hotline.",
+                action: () => Linking.openURL(SETTINGS_LINKS.crisisHotline),
+            },
+        ],
+    },
+    {
+        title: "Account Management",
+        items: [
+            {
+                icon: "trash-outline",
+                title: "Delete Account",
+                subtitle: "Permanently delete your account and data.",
+                action: () => router.push(SETTINGS_LINKS.deleteAccount),
+                danger: true,
+            },
+            // Uncomment to enable logout.
+            // {
+            //     icon: "log-out-outline",
+            //     title: "Log Out",
+            //     subtitle: "Sign out of your account on this device.",
+            //     action: handleLogout,
+            // },
+        ],
+    },
+];
 
 function SettingItem({
     icon,
@@ -62,6 +147,10 @@ function SettingItem({
     );
 }
 
+function SettingDivider() {
+    return <View className="ml-[60px] h-px bg-border/50" />;
+}
+
 function SettingsSection({
     title,
     children,
@@ -71,38 +160,16 @@ function SettingsSection({
 }) {
     return (
         <VStack gap="none" className="mt-6">
-            <Text className="px-1 mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <Text className="mb-1 px-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {title}
             </Text>
 
-            <VStack gap="none">
-                {children}
-            </VStack>
+            <VStack gap="none">{children}</VStack>
         </VStack>
     );
 }
 
-function SettingDivider() {
-    return <View className="ml-[60px] h-px bg-border/50" />;
-}
-
 export default function SettingsScreen() {
-    function openBlockedUsers() {
-        router.push("/blocked");
-    }
-
-    function openPrivacyPolicy() {
-        Linking.openURL("https://www.meethouse.in/privacy-policy");
-    }
-
-    function openTerms() {
-        Linking.openURL("https://www.meethouse.in/terms");
-    }
-
-    function openDeleteAccount() {
-        router.push("https://www.meethouse.in/data-deletion");
-    }
-
     async function handleLogout() {
         try {
             await authRepository.logout();
@@ -120,54 +187,26 @@ export default function SettingsScreen() {
             padding
         >
             <VStack gap="none" className="pb-12">
-                {/* Safety & Privacy */}
-                <SettingsSection title="Safety & Privacy">
-                    <SettingItem
-                        icon="ban-outline"
-                        title="Blocked Users"
-                        subtitle="Manage people you have blocked."
-                        onPress={openBlockedUsers}
-                    />
-                </SettingsSection>
+                {SETTINGS_SECTIONS.map((section) => (
+                    <SettingsSection
+                        key={section.title}
+                        title={section.title}
+                    >
+                        {section.items.map((item, index) => (
+                            <View key={item.title}>
+                                {index > 0 && <SettingDivider />}
 
-                {/* Policies & Information */}
-                <SettingsSection title="Policies & Information">
-                    <SettingItem
-                        icon="shield-checkmark-outline"
-                        title="Privacy Policy"
-                        subtitle="Learn how your personal data is handled."
-                        onPress={openPrivacyPolicy}
-                    />
-
-                    <SettingDivider />
-
-                    <SettingItem
-                        icon="document-text-outline"
-                        title="Terms of Service"
-                        subtitle="Review the rules for using MeetHouse."
-                        onPress={openTerms}
-                    />
-                </SettingsSection>
-
-                {/* Account Management */}
-                <SettingsSection title="Account Management">
-                    {/* <SettingItem
-                        icon="log-out-outline"
-                        title="Log Out"
-                        subtitle="Sign out of your account on this device."
-                        onPress={handleLogout}
-                    />
-
-                    <SettingDivider /> */}
-
-                    <SettingItem
-                        icon="trash-outline"
-                        title="Delete Account"
-                        subtitle="Permanently delete your account and data."
-                        onPress={openDeleteAccount}
-                        danger
-                    />
-                </SettingsSection>
+                                <SettingItem
+                                    icon={item.icon}
+                                    title={item.title}
+                                    subtitle={item.subtitle}
+                                    onPress={item.action}
+                                    danger={item.danger}
+                                />
+                            </View>
+                        ))}
+                    </SettingsSection>
+                ))}
 
                 <Text className="mt-8 text-center text-xs text-muted-foreground">
                     MeetHouse · Your privacy and safety matter.

@@ -6,6 +6,7 @@ import { Linking, Text as NativeText, View } from "react-native";
 import PanicModeBottomSheet from "../components/sheets/PanicModeBottomSheet";
 import { AppBottomSheetRef } from "../components/ui/AppBottomSheet";
 import AppScreen from "../components/ui/AppScreen";
+import IconButton from "../components/ui/IconButton";
 import Pressable from "../components/ui/Pressable";
 import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
@@ -291,6 +292,13 @@ export default function ProfileScreen() {
             showHeader
             scrollable
             padding
+            showBackButton
+            headerRight={<View>
+                <IconButton
+                    onPress={openSettings}
+                    icon="settings-outline"
+                />
+            </View>}
         >
             <VStack
                 gap="none"
@@ -395,7 +403,7 @@ export default function ProfileScreen() {
                     </Pressable>
                 )}
 
-                <VStack gap="sm" className="mb-4">
+                {profileCompletionPercent < 100 && <VStack gap="sm" className="my-4">
                     <HStack className="items-center justify-between">
                         <Text className="text-sm font-medium">
                             Profile completion
@@ -418,7 +426,7 @@ export default function ProfileScreen() {
                             ? "Great! Your profile is complete."
                             : "Complete your details to make your profile more engaging."}
                     </Text>
-                </VStack>
+                </VStack>}
 
                 {/* Settings */}
                 {settings.map((section) => (
