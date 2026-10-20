@@ -165,7 +165,7 @@ export default function ProfileScreen() {
                 },
                 // Personality Score
                 {
-                    icon: "person-outline",
+                    icon: "star-outline",
                     title: "Personality Score",
                     subtitle: "What others think about you.",
                     onPress: openRateProfile,
@@ -403,7 +403,7 @@ export default function ProfileScreen() {
                     </Pressable>
                 )}
 
-                {profileCompletionPercent < 100 && <VStack gap="sm" className="my-4">
+                {profileCompletionPercent < 100 && <VStack gap="sm" className="mt-4">
                     <HStack className="items-center justify-between">
                         <Text className="text-sm font-medium">
                             Profile completion
@@ -433,7 +433,7 @@ export default function ProfileScreen() {
                     <VStack
                         key={section.title}
                         gap="none"
-                        className="mt-2"
+                        className="mt-4"
                     >
                         <Text className="px-1 text-[12px] font-semibold uppercase tracking-wider text-muted-foreground">
                             {section.title}

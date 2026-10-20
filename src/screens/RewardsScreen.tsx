@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { getAuth } from "@react-native-firebase/auth";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, View } from "react-native";
+import { ActivityIndicator, Modal, View } from "react-native";
 import ConfettiCannon from "react-native-confetti-cannon";
 import AppScreen from "../components/ui/AppScreen";
 import Button from "../components/ui/Button";
@@ -25,6 +25,7 @@ export default function RewardsScreen() {
     const [rewards, setRewards] = useState<Reward[]>([]);
     const [loading, setLoading] = useState(true);
     const [creating, setCreating] = useState(false);
+    const [isImageVisible, setIsImageVisible] = useState(false);
 
     const [showConfetti, setShowConfetti] = useState(false);
 
@@ -73,6 +74,7 @@ export default function RewardsScreen() {
 
 
     const handleCreateReward = async () => {
+       
         if (!userId || creating) return;
 
         try {
@@ -123,6 +125,11 @@ export default function RewardsScreen() {
                 // Shake threshold
                 if (acceleration > 1.3) {
 
+                    if(!isImageVisible) {
+                        console.log("Image modal is not visible");
+                        return;
+                    }
+
                     const now = Date.now();
 
                     // Prevent multiple logs from one shake
@@ -143,7 +150,7 @@ export default function RewardsScreen() {
         return () => {
             subscription?.remove();
         };
-    }, []);
+    }, [isImageVisible]);
 
     const [generatingCoupon, setGeneratingCoupon] = useState(false);
 
@@ -206,6 +213,13 @@ Download the app at https://play.google.com/store/apps/details?id=com.meethouse.
             showInfo("Failed to copy referral ID");
         }
     };
+
+
+    const rewardImage = isUnlocked
+        ? require("@/assets/images/app/premium_unlocked.png")
+        : isEligibleToClaimReward
+            ? require("@/assets/images/app/shake_reward.png")
+            : require("@/assets/images/app/reward_claimed.png");
 
 
     return (
@@ -309,23 +323,55 @@ Download the app at https://play.google.com/store/apps/details?id=com.meethouse.
 
                         {/* Shake */}
                         {/* Daily Reward Status */}
-                        <View className="rounded-2xl flex-row items-center justify-center">
-                            <Image
-                                source={
-                                    isUnlocked
-                                        ? require("@/assets/images/app/premium_unlocked.png")
-                                        : isEligibleToClaimReward
-                                            ? require("@/assets/images/app/shake_reward.png")
-                                            : require("@/assets/images/app/reward_claimed.png")
-                                }
-                                style={{
-                                    width: "100%",
-                                    aspectRatio: 1, // change based on your image's actual ratio
-                                }}
-                                contentFit="contain"
-                            />
-                            
-                        </View>
+                        <Pressable onPress={() => setIsImageVisible(true)}>
+                            <View className="rounded-2xl flex-row items-center justify-center">
+                                <Image
+                                    source={
+                                        isUnlocked
+                                            ? require("@/assets/images/app/premium_unlocked.png")
+                                            : isEligibleToClaimReward
+                                                ? require("@/assets/images/app/shake_reward.png")
+                                                : require("@/assets/images/app/reward_claimed.png")
+                                    }
+                                    style={{
+                                        width: "100%",
+                                        aspectRatio: 1, // change based on your image's actual ratio
+                                    }}
+                                    contentFit="contain"
+                                />
+                            </View>
+                        </Pressable>
+
+                        <Modal
+                            visible={isImageVisible}
+                            transparent
+                            animationType="fade"
+                            statusBarTranslucent
+                            onRequestClose={() => setIsImageVisible(false)}
+                        >
+                            <View className="flex-1 bg-black/80 items-center justify-center px-6">
+                                {/* Close button */}
+                                <Pressable
+                                    onPress={() => setIsImageVisible(false)}
+                                    className="absolute bottom-1/4 left-1/2 ml-4 z-10 w-10 h-10 rounded-full bg-[rgba(255,255,255,0.3)] items-center justify-center"
+                                    hitSlop={10}
+                                >
+                                    <Ionicons name="close" size={26} color="#000" />
+                                </Pressable>
+
+                                {/* Popup image */}
+                                <View className="w-full max-w-[380px] items-center justify-center">
+                                    <Image
+                                        source={rewardImage}
+                                        style={{
+                                            width: "100%",
+                                            aspectRatio: 1,
+                                        }}
+                                        contentFit="contain"
+                                    />
+                                </View>
+                            </View>
+                        </Modal>
 
                         {/* Premium */}
                         <Button
@@ -677,24 +723,26 @@ Download the app at https://play.google.com/store/apps/details?id=com.meethouse.
                     </HStack>
                 </View>
 
-                {showConfetti && (
-                    <ConfettiCannon
-                        count={220}
-                        explosionSpeed={200}
-                        fallSpeed={1800}
-                        origin={{ x: -10, y: 0 }}
-                        fadeOut
-                        autoStart
-                        onAnimationEnd={() => setShowConfetti(false)}
-                    />
-                )}
+                {
+                    showConfetti && (
+                        <ConfettiCannon
+                            count={220}
+                            explosionSpeed={200}
+                            fallSpeed={1800}
+                            origin={{ x: -10, y: 0 }}
+                            fadeOut
+                            autoStart
+                            onAnimationEnd={() => setShowConfetti(false)}
+                        />
+                    )
+                }
 
                 {/* <Pressable onPress={() => setShowConfetti(true)}>
                     <Ionicons name="chevron-up" size={24} />
                     <Text>Show Confetti</Text>
                 </Pressable> */}
 
-            </VStack>
-        </AppScreen>
+            </VStack >
+        </AppScreen >
     );
 }
