@@ -38,38 +38,26 @@ export default function ViewProfileScreen({
 
     const { openImagePreview } = useImagePreview();
 
-    useEffect(() => {
+
+    const fetchUser = async () => {
+        console.log("Fetching user...");
         if (!id) return;
 
-        let mounted = true;
-
-        async function fetchUser() {
-            try {
-                setUserLoading(true);
-                const shouldNotify = !(user?.anonymousBrowseMode)
-                const result = await getUser(id, shouldNotify);
-
-                if (mounted) {
-                    setUser(result ?? null);
-                }
-            } catch (error) {
-                console.error("Failed to fetch user:", error);
-
-                if (mounted) {
-                    setUser(null);
-                }
-            } finally {
-                if (mounted) {
-                    setUserLoading(false);
-                }
-            }
+        try {
+            setUserLoading(true);
+            const shouldNotify = !user?.anonymousBrowseMode;
+            const result = await getUser(id, shouldNotify);
+            setUser(result ?? null);
+        } catch (error) {
+            console.error("Failed to fetch user:", error);
+            setUser(null);
+        } finally {
+            setUserLoading(false);
         }
+    };
 
+    useEffect(() => {
         fetchUser();
-
-        return () => {
-            mounted = false;
-        };
     }, [id]);
 
     const [validPhotos, setValidPhotos] = useState<string[]>([]);
@@ -221,6 +209,11 @@ export default function ViewProfileScreen({
             scrollable
             padding={false}
             loading={loading}
+            shouldSwipeRefresh={true}
+            refreshing={false}
+            onSwipeRefresh={() => {
+                fetchUser();
+            }}
         >
             <VStack gap="xs" style={{ backgroundColor: "#fafaf9" }} full className="pb-12">
 

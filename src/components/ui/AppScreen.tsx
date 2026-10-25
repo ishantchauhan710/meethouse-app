@@ -2,6 +2,7 @@ import { router } from "@/src/util/router";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import {
+    RefreshControl,
     ScrollView,
     View,
 } from "react-native";
@@ -20,7 +21,12 @@ interface AppScreenProps {
     scrollable?: boolean;
     showHeader?: boolean;
     goBackPress?: () => void;
-    backdropBackgroundColor?: string
+    backdropBackgroundColor?: string;
+
+    // Swipe to Refresh
+    shouldSwipeRefresh?: boolean;
+    onSwipeRefresh?: () => void;
+    refreshing?: boolean;
 
     // Header
     headerTitle?: string;
@@ -36,6 +42,9 @@ export default function AppScreen({
     scrollable = false,
     showHeader = true,
     backdropBackgroundColor = "rgba(0, 0, 0, 0.25)",
+    shouldSwipeRefresh = false,
+    onSwipeRefresh,
+    refreshing = false,
     goBackPress,
     headerTitle,
     headerRight,
@@ -63,6 +72,16 @@ export default function AppScreen({
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode="on-drag"
+            refreshControl={
+                shouldSwipeRefresh ? (
+                    <RefreshControl
+                        refreshing={refreshing}
+                        onRefresh={onSwipeRefresh}
+                        tintColor={theme.primary} // iOS loader color
+                        colors={[theme.primary]} // Android loader color(s)
+                    />
+                ) : undefined
+            }
         >
             {children}
         </ScrollView>
@@ -137,8 +156,8 @@ export default function AppScreen({
                     <LoaderKitView
                         style={{ width: 40, height: 40 }}
                         name={'BallPulse'}
-                        animationSpeedMultiplier={0.7} // speed up/slow down animation, default: 1.0, larger is faster
-                        color={theme.primary} // Optional: color can be: 'red', 'green',... or '#ddd', '#ffffff',...
+                        animationSpeedMultiplier={0.7}
+                        color={theme.primary}
                     />
                 </View>
             )}
