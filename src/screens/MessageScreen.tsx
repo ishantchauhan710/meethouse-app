@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { Animated, FlatList, View } from "react-native";
+import { ActivityIndicator, Animated, FlatList, View } from "react-native";
 
 import ChatHeader from "../components/chat/ChatHeader";
 import MessageBubble from "../components/chat/MessageBubble";
@@ -38,6 +38,9 @@ export default function MessageScreen() {
     const {
         authUser,
         messages,
+        hasMore,
+        loadingMore,
+        loadMore,
         send,
         setTyping,
         lastMyMessageId,
@@ -50,6 +53,19 @@ export default function MessageScreen() {
         onScroll,
         onContentSizeChange,
     } = useAutoScroll<Message>();
+
+    /**
+     * Handle scroll to trigger pagination when reaching the top
+     */
+    const handleScroll = (event: any) => {
+        onScroll(event); // Keep auto-scroll tracking functional
+
+        const offsetY = event.nativeEvent.contentOffset.y;
+        // Trigger loadMore when scrolled within 50px of the top
+        if (offsetY < 50 && hasMore && !loadingMore) {
+            loadMore();
+        }
+    };
 
     /**
      * Scroll to bottom after layout/keyboard changes.
@@ -79,9 +95,6 @@ export default function MessageScreen() {
 
     /**
      * Keyboard opened.
-     *
-     * Wait until the keyboard animation/layout has changed,
-     * then make sure the latest message is visible.
      */
     useEffect(() => {
         if (keyboardOffset <= 0) return;
@@ -138,12 +151,6 @@ export default function MessageScreen() {
                 }
             },
         },
-        // {
-        //     label: "Report",
-        //     onClick: () => {
-        //         // report user
-        //     },
-        // },
     ];
 
     const confirmationRef =
@@ -185,7 +192,6 @@ export default function MessageScreen() {
 
                 <Pressable
                     onPress={() => {
-                        // setActiveTab("profile");
                         router.push(`/profile/${chat?.otherUser?.id}`);
                     }}
                     className="flex-1 items-center pb-3"
@@ -211,12 +217,6 @@ export default function MessageScreen() {
                     <Animated.View
                         style={{
                             flex: 1,
-
-                            /**
-                             * Move the entire chat area above the keyboard.
-                             *
-                             * This prevents the input from covering messages.
-                             */
                             marginBottom: keyboardOffset,
                         }}
                     >
@@ -224,6 +224,13 @@ export default function MessageScreen() {
                             ref={listRef}
                             data={messages}
                             keyExtractor={item => item.id}
+                            ListHeaderComponent={
+                                loadingMore ? (
+                                    <View className="py-4 items-center justify-center">
+                                        <ActivityIndicator size="small" />
+                                    </View>
+                                ) : null
+                            }
                             renderItem={({ item, index }) => {
                                 const mine =
                                     item.senderId === authUser?.uid;
@@ -281,19 +288,14 @@ export default function MessageScreen() {
                                                         ? user
                                                         : chat?.otherUser
                                                 }
-                                                showSeen={
-                                                    mine
-                                                    //  && item.id === lastMyMessageId
-                                                }
+                                                showSeen={mine}
                                                 seen={
                                                     !!chat?.otherUser &&
                                                     item.seenBy.includes(
                                                         chat.otherUser.id
                                                     )
                                                 }
-                                                showAvatar={
-                                                   false
-                                                }
+                                                showAvatar={false}
                                             />
                                         </View>
                                     </View>
@@ -302,17 +304,12 @@ export default function MessageScreen() {
                             contentContainerStyle={{
                                 paddingHorizontal: 6,
                                 paddingTop: 8,
-
-                                // Space between last message and input
                                 paddingBottom: 16,
-
                                 flexGrow: 1,
                             }}
                             showsVerticalScrollIndicator={false}
-                            onScroll={onScroll}
-                            onContentSizeChange={
-                                onContentSizeChange
-                            }
+                            onScroll={handleScroll}
+                            onContentSizeChange={onContentSizeChange}
                             scrollEventThrottle={16}
                             keyboardShouldPersistTaps="handled"
                             keyboardDismissMode="none"

@@ -7,20 +7,19 @@ import { realtimeService } from "../services";
 import { Message } from "../types/db";
 
 export function useChatMessages(chatId: string) {
-
     const EMPTY_MESSAGES: Message[] = [];
     const authUser = useAuthStore(state => state.authUser);
 
-    const messages =
-        useMessageStore(
-            state =>
-                state.messages[
-                chatId
-                ] ?? EMPTY_MESSAGES
-        );
+    const messages = useMessageStore(
+        state => state.messages[chatId] ?? EMPTY_MESSAGES
+    );
 
+    const hasMore = useMessageStore(
+        state => state.hasMore[chatId] ?? false
+    );
 
     const [sending, setSending] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false);
 
     useEffect(() => {
         realtimeService.listenMessages(chatId);
@@ -37,6 +36,22 @@ export function useChatMessages(chatId: string) {
             .markAllMessagesSeen(chatId)
             .catch(console.error);
     }, [authUser, chatId, messages.length]);
+
+    /**
+     * Load older messages when scrolling to the top
+     */
+    const loadMore = useCallback(async () => {
+        if (loadingMore || !hasMore) return;
+
+        try {
+            setLoadingMore(true);
+            await realtimeService.loadMoreMessages(chatId);
+        } catch (error) {
+            console.error("Failed to load more messages:", error);
+        } finally {
+            setLoadingMore(false);
+        }
+    }, [chatId, loadingMore, hasMore]);
 
     const send = useCallback(
         async (text: string) => {
@@ -86,6 +101,9 @@ export function useChatMessages(chatId: string) {
     return {
         authUser,
         messages,
+        hasMore,
+        loadingMore,
+        loadMore,
         send,
         sendCall,
         setTyping,

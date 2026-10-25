@@ -1,14 +1,22 @@
-
 import { create } from "zustand";
-
 import { Message } from "../types/db";
 
 type MessageStore = {
     messages: Record<string, Message[]>;
+    // Use 'any' to prevent type collisions between React Native Firebase and Web Firebase SDKs
+    lastVisible: Record<string, any>;
+    hasMore: Record<string, boolean>;
 
     setMessages: (
         chatId: string,
         messages: Message[]
+    ) => void;
+
+    prependMessages: (
+        chatId: string,
+        messages: Message[],
+        lastDoc: any,
+        hasMore: boolean
     ) => void;
 
     updateSeenBy: (
@@ -27,6 +35,8 @@ type MessageStore = {
 export const useMessageStore =
     create<MessageStore>(set => ({
         messages: {},
+        lastVisible: {},
+        hasMore: {},
 
         setMessages: (
             chatId,
@@ -65,6 +75,25 @@ export const useMessageStore =
                 };
             }),
 
+        prependMessages: (chatId, messages, lastDoc, hasMore) =>
+            set(state => {
+                const current = state.messages[chatId] ?? [];
+                return {
+                    messages: {
+                        ...state.messages,
+                        [chatId]: [...messages, ...current],
+                    },
+                    lastVisible: {
+                        ...state.lastVisible,
+                        [chatId]: lastDoc,
+                    },
+                    hasMore: {
+                        ...state.hasMore,
+                        [chatId]: hasMore,
+                    },
+                };
+            }),
+
         updateSeenBy: (
             chatId,
             messageId,
@@ -80,16 +109,16 @@ export const useMessageStore =
                         [chatId]: current.map(message =>
                             message.id === messageId
                                 ? {
-                                    ...message,
-                                    seenBy: (
-                                        message.seenBy ?? []
-                                    ).includes(userId)
-                                        ? message.seenBy
-                                        : [
-                                            ...(message.seenBy ?? []),
-                                            userId,
-                                        ],
-                                }
+                                      ...message,
+                                      seenBy: (
+                                          message.seenBy ?? []
+                                      ).includes(userId)
+                                          ? message.seenBy
+                                          : [
+                                                ...(message.seenBy ?? []),
+                                                userId,
+                                            ],
+                                  }
                                 : message
                         ),
                     },
@@ -101,14 +130,24 @@ export const useMessageStore =
                 const messages = {
                     ...state.messages,
                 };
+                const lastVisible = {
+                    ...state.lastVisible,
+                };
+                const hasMore = {
+                    ...state.hasMore,
+                };
 
                 delete messages[chatId];
+                delete lastVisible[chatId];
+                delete hasMore[chatId];
 
-                return { messages };
+                return { messages, lastVisible, hasMore };
             }),
 
         clear: () =>
             set({
                 messages: {},
+                lastVisible: {},
+                hasMore: {},
             }),
     }));

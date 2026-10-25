@@ -2,11 +2,14 @@ import { getAuth } from "@react-native-firebase/auth";
 import {
     collection,
     doc,
+    getDocs,
     getFirestore,
+    limit,
     onSnapshot,
     orderBy,
     query,
-    where,
+    startAfter,
+    where
 } from "@react-native-firebase/firestore";
 
 import { userRepository } from "@/src/repository";
@@ -398,50 +401,61 @@ export function listenProfileVisits() {
     );
 }
 
-export function listenMessages(
-    chatId: string
-) {
-    if (
-        messageListeners.has(chatId)
-    ) {
-        return messageListeners.get(
-            chatId
-        )!;
+
+export const MESSAGE_LIMIT = 10;
+
+export function listenMessages(chatId: string) {
+    if (messageListeners.has(chatId)) {
+        return messageListeners.get(chatId)!;
     }
 
-    const unsubscribe =
-        onSnapshot(
-            query(
-                collection(
-                    db,
-                    CHATS_COLLECTION,
-                    chatId,
-                    MESSAGES_SUBCOLLECTION
-                ),
-                orderBy(
-                    "createdAt",
-                    "asc"
-                )
-            ),
-            snapshot => {
-                useMessageStore
-                    .getState()
-                    .setMessages(
-                        chatId,
-                        snapshot.docs.map(
-                            doc =>
-                                doc.data() as Message
-                        )
-                    );
-            }
-        );
+    const messagesRef = collection(db, CHATS_COLLECTION, chatId, MESSAGES_SUBCOLLECTION);
+    
+    // 1. Query latest messages in descending order (newest first)
+    const q = query(messagesRef, orderBy("createdAt", "desc"), limit(MESSAGE_LIMIT));
 
-    messageListeners.set(
-        chatId,
-        unsubscribe
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+        // 2. Reverse snapshot docs so they render chronologically (oldest -> newest) in the UI
+        const fetchedMessages = snapshot.docs.map(doc => doc.data() as Message).reverse();
+        
+        // The last document in a descending query is the oldest among the fetched batch
+        const lastDoc = snapshot.docs[snapshot.docs.length - 1] || null;
+
+        useMessageStore.setState((state) => ({
+            messages: { ...state.messages, [chatId]: fetchedMessages },
+            lastVisible: { ...state.lastVisible, [chatId]: lastDoc },
+            hasMore: { ...state.hasMore, [chatId]: snapshot.docs.length === MESSAGE_LIMIT }
+        }));
+    });
+
+    messageListeners.set(chatId, unsubscribe);
+    return unsubscribe;
+}
+
+export async function loadMoreMessages(chatId: string) {
+    const store = useMessageStore.getState();
+    const lastDoc = store.lastVisible[chatId];
+    const hasMore = store.hasMore[chatId];
+
+    if (!hasMore || !lastDoc) return;
+
+    const messagesRef = collection(db, CHATS_COLLECTION, chatId, MESSAGES_SUBCOLLECTION);
+
+    // 3. Query older messages starting AFTER the oldest document we currently have
+    const q = query(
+        messagesRef,
+        orderBy("createdAt", "desc"),
+        startAfter(lastDoc),
+        limit(MESSAGE_LIMIT)
     );
 
-    return unsubscribe;
+    const snapshot = await getDocs(q);
+    
+    const olderMessages = snapshot.docs.map(doc => doc.data() as Message).reverse();
+    const newLastDoc = snapshot.docs[snapshot.docs.length - 1] || null;
+    const stillHasMore = snapshot.docs.length === MESSAGE_LIMIT;
+
+    store.prependMessages(chatId, olderMessages, newLastDoc, stillHasMore);
 }
 
 export function stopListeningMessages(
