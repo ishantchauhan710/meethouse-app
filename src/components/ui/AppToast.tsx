@@ -7,7 +7,7 @@ export const toastConfig = {
       {...props}
       style={{
         borderLeftWidth: 0,
-        borderRadius: 280,
+        borderRadius: 0,
         marginHorizontal: 16,
         backgroundColor: lightTheme.success,
       }}

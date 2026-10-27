@@ -74,7 +74,7 @@ export default function RewardsScreen() {
 
 
     const handleCreateReward = async () => {
-       
+
         if (!userId || creating) return;
 
         try {
@@ -125,7 +125,7 @@ export default function RewardsScreen() {
                 // Shake threshold
                 if (acceleration > 1.3) {
 
-                    if(!isImageVisible) {
+                    if (!isImageVisible) {
                         console.log("Image modal is not visible");
                         return;
                     }
@@ -227,6 +227,11 @@ Download the app at https://play.google.com/store/apps/details?id=com.meethouse.
             scrollable
             showBackButton
             headerTitle="Rewards"
+            shouldSwipeRefresh
+            onSwipeRefresh={() => {
+                loadRewards();
+            }}
+            refreshing={loading}
         >
             <VStack gap="lg" className="pb-10 pt-4">
 

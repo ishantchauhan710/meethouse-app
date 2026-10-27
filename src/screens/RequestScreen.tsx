@@ -109,7 +109,7 @@ export default function RequestsScreen() {
   }
 
   return (
-    <AppScreen>
+    <AppScreen scrollable={true} shouldSwipeRefresh>
       <VStack className="flex-1">
         {/* Header */}
         <View>

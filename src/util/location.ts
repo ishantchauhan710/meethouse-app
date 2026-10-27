@@ -1,5 +1,6 @@
 import { distanceBetween } from "geofire-common";
 import { Region } from "react-native-maps";
+import { MapViewport } from "../services/db/userLocation";
 import { LocationData } from "../types/app";
 import { UserLocation } from "../types/db";
 
@@ -94,3 +95,20 @@ function metersBetween(a: UserLocation, b: UserLocation): number {
     );
     return km * 1000;
 }
+
+
+const DEFAULT_LATITUDE = 28.6139;
+const DEFAULT_LONGITUDE = 77.2090;
+const DEFAULT_DELTA = 0.05;
+
+export function getDefaultViewport(
+    latitude: number = DEFAULT_LATITUDE,
+    longitude: number = DEFAULT_LONGITUDE,
+    delta: number = DEFAULT_DELTA
+): MapViewport {
+    return {
+        southWest: [latitude - delta / 2, longitude - delta / 2],
+        northEast: [latitude + delta / 2, longitude + delta / 2],
+        zoom: 15, // Default starting zoom level
+    };
+};

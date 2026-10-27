@@ -277,7 +277,7 @@ export default function ViewProfileScreen({
                         <Pressable
                             onPress={() => {
                                 if (!canRate) {
-                                    showInfo("Connect to give personal score.");
+                                    showInfo("Connect to give personality score.");
                                     return;
                                 }
 
@@ -336,7 +336,7 @@ export default function ViewProfileScreen({
                     user.meetupFrequency) && (
                         <ProfileSection
                             title="About"
-                            description="Write about yourself"
+                            description=""
                             icon="person-outline"
                             color={theme.primary}
                         >
@@ -470,7 +470,7 @@ export default function ViewProfileScreen({
                 {!!user.vibes?.length && (
                     <ProfileSection
                         title="Vibes"
-                        description="What they are like"
+                        description="Who are they like"
                         icon="sparkles-outline"
                         color={theme.primary}
                     >

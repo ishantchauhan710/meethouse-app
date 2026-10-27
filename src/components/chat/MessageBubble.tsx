@@ -4,6 +4,7 @@ import { View } from "react-native";
 
 import { Message, User } from "@/src/types/db";
 
+import { useTheme } from "@/src/providers/ThemeProvider";
 import { router } from "@/src/util/router";
 import Pressable from "../ui/Pressable";
 import Text from "../ui/Text";
@@ -73,7 +74,7 @@ export default function MessageBubble({
                         </View>
 
                         {/* Text */}
-                        <Pressable className="ml-3 items-start flex-1" onPress={() => { 
+                        <Pressable className="ml-3 items-start flex-1" onPress={() => {
                             router.replace(
                                 `/room/${chatId}`,
                             );
@@ -122,6 +123,8 @@ export default function MessageBubble({
     /* ---------------------------------------------
      * NORMAL MESSAGE
      * --------------------------------------------- */
+
+    const theme = useTheme()
 
     return (
         <View
@@ -225,13 +228,13 @@ export default function MessageBubble({
                                         name={
                                             seen
                                                 ? "checkmark-done"
-                                                : "checkmark"
+                                                : "checkmark-outline"
                                         }
                                         size={13}
                                         color={
                                             seen
                                                 ? "#3B82F6"
-                                                : "rgba(255,255,255,0.55)"
+                                                : theme.foreground
                                         }
                                     />
                                 </View>

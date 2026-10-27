@@ -1,4 +1,5 @@
 import { userLocationService } from "../services";
+import { MapViewport } from "../services/db/userLocation";
 import { LocationData } from "../types/app";
 import { UserLocation } from "../types/db";
 
@@ -35,6 +36,14 @@ export function watchNearbyUsers(
         onChange
     );
 }
+
+export function watchViewportUsers(
+    viewport: MapViewport,
+    onChange: (users: UserLocation[], totalCountInView: number) => void
+): () => void {
+    return userLocationService.watchViewportUsers(viewport, onChange);
+}
+
 
 export async function getUserLocation(userId: string): Promise<UserLocation | null> {
     return userLocationService.getUserLocation(userId);

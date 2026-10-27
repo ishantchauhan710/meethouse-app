@@ -98,7 +98,7 @@ export default function ChatScreen() {
     };
 
     return (
-        <AppScreen scrollable={false}>
+        <AppScreen scrollable={true} shouldSwipeRefresh onSwipeRefresh={() => {}}>
             <VStack className="flex-1">
                 {/* Header */}
                 <View>

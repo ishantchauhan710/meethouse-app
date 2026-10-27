@@ -19,7 +19,7 @@ interface ChatCardProps {
   onChatRequest?: (
     user: User,
     message: string
-  ) => Promise<void>;
+  ) => Promise<number>;
 }
 
 type ChatStatus =
@@ -231,12 +231,16 @@ export default function ChatCard({
             return;
           }
 
-          await onChatRequest(
+          const result = await onChatRequest(
             user.user,
             message
           );
 
-          setChatStatus("request_sent");
+          const success = result === 1;
+          console.log("result", result);
+          if (success) {
+            setChatStatus("request_sent");
+          }
 
           chatRequestSheetRef.current?.dismiss();
         }}
