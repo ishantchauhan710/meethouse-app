@@ -240,20 +240,26 @@ export default function HomeScreen() {
         unsubscribeViewportRef.current = null;
       }
 
+      const NEARBY_RADIUS_IN_METERS =
+        (Number.parseInt(String(user?.discoveryRadius) ?? "5", 10) || 5) * 1000;
+
       // 2. Subscribe to the new viewport query
       const unsubscribe = userLocationRepository.watchViewportUsers(
         viewport,
         (users, totalCount) => {
-          // Exclude self and apply spiderfy for overlapping markers
-          const filtered = users.filter((u) => u.userId !== userLocation?.userId);
+          const filtered = users.filter(
+            (u) => u.userId !== userLocation?.userId
+          );
+
           setNearbyUsers(spiderfyNearbyUsers(filtered));
           setTotalUsersNearby(totalCount);
-        }
+        },
+        NEARBY_RADIUS_IN_METERS
       );
 
       unsubscribeViewportRef.current = unsubscribe;
     },
-    [userLocation?.userId]
+    [userLocation?.userId, user?.discoveryRadius]
   );
 
   // Initial setup when user location first becomes available

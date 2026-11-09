@@ -140,10 +140,16 @@ const getLimitForZoom = (zoom: number): number => {
 
 export function watchViewportUsers(
   viewport: MapViewport,
-  onChange: (users: UserLocation[], totalCountInView: number) => void
+  onChange: (users: UserLocation[], totalCountInView: number) => void,
+  radiusInM?: number,
+  resultLimit?: number
 ): () => void {
-  // 🛡️ Guard against undefined viewport or missing bounds
-  if (!viewport || !viewport.southWest || !viewport.northEast || typeof viewport.zoom !== 'number') {
+  if (
+    !viewport ||
+    !viewport.southWest ||
+    !viewport.northEast ||
+    typeof viewport.zoom !== "number"
+  ) {
     console.warn("⚠️ watchViewportUsers received invalid viewport:", viewport);
     onChange([], 0);
     return () => {};
@@ -151,12 +157,11 @@ export function watchViewportUsers(
 
   const { southWest, northEast, zoom } = viewport;
 
-  // Ensure coordinates are valid numbers before calculating distance
   if (
     !Array.isArray(southWest) || southWest.length < 2 ||
     !Array.isArray(northEast) || northEast.length < 2
   ) {
-    console.warn("⚠️ Invalid southWest or northEast coordinate format:", { southWest, northEast });
+    console.warn("⚠️ Invalid coordinates:", { southWest, northEast });
     onChange([], 0);
     return () => {};
   }
@@ -165,13 +170,17 @@ export function watchViewportUsers(
   const centerLng = (southWest[1] + northEast[1]) / 2;
 
   let bounds;
+
   try {
-    const radiusInM = distanceBetween(
+    const calculatedRadius = distanceBetween(
       [centerLat, centerLng],
       [northEast[0], northEast[1]]
     ) * 1000;
 
-    bounds = geohashQueryBounds([centerLat, centerLng], radiusInM);
+    bounds = geohashQueryBounds(
+      [centerLat, centerLng],
+      radiusInM ?? calculatedRadius
+    );
   } catch (err) {
     console.error("❌ Error calculating geohash bounds:", err);
     onChange([], 0);
@@ -185,25 +194,37 @@ export function watchViewportUsers(
       const merged = new Map<string, UserLocation>();
 
       queryResults.forEach((result) => {
-        if (result && typeof result.forEach === 'function') {
-          result.forEach((location) => {
-            if (location && location.userId) {
-              merged.set(location.userId, location);
-            }
-          });
-        }
+        result.forEach((location) => {
+          if (location?.userId) {
+            merged.set(location.userId, location);
+          }
+        });
       });
 
       const viewportLocations = [...merged.values()].filter((loc) => {
-        return (
-          loc &&
-          typeof loc.latitude === "number" &&
-          typeof loc.longitude === "number" &&
+        if (
+          typeof loc.latitude !== "number" ||
+          typeof loc.longitude !== "number"
+        ) return false;
+
+        const insideViewport =
           loc.latitude >= southWest[0] &&
           loc.latitude <= northEast[0] &&
           loc.longitude >= southWest[1] &&
-          loc.longitude <= northEast[1]
-        );
+          loc.longitude <= northEast[1];
+
+        if (!insideViewport) return false;
+
+        if (radiusInM != null) {
+          const distance = distanceBetween(
+            [centerLat, centerLng],
+            [loc.latitude, loc.longitude]
+          ) * 1000;
+
+          return distance <= radiusInM;
+        }
+
+        return true;
       });
 
       const withDistance = viewportLocations.map((location) => {
@@ -222,19 +243,22 @@ export function watchViewportUsers(
       withDistance.sort((a, b) => a.distanceInM - b.distanceInM);
 
       const totalCountInView = withDistance.length;
-      const limit = getLimitForZoom(zoom);
+
+      const limit = resultLimit ?? getLimitForZoom(zoom);
+
       const candidateSlice = withDistance.slice(0, limit * 2);
 
       const missingLocations = candidateSlice.filter(
-        (loc) => loc && loc.userId && !userLocationCache.has(loc.userId)
+        (loc) => loc?.userId && !userLocationCache.has(loc.userId)
       );
 
       if (missingLocations.length > 0) {
         try {
           const newlyPopulated = await populateUsers(missingLocations);
+
           if (Array.isArray(newlyPopulated)) {
             newlyPopulated.forEach((item) => {
-              if (item && item.userId && item.user) {
+              if (item?.userId && item.user) {
                 userLocationCache.set(item.userId, item.user);
               }
             });
@@ -246,16 +270,17 @@ export function watchViewportUsers(
 
       const populated = candidateSlice.map((location) => ({
         ...location,
-        user: (location.userId && userLocationCache.get(location.userId)) || location.user || null,
+        user:
+          (location.userId && userLocationCache.get(location.userId)) ||
+          location.user ||
+          null,
       }));
 
       const visibleUsers = populated.filter(
-        (location) => location && location.user && !location.user.ghostMode
+        (location) => location?.user && !location.user.ghostMode
       );
 
-      const cappedUsers = visibleUsers.slice(0, limit);
-
-      onChange(cappedUsers, totalCountInView);
+      onChange(visibleUsers.slice(0, limit), totalCountInView);
     } catch (emitError) {
       console.error("Error in watchViewportUsers emit:", emitError);
       onChange([], 0);
@@ -264,44 +289,44 @@ export function watchViewportUsers(
 
   const debouncedEmit = debounce(emit, 300);
 
-  const unsubscribes = bounds.map(
-    ([start, end], index) =>
-      onSnapshot(
-        query(
-          collection(db, USER_LOCATIONS_COLLECTION),
-          orderBy("geohash"),
-          startAt(start),
-          endAt(end)
-        ),
-        async (snapshot) => {
-          if (!snapshot || !snapshot.forEach) return;
-          const locations = queryResults[index];
-          if (!locations) return;
+  const unsubscribes = bounds.map(([start, end], index) =>
+    onSnapshot(
+      query(
+        collection(db, USER_LOCATIONS_COLLECTION),
+        orderBy("geohash"),
+        startAt(start),
+        endAt(end)
+      ),
+      async (snapshot) => {
+        if (!snapshot?.forEach) return;
 
-          locations.clear();
+        const locations = queryResults[index];
+        if (!locations) return;
 
-          snapshot.forEach((doc) => {
-            if (doc && doc.exists()) {
-              const location = doc.data() as UserLocation;
-              if (location && location.userId) {
-                locations.set(location.userId, location);
-              }
+        locations.clear();
+
+        snapshot.forEach((doc) => {
+          if (doc?.exists()) {
+            const location = doc.data() as UserLocation;
+            if (location?.userId) {
+              locations.set(location.userId, location);
             }
-          });
+          }
+        });
 
-          await debouncedEmit();
-        }
-      )
+        await debouncedEmit();
+      }
+    )
   );
 
   return () => {
     debouncedEmit.cancel();
+
     unsubscribes.forEach((unsubscribe) => {
       if (typeof unsubscribe === "function") unsubscribe();
     });
   };
 }
-
 
 export function watchNearbyUsers(
   currentLatitude: number,

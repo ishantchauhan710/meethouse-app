@@ -39,11 +39,17 @@ export function watchNearbyUsers(
 
 export function watchViewportUsers(
     viewport: MapViewport,
-    onChange: (users: UserLocation[], totalCountInView: number) => void
+    onChange: (users: UserLocation[], totalCountInView: number) => void,
+    radiusInM?: number,
+    resultLimit?: number
 ): () => void {
-    return userLocationService.watchViewportUsers(viewport, onChange);
+    return userLocationService.watchViewportUsers(
+        viewport,
+        onChange,
+        radiusInM,
+        resultLimit
+    );
 }
-
 
 export async function getUserLocation(userId: string): Promise<UserLocation | null> {
     return userLocationService.getUserLocation(userId);
