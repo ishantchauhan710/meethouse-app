@@ -78,6 +78,8 @@ export interface User {
 
     // Premium
     hasPremium: boolean;
+    premiumActivatedOn?: Timestamp;
+    premiumExpiresOn?: Timestamp | null;
 
     rewardCount: number;
     lastRewardClaimedOn?: Timestamp;
@@ -209,7 +211,7 @@ export interface Reward {
 }
 
 export type CouponType = "reward" | "custom";
-export type CouponStatus = "active"  | "used"  | "expired" | "disabled";
+export type CouponStatus = "active" | "used" | "expired" | "disabled";
 
 export interface Coupon {
     id: string;
@@ -221,3 +223,21 @@ export interface Coupon {
     createdAt?: Timestamp;
     usedAt?: Timestamp;
 }
+
+export interface Purchase {
+    id: string;
+    userId: string;
+
+    productId: string;
+    transactionId: string;
+
+    platform: "ios" | "android";
+
+    purchasedOn: Timestamp;
+    expiresOn: Timestamp | null;
+
+    status: "active" | "expired" | "cancelled" | "refunded";
+
+    createdAt: Timestamp;
+    updatedAt: Timestamp;
+};

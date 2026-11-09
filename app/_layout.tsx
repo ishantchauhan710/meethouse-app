@@ -19,8 +19,9 @@ import { useFonts } from "expo-font";
 import { Stack, usePathname } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { StatusBar } from "react-native";
+import { Platform, StatusBar } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
+import Purchases, { LOG_LEVEL } from 'react-native-purchases';
 import {
   SafeAreaProvider,
   SafeAreaView,
@@ -36,7 +37,21 @@ function AppContent() {
 
   useEffect(() => {
     void initializeRemoteConfig();
+
+    // Revenue cat setup
+    Purchases.setLogLevel(LOG_LEVEL.VERBOSE);
+
+    const iosApiKey = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY!;
+    const androidApiKey = process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY!;
+
+    if (Platform.OS === 'ios') {
+      Purchases.configure({ apiKey: iosApiKey });
+    } else if (Platform.OS === 'android') {
+      Purchases.configure({ apiKey: androidApiKey });
+    }
   }, []);
+
+
 
   const { hasSeenIntroVideo, setHasSeenIntroVideo } = useOnboardingStore();
 

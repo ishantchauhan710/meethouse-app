@@ -25,7 +25,7 @@ const db = getFirestore();
 export const USERS_COLLECTION = "users";
 
 // In-memory cache
-const userCache = new Map<string, User>();
+export const userCache = new Map<string, User>();
 
 export async function getUser(
   id: string,
@@ -448,3 +448,4 @@ export async function generateReferralId(
     }
   }
 }
+
