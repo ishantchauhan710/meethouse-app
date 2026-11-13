@@ -680,3 +680,14 @@ export const getAgoraToken = onCall(
   }
 );
 
+// Server-side replacements for client-trusted writes (H-04/H-05).
+export {
+  claimDailyReward,
+  claimRewardCoupon,
+  grantReferralReward,
+  redeemCouponCallable,
+} from "./service/rewards";
+export { submitProfileRating } from "./service/ratings";
+export { sendChatRequest } from "./service/chatRequests";
+export { revenueCatWebhook } from "./service/revenuecat";
+
