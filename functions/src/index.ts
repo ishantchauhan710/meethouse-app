@@ -3,7 +3,7 @@ import {
   onDocumentCreated,
   onDocumentUpdated,
 } from "firebase-functions/v2/firestore";
-import { onCall } from "firebase-functions/v2/https";
+import { HttpsError, onCall } from "firebase-functions/v2/https";
 
 import { defineSecret } from "firebase-functions/params";
 import { db } from "./firebase";
@@ -28,6 +28,27 @@ const AGORA_APP_ID =
 const AGORA_APP_CERTIFICATE =
   defineSecret("AGORA_APP_CERTIFICATE")
 
+/**
+ * Reads a user's FCM token from their private profile document.
+ * Private fields live in `userPrivate`, never in the public user doc.
+ */
+async function getUserFcmToken(
+  uid: string
+): Promise<string | undefined> {
+  const snap = await db
+    .collection("userPrivate")
+    .doc(uid)
+    .get();
+
+  if (!snap.exists) {
+    return undefined;
+  }
+
+  const data = snap.data() as { fcmToken?: string };
+
+  return data.fcmToken;
+}
+
 export const onMessageCreated = onDocumentCreated(
   "chats/{chatId}/messages/{messageId}",
   async (event) => {
@@ -41,8 +62,6 @@ export const onMessageCreated = onDocumentCreated(
       console.log("Message is undefined");
       return;
     }
-
-    console.log("Message:", message);
 
     const { chatId } = event.params;
 
@@ -87,10 +106,9 @@ export const onMessageCreated = onDocumentCreated(
         return;
       }
 
-      const receiver =
-        receiverSnap.data() as User;
+      const receiverToken = await getUserFcmToken(receiverId);
 
-      if (!receiver.fcmToken) {
+      if (!receiverToken) {
         console.log("Receiver has no FCM token");
         return;
       }
@@ -117,7 +135,7 @@ export const onMessageCreated = onDocumentCreated(
 
       const response =
         await sendNotification({
-          token: receiver.fcmToken,
+          token: receiverToken,
           title: sender.displayName,
           body:
             message.text ??
@@ -175,9 +193,9 @@ export const onChatRequestCreated = onDocumentCreated(
         return;
       }
 
-      const receiver = receiverSnap.data() as User;
+      const receiverToken = await getUserFcmToken(request.receiverId);
 
-      if (!receiver.fcmToken) {
+      if (!receiverToken) {
         console.log("Receiver has no FCM token");
         return;
       }
@@ -195,7 +213,7 @@ export const onChatRequestCreated = onDocumentCreated(
       const sender = senderSnap.data() as User;
 
       const response = await sendNotification({
-        token: receiver.fcmToken,
+        token: receiverToken,
         title: "New Chat Request",
         body: `${sender.displayName} wants to chat with you`,
         data: {
@@ -247,9 +265,9 @@ export const onChatRequestAccepted = onDocumentUpdated(
         return;
       }
 
-      const sender = senderSnap.data() as User;
+      const senderToken = await getUserFcmToken(after.senderId);
 
-      if (!sender.fcmToken) {
+      if (!senderToken) {
         console.log("Sender has no FCM token");
         return;
       }
@@ -271,7 +289,7 @@ export const onChatRequestAccepted = onDocumentUpdated(
         .join("_");
 
       const response = await sendNotification({
-        token: sender.fcmToken,
+        token: senderToken,
         title: "Chat Request Accepted",
         body: `${receiver.displayName} accepted your chat request`,
         data: {
@@ -361,7 +379,7 @@ export const onProfileViewed = onDocumentWritten(
     // Don't notify if visitor is using Ghost Mode
     if (visitor.ghostMode === true) return;
 
-    const fcmToken = owner.fcmToken;
+    const fcmToken = await getUserFcmToken(profileOwnerId);
 
     if (!fcmToken) return;
 
@@ -420,16 +438,95 @@ export const onProfileViewed = onDocumentWritten(
 export const ensureNearbyUsers = onCall({
   region: "asia-south2",
 }, async (request) => {
+  if (!request.auth) {
+    throw new HttpsError(
+      "unauthenticated",
+      "Authentication required."
+    );
+  }
+
   const {
     latitude,
     longitude,
     radiusInM,
-  } = request.data;
+  } = request.data ?? {};
+
+  if (
+    typeof latitude !== "number" ||
+    !Number.isFinite(latitude) ||
+    latitude < -90 ||
+    latitude > 90
+  ) {
+    throw new HttpsError(
+      "invalid-argument",
+      "latitude must be a number between -90 and 90."
+    );
+  }
+
+  if (
+    typeof longitude !== "number" ||
+    !Number.isFinite(longitude) ||
+    longitude < -180 ||
+    longitude > 180
+  ) {
+    throw new HttpsError(
+      "invalid-argument",
+      "longitude must be a number between -180 and 180."
+    );
+  }
+
+  if (
+    typeof radiusInM !== "number" ||
+    !Number.isFinite(radiusInM) ||
+    radiusInM <= 0 ||
+    radiusInM > 25000
+  ) {
+    throw new HttpsError(
+      "invalid-argument",
+      "radiusInM must be greater than 0 and at most 25000."
+    );
+  }
+
+  // At most one seeding run per user per 10 minutes. A cooldown hit
+  // returns success without seeding: the client fire-and-forgets
+  // this call, so throwing here would be an unhandled rejection.
+  const cooldownRef = db
+    .collection("botSeedCooldown")
+    .doc(request.auth.uid);
+
+  const allowed = await db.runTransaction(
+    async (transaction) => {
+      const snap = await transaction.get(cooldownRef);
+      const lastSeedAt = snap.exists
+        ? snap.data()?.lastSeedAt
+        : undefined;
+
+      if (
+        typeof lastSeedAt === "number" &&
+        Date.now() - lastSeedAt < 10 * 60 * 1000
+      ) {
+        return false;
+      }
+
+      transaction.set(cooldownRef, { lastSeedAt: Date.now() });
+
+      return true;
+    }
+  );
+
+  if (!allowed) {
+    return {
+      success: true,
+      seeded: false,
+      reason: "cooldown",
+    };
+  }
 
   await handleBotCreation(latitude, longitude, radiusInM);
 
   return {
     success: true,
+    seeded: true,
   };
 });
 
@@ -442,26 +539,14 @@ export const getAgoraToken = onCall(
     ],
   },
   async (request) => {
-    // ------------------------------------------
-    // Require Firebase authentication
-    // ------------------------------------------
-
-    console.log("getAgoraToken auth:", request.auth);
-    console.log("getAgoraToken auth uid:", request.auth?.uid);
-
     if (!request.auth) {
-      throw new Error("Authentication required");
-    }
-
-    if (!request.auth) {
-      throw new Error(
+      throw new HttpsError(
+        "unauthenticated",
         "Authentication required"
       );
     }
 
-    // ------------------------------------------
-    // Validate input
-    // ------------------------------------------
+    const callerUid = request.auth.uid;
 
     const channelName =
       request.data?.channelName;
@@ -470,9 +555,62 @@ export const getAgoraToken = onCall(
       typeof channelName !== "string" ||
       !channelName.trim()
     ) {
-      throw new Error(
+      throw new HttpsError(
+        "invalid-argument",
         "channelName is required"
       );
+    }
+
+    // Tokens are only issued to members of the chat that names the
+    // channel, and only while neither member has blocked the other.
+    // A missing chat and a non-member get the same denial so callers
+    // cannot probe for chat existence.
+    const chatSnap = await db
+      .collection("chats")
+      .doc(channelName)
+      .get();
+
+    if (!chatSnap.exists) {
+      throw new HttpsError(
+        "permission-denied",
+        "You are not a member of this call."
+      );
+    }
+
+    const chat = chatSnap.data() as Chat;
+
+    if (!chat.members.includes(callerUid)) {
+      throw new HttpsError(
+        "permission-denied",
+        "You are not a member of this call."
+      );
+    }
+
+    const otherUids = chat.members.filter(
+      (uid) => uid !== callerUid
+    );
+
+    const memberSnaps = await Promise.all(
+      [callerUid, ...otherUids].map((uid) =>
+        db.collection("users").doc(uid).get()
+      )
+    );
+
+    const callerDoc = memberSnaps[0].data() as User | undefined;
+    const callerBlocked = callerDoc?.blockedUserIds ?? [];
+
+    for (let i = 1; i < memberSnaps.length; i++) {
+      const other = memberSnaps[i].data() as User | undefined;
+
+      if (
+        callerBlocked.includes(otherUids[i - 1]) ||
+        (other?.blockedUserIds ?? []).includes(callerUid)
+      ) {
+        throw new HttpsError(
+          "permission-denied",
+          "You are not a member of this call."
+        );
+      }
     }
 
     // ------------------------------------------
@@ -490,7 +628,8 @@ export const getAgoraToken = onCall(
         "Agora credentials are missing"
       );
 
-      throw new Error(
+      throw new HttpsError(
+        "internal",
         "Agora configuration missing"
       );
     }
@@ -528,11 +667,8 @@ export const getAgoraToken = onCall(
       );
 
     console.log(
-      "Agora token generated:",
-      {
-        uid: request.auth.uid,
-        channelName,
-      }
+      "Agora token generated for user:",
+      callerUid
     );
 
     return {
@@ -543,3 +679,4 @@ export const getAgoraToken = onCall(
     };
   }
 );
+
