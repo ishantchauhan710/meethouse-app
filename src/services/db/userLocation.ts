@@ -11,6 +11,7 @@ import {
   serverTimestamp,
   setDoc,
   startAt,
+  where,
 } from "@react-native-firebase/firestore";
 
 import { getFunctions, httpsCallable } from "@react-native-firebase/functions";
@@ -38,22 +39,43 @@ const USER_LOCATIONS_COLLECTION = "user_locations";
 
 export async function updateUserLocation(
   userId: string,
-  location: LocationData
+  location: LocationData,
+  visible: boolean
 ): Promise<void> {
-  console.log("[Location] Updating user location:", userId, location);
+  // Discovery uses an approximate area only (~100 m): round the stored
+  // coordinates to 3 decimals. Exact coordinates are never stored.
+  const latitude = Math.round(location.latitude * 1000) / 1000;
+  const longitude = Math.round(location.longitude * 1000) / 1000;
 
   await setDoc(
     doc(db, USER_LOCATIONS_COLLECTION, userId),
     {
       id: userId,
       userId,
-      latitude: location.latitude,
-      longitude: location.longitude,
+      latitude,
+      longitude,
       geohash: geohashForLocation([
-        location.latitude,
-        location.longitude,
+        latitude,
+        longitude,
       ]),
+      visible,
       createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    },
+    {
+      merge: true,
+    }
+  );
+}
+
+export async function setUserLocationVisibility(
+  userId: string,
+  visible: boolean
+): Promise<void> {
+  await setDoc(
+    doc(db, USER_LOCATIONS_COLLECTION, userId),
+    {
+      visible,
       updatedAt: serverTimestamp(),
     },
     {
@@ -94,6 +116,7 @@ export async function getNearbyUsers(
       getDocs(
         query(
           collection(db, USER_LOCATIONS_COLLECTION),
+          where("visible", "==", true),
           orderBy("geohash"),
           startAt(start),
           endAt(end)
@@ -293,6 +316,7 @@ export function watchViewportUsers(
     onSnapshot(
       query(
         collection(db, USER_LOCATIONS_COLLECTION),
+        where("visible", "==", true),
         orderBy("geohash"),
         startAt(start),
         endAt(end)
@@ -416,6 +440,7 @@ export function watchNearbyUsers(
             db,
             USER_LOCATIONS_COLLECTION
           ),
+          where("visible", "==", true),
           orderBy("geohash"),
           startAt(start),
           endAt(end)
