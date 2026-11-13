@@ -1,5 +1,6 @@
 import { UserLocation } from "@/src/types/db";
 import { formatDistance } from "@/src/util/location";
+import { memo, useEffect, useState } from "react";
 import { View } from "react-native";
 import { Marker } from "react-native-maps";
 import { AppImage } from "./Image";
@@ -14,8 +15,7 @@ interface UserMarkerProps {
     distance?: string;
 }
 
-
-export default function UserMarker({
+function UserMarker({
     userLocation,
     label,
     size,
@@ -29,6 +29,17 @@ export default function UserMarker({
         userLocation.user?.profilePictureUrl ||
         `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}`;
 
+    // Custom marker views are re-rendered to a bitmap on every state change
+    // unless tracking is frozen. Freeze it once the avatar has painted, and
+    // briefly re-enable it when the label changes so the new text paints.
+    const [tracksViewChanges, setTracksViewChanges] = useState(true);
+
+    useEffect(() => {
+        setTracksViewChanges(true);
+        const timer = setTimeout(() => setTracksViewChanges(false), 500);
+        return () => clearTimeout(timer);
+    }, [label, distance]);
+
     const handlePress = () => {
         onItemSelected(userLocation);
     };
@@ -40,6 +51,7 @@ export default function UserMarker({
                 longitude: userLocation.longitude,
             }}
             anchor={{ x: 0.5, y: 0.5 }}
+            tracksViewChanges={tracksViewChanges}
             onPress={handlePress}
         >
             <View className="items-center pb-8">
@@ -53,6 +65,8 @@ export default function UserMarker({
                         borderWidth,
                         borderColor: "#fff",
                     }}
+                    onLoad={() => setTracksViewChanges(false)}
+                    onError={() => setTracksViewChanges(false)}
                 />
 
                 <View className="mt-1 rounded-full bg-black/80 px-3 py-1">
@@ -67,3 +81,25 @@ export default function UserMarker({
         </Marker>
     );
 }
+
+function areEqual(prev: UserMarkerProps, next: UserMarkerProps): boolean {
+    const a = prev.userLocation;
+    const b = next.userLocation;
+
+    return (
+        a.userId === b.userId &&
+        a.latitude === b.latitude &&
+        a.longitude === b.longitude &&
+        a.user?.displayName === b.user?.displayName &&
+        a.user?.profilePictureUrl === b.user?.profilePictureUrl &&
+        prev.label === next.label &&
+        prev.size === next.size &&
+        prev.borderWidth === next.borderWidth &&
+        prev.distance === next.distance
+    );
+    // onItemSelected is intentionally ignored: the handler's behaviour is
+    // stable (log an event, then select the user), and comparing it would
+    // defeat memoization whenever the parent recreates the callback.
+}
+
+export default memo(UserMarker, areEqual);

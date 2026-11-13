@@ -1,7 +1,7 @@
 import { useTheme } from "@/src/providers/ThemeProvider";
 import { UserLocation } from "@/src/types/db";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useRef } from "react";
+import { memo, useRef } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -34,7 +34,7 @@ interface MapProps {
   onItemSelected: (userLocation: UserLocation) => void;
 }
 
-export default function Map({
+function Map({
   region,
   currentUserLocation,
   nearbyUsers,
@@ -79,7 +79,6 @@ export default function Map({
         toolbarEnabled={false}
         zoomEnabled
         zoomControlEnabled
-        rotateEnabled
         scrollEnabled
         pitchEnabled
         loadingEnabled
@@ -130,3 +129,8 @@ export default function Map({
     </View>
   );
 }
+
+// Memoized: HomeScreen keeps region, nearbyUsers and both callbacks
+// referentially stable, so unrelated HomeScreen re-renders (header count,
+// refresh state) no longer re-render the whole map and its markers.
+export default memo(Map);

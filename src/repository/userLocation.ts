@@ -41,12 +41,14 @@ export function watchViewportUsers(
     viewport: MapViewport,
     onChange: (users: UserLocation[], totalCountInView: number) => void,
     radiusInM?: number,
+    anchor?: [number, number],
     resultLimit?: number
 ): () => void {
     return userLocationService.watchViewportUsers(
         viewport,
         onChange,
         radiusInM,
+        anchor,
         resultLimit
     );
 }
