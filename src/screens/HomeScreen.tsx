@@ -1,5 +1,5 @@
 import { useFocusEffect } from "@react-navigation/native";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Linking, View } from "react-native";
 
 import ChatCard from "../components/home/ChatCard";
@@ -48,6 +48,11 @@ export default function HomeScreen() {
   const unsubscribeViewportRef = useRef<(() => void) | null>(null);
   const lastUpdatedRef = useRef<Date | null>(null);
   const updatingRef = useRef(false);
+  // Last spiderfied array, for referential stability across emits (see
+  // spiderfyNearbyUsers). Last subscribed viewport, for the resubscribe
+  // threshold in handleRegionChangeComplete.
+  const prevSpiderfiedRef = useRef<UserLocation[]>([]);
+  const lastViewportRef = useRef<MapViewport | null>(null);
 
   // Refresh live GPS location
   const refreshLiveLocation = useCallback(async () => {
@@ -211,7 +216,9 @@ export default function HomeScreen() {
     await refreshLiveLocation();
   }, [refreshLiveLocation]);
 
-  const region = getMapRegion(location);
+  // Memoized so the memoized Map only re-renders when the location state
+  // changes, not on every HomeScreen re-render.
+  const region = useMemo(() => getMapRegion(location), [location]);
 
   // Send chat request
   const sendChatRequest = async (targetUser: User, message: string): number => {
@@ -240,8 +247,23 @@ export default function HomeScreen() {
         unsubscribeViewportRef.current = null;
       }
 
+      // Free users are capped at 5 km no matter what radius is stored on
+      // their profile (e.g. left over from a lapsed Premium period). The
+      // settings screen disables the slider for free users, but the stored
+      // value was never capped at query time, so free users could end up
+      // searching beyond 5 km.
+      const storedRadius =
+        Number.parseInt(String(user?.discoveryRadius) ?? "5", 10) || 5;
+      const isPremium = user?.hasPremium ?? false;
       const NEARBY_RADIUS_IN_METERS =
-        (Number.parseInt(String(user?.discoveryRadius) ?? "5", 10) || 5) * 1000;
+        (isPremium ? storedRadius : Math.min(storedRadius, 5)) * 1000;
+
+      // Anchor discovery on the user's own location so panning the map
+      // cannot push nearby users outside the radius circle (the old
+      // viewport-center anchor made users vanish on pan/zoom).
+      const anchor: [number, number] | undefined = userLocation
+        ? [userLocation.latitude, userLocation.longitude]
+        : undefined;
 
       // 2. Subscribe to the new viewport query
       const unsubscribe = userLocationRepository.watchViewportUsers(
@@ -251,15 +273,36 @@ export default function HomeScreen() {
             (u) => u.userId !== userLocation?.userId
           );
 
-          setNearbyUsers(spiderfyNearbyUsers(filtered));
+          const spiderfied = spiderfyNearbyUsers(
+            filtered,
+            prevSpiderfiedRef.current
+          );
+
+          // If every entry is the same object as last time, keep the
+          // previous array reference so the memoized map skips re-rendering.
+          const prev = prevSpiderfiedRef.current;
+          const unchanged =
+            spiderfied.length === prev.length &&
+            spiderfied.every((item, index) => item === prev[index]);
+
+          if (!unchanged) {
+            prevSpiderfiedRef.current = spiderfied;
+            setNearbyUsers(spiderfied);
+          }
           setTotalUsersNearby(totalCount);
         },
-        NEARBY_RADIUS_IN_METERS
+        NEARBY_RADIUS_IN_METERS,
+        anchor
       );
 
       unsubscribeViewportRef.current = unsubscribe;
+      lastViewportRef.current = viewport;
     },
-    [userLocation?.userId, user?.discoveryRadius]
+    [
+      userLocation,
+      user?.discoveryRadius,
+      user?.hasPremium,
+    ]
   );
 
   // Initial setup when user location first becomes available
@@ -289,50 +332,87 @@ export default function HomeScreen() {
   // Handle region/viewport changes from Map component panning & zooming
   const handleRegionChangeComplete = useCallback(
     (data: any) => {
-      let latitude: number, longitude: number, latitudeDelta: number, longitudeDelta: number;
+      let nextViewport: MapViewport;
 
       // Handle both custom ViewportData and raw react-native-maps Region objects
       if (data && data.southWest && data.northEast) {
         // If Map component already formatted it as ViewportData
-        setCurrentZoom(data.zoom ?? 15);
-        subscribeToViewport({
+        nextViewport = {
           southWest: data.southWest,
           northEast: data.northEast,
           zoom: data.zoom ?? 15,
-        });
-        return;
-      } else if (data && typeof data.latitude === 'number' && typeof data.longitude === 'number') {
-        latitude = data.latitude;
-        longitude = data.longitude;
-        latitudeDelta = data.latitudeDelta ?? 0.05;
-        longitudeDelta = data.longitudeDelta ?? 0.05;
+        };
       } else {
-        // Fallback to userLocation if available, or skip
-        if (!userLocation) return;
-        latitude = userLocation.latitude;
-        longitude = userLocation.longitude;
-        latitudeDelta = 0.05;
-        longitudeDelta = 0.05;
+        let latitude: number, longitude: number, latitudeDelta: number, longitudeDelta: number;
+
+        if (data && typeof data.latitude === 'number' && typeof data.longitude === 'number') {
+          latitude = data.latitude;
+          longitude = data.longitude;
+          latitudeDelta = data.latitudeDelta ?? 0.05;
+          longitudeDelta = data.longitudeDelta ?? 0.05;
+        } else {
+          // Fallback to userLocation if available, or skip
+          if (!userLocation) return;
+          latitude = userLocation.latitude;
+          longitude = userLocation.longitude;
+          latitudeDelta = 0.05;
+          longitudeDelta = 0.05;
+        }
+
+        const southWest: [number, number] = [
+          latitude - latitudeDelta / 2,
+          longitude - longitudeDelta / 2,
+        ];
+        const northEast: [number, number] = [
+          latitude + latitudeDelta / 2,
+          longitude + longitudeDelta / 2,
+        ];
+        const estimatedZoom = Math.round(Math.log2(360 / (longitudeDelta || 0.05)) + 1);
+
+        nextViewport = {
+          southWest,
+          northEast,
+          zoom: estimatedZoom,
+        };
       }
 
-      const southWest: [number, number] = [
-        latitude - latitudeDelta / 2,
-        longitude - longitudeDelta / 2,
-      ];
-      const northEast: [number, number] = [
-        latitude + latitudeDelta / 2,
-        longitude + longitudeDelta / 2,
-      ];
-      const estimatedZoom = Math.round(Math.log2(360 / (longitudeDelta || 0.05)) + 1);
+      setCurrentZoom(nextViewport.zoom);
 
-      setCurrentZoom(estimatedZoom);
-      subscribeToViewport({
-        southWest,
-        northEast,
-        zoom: estimatedZoom,
-      });
+      // Don't tear down and rebuild every Firestore listener for a small
+      // pan: only resubscribe when the center moved by a meaningful
+      // fraction of the visible span or the zoom level changed. The
+      // listeners already cover the discovery circle around the user, so
+      // small moves change nothing about who is nearby.
+      const last = lastViewportRef.current;
+      if (last) {
+        const centerLat = (nextViewport.southWest[0] + nextViewport.northEast[0]) / 2;
+        const centerLng = (nextViewport.southWest[1] + nextViewport.northEast[1]) / 2;
+        const lastCenterLat = (last.southWest[0] + last.northEast[0]) / 2;
+        const lastCenterLng = (last.southWest[1] + last.northEast[1]) / 2;
+        const spanLat = nextViewport.northEast[0] - nextViewport.southWest[0];
+        const spanLng = nextViewport.northEast[1] - nextViewport.southWest[1];
+
+        const barelyMoved =
+          Math.abs(centerLat - lastCenterLat) < spanLat * 0.25 &&
+          Math.abs(centerLng - lastCenterLng) < spanLng * 0.25 &&
+          Math.abs(nextViewport.zoom - last.zoom) < 1;
+
+        if (barelyMoved) return;
+      }
+
+      subscribeToViewport(nextViewport);
     },
     [subscribeToViewport, userLocation]
+  );
+
+  const handleItemSelected = useCallback(
+    async (selectedLocation: UserLocation) => {
+      await Analytics.logEvent("map_user_selected", {
+        user_id: selectedLocation.userId,
+      });
+      setSelectedUserLocation(selectedLocation);
+    },
+    []
   );
 
   return (
@@ -347,12 +427,7 @@ export default function HomeScreen() {
         region={region}
         currentUserLocation={userLocation}
         nearbyUsers={nearbyUsers}
-        onItemSelected={async (selectedLocation) => {
-          await Analytics.logEvent("map_user_selected", {
-            user_id: selectedLocation.userId,
-          });
-          setSelectedUserLocation(selectedLocation);
-        }}
+        onItemSelected={handleItemSelected}
         onRegionChangeComplete={handleRegionChangeComplete}
       />
 

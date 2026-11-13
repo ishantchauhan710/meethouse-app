@@ -36,8 +36,17 @@ const METERS_PER_DEGREE_LAT = 111320;
  * no longer render on top of each other. Returns new objects with
  * adjusted latitude/longitude — original user data is untouched, so
  * onItemSelected still receives the real coordinates.
+ *
+ * When `previous` (the last returned array) is passed, entries whose
+ * final coordinates, profile object and distance are unchanged are
+ * returned as the SAME object references. Firestore snapshots rebuild
+ * every location object on each update, so without this reuse every
+ * emit looks like "everyone moved" and memoized markers re-render.
  */
-export function spiderfyNearbyUsers(users: UserLocation[]): UserLocation[] {
+export function spiderfyNearbyUsers(
+    users: UserLocation[],
+    previous: UserLocation[] = []
+): UserLocation[] {
     const groups: UserLocation[][] = [];
 
     for (const user of users) {
@@ -51,11 +60,28 @@ export function spiderfyNearbyUsers(users: UserLocation[]): UserLocation[] {
         }
     }
 
+    const previousById = new Map(previous.map((user) => [user.userId, user]));
+
     const result: UserLocation[] = [];
+
+    const pushStable = (candidate: UserLocation) => {
+        const prev = previousById.get(candidate.userId);
+        if (
+            prev &&
+            prev.latitude === candidate.latitude &&
+            prev.longitude === candidate.longitude &&
+            prev.user === candidate.user &&
+            prev.distance === candidate.distance
+        ) {
+            result.push(prev);
+        } else {
+            result.push(candidate);
+        }
+    };
 
     for (const group of groups) {
         if (group.length === 1) {
-            result.push(group[0]);
+            pushStable(group[0]);
             continue;
         }
 
@@ -68,7 +94,7 @@ export function spiderfyNearbyUsers(users: UserLocation[]): UserLocation[] {
             const dLat = (SPIDERFY_RADIUS_METERS * Math.sin(angle)) / METERS_PER_DEGREE_LAT;
             const dLng = (SPIDERFY_RADIUS_METERS * Math.cos(angle)) / metersPerDegreeLng;
 
-            result.push({
+            pushStable({
                 ...user,
                 latitude: center.latitude + dLat,
                 longitude: center.longitude + dLng,

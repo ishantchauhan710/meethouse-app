@@ -142,6 +142,7 @@ export function watchViewportUsers(
   viewport: MapViewport,
   onChange: (users: UserLocation[], totalCountInView: number) => void,
   radiusInM?: number,
+  anchor?: [number, number],
   resultLimit?: number
 ): () => void {
   if (
@@ -169,6 +170,13 @@ export function watchViewportUsers(
   const centerLat = (southWest[0] + northEast[0]) / 2;
   const centerLng = (southWest[1] + northEast[1]) / 2;
 
+  // Discovery is anchored on the user (or their custom location), NOT on the
+  // viewport center: centering the radius on the viewport made users vanish
+  // whenever the map was panned or zoomed, because they fell outside the
+  // radius circle around the moved center. The viewport only clips what is
+  // drawn; the anchor decides who counts as nearby.
+  const [anchorLat, anchorLng] = anchor ?? [centerLat, centerLng];
+
   let bounds;
 
   try {
@@ -178,7 +186,7 @@ export function watchViewportUsers(
     ) * 1000;
 
     bounds = geohashQueryBounds(
-      [centerLat, centerLng],
+      [anchorLat, anchorLng],
       radiusInM ?? calculatedRadius
     );
   } catch (err) {
@@ -189,7 +197,13 @@ export function watchViewportUsers(
 
   const queryResults = bounds.map(() => new Map<string, UserLocation>());
 
+  // Guards against stale emits: emit() awaits profile fetches, so a slow
+  // earlier emit could otherwise overwrite a newer one and flicker markers.
+  let emitSeq = 0;
+
   const emit = async () => {
+    const seq = ++emitSeq;
+
     try {
       const merged = new Map<string, UserLocation>();
 
@@ -201,43 +215,38 @@ export function watchViewportUsers(
         });
       });
 
-      const viewportLocations = [...merged.values()].filter((loc) => {
+      // Single pass: viewport clip + radius check + distance, computed once
+      // per location (previously the distance was computed twice).
+      const withDistance: (UserLocation & {
+        distanceInM: number;
+        distance: string;
+      })[] = [];
+
+      merged.forEach((loc) => {
         if (
           typeof loc.latitude !== "number" ||
           typeof loc.longitude !== "number"
-        ) return false;
+        ) return;
 
-        const insideViewport =
-          loc.latitude >= southWest[0] &&
-          loc.latitude <= northEast[0] &&
-          loc.longitude >= southWest[1] &&
-          loc.longitude <= northEast[1];
+        if (
+          loc.latitude < southWest[0] ||
+          loc.latitude > northEast[0] ||
+          loc.longitude < southWest[1] ||
+          loc.longitude > northEast[1]
+        ) return;
 
-        if (!insideViewport) return false;
-
-        if (radiusInM != null) {
-          const distance = distanceBetween(
-            [centerLat, centerLng],
-            [loc.latitude, loc.longitude]
-          ) * 1000;
-
-          return distance <= radiusInM;
-        }
-
-        return true;
-      });
-
-      const withDistance = viewportLocations.map((location) => {
         const distanceInM = distanceBetween(
-          [centerLat, centerLng],
-          [location.latitude, location.longitude]
+          [anchorLat, anchorLng],
+          [loc.latitude, loc.longitude]
         ) * 1000;
 
-        return {
-          ...location,
+        if (radiusInM != null && distanceInM > radiusInM) return;
+
+        withDistance.push({
+          ...loc,
           distanceInM,
           distance: distanceInM.toFixed(0),
-        };
+        });
       });
 
       withDistance.sort((a, b) => a.distanceInM - b.distanceInM);
@@ -246,44 +255,63 @@ export function watchViewportUsers(
 
       const limit = resultLimit ?? getLimitForZoom(zoom);
 
-      const candidateSlice = withDistance.slice(0, limit * 2);
+      // Walk nearest-first in batches, populating profiles until `limit`
+      // visible (non-ghost) users are collected. The old code only examined
+      // the nearest 2x limit, so when many of those were ghost-mode or had
+      // unloaded profiles, the map showed far fewer users than existed.
+      const visibleUsers: UserLocation[] = [];
+      const batchSize = Math.max(limit, 25);
 
-      const missingLocations = candidateSlice.filter(
-        (loc) => loc?.userId && !userLocationCache.has(loc.userId)
-      );
+      for (
+        let start = 0;
+        start < withDistance.length && visibleUsers.length < limit;
+        start += batchSize
+      ) {
+        const batch = withDistance.slice(start, start + batchSize);
 
-      if (missingLocations.length > 0) {
-        try {
-          const newlyPopulated = await populateUsers(missingLocations);
+        const missingLocations = batch.filter(
+          (loc) => loc?.userId && !userLocationCache.has(loc.userId)
+        );
 
-          if (Array.isArray(newlyPopulated)) {
-            newlyPopulated.forEach((item) => {
-              if (item?.userId && item.user) {
-                userLocationCache.set(item.userId, item.user);
-              }
-            });
+        if (missingLocations.length > 0) {
+          try {
+            const newlyPopulated = await populateUsers(missingLocations);
+
+            if (seq !== emitSeq) return;
+
+            if (Array.isArray(newlyPopulated)) {
+              newlyPopulated.forEach((item) => {
+                if (item?.userId && item.user) {
+                  userLocationCache.set(item.userId, item.user);
+                }
+              });
+            }
+          } catch (popError) {
+            console.error("Error populating users:", popError);
           }
-        } catch (popError) {
-          console.error("Error populating users:", popError);
+        }
+
+        for (const location of batch) {
+          const user =
+            (location.userId && userLocationCache.get(location.userId)) ||
+            location.user ||
+            null;
+
+          if (user && !user.ghostMode) {
+            visibleUsers.push({ ...location, user });
+          }
+
+          if (visibleUsers.length >= limit) break;
         }
       }
 
-      const populated = candidateSlice.map((location) => ({
-        ...location,
-        user:
-          (location.userId && userLocationCache.get(location.userId)) ||
-          location.user ||
-          null,
-      }));
-
-      const visibleUsers = populated.filter(
-        (location) => location?.user && !location.user.ghostMode
-      );
+      if (seq !== emitSeq) return;
 
       onChange(visibleUsers.slice(0, limit), totalCountInView);
     } catch (emitError) {
+      // Keep the last good markers on screen: clearing on a transient error
+      // made every user vanish until the next snapshot arrived.
       console.error("Error in watchViewportUsers emit:", emitError);
-      onChange([], 0);
     }
   };
 
