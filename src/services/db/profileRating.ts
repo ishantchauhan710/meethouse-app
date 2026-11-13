@@ -1,16 +1,19 @@
+import { getApp } from "@react-native-firebase/app";
 import { getAuth } from "@react-native-firebase/auth";
 import {
     doc,
     getDoc,
     getFirestore,
-    runTransaction,
-    serverTimestamp
 } from "@react-native-firebase/firestore";
+import {
+    getFunctions,
+    httpsCallable,
+} from "@react-native-firebase/functions";
 
 import { ProfileRating } from "../../types/db";
-import { USERS_COLLECTION } from "./user";
 
 const db = getFirestore();
+const functions = getFunctions(getApp(), "asia-south2");
 
 export const PROFILE_RATINGS_COLLECTION = "profileRatings";
 
@@ -64,189 +67,23 @@ export async function createOrUpdateProfileRating(
     if (
         criteria.some(
             (value) =>
-                !Number.isInteger(value) ||
+                !Number.isFinite(value) ||
                 value < 0 ||
-                value > 5,
+                value > 5 ||
+                !Number.isInteger(value * 2),
         )
     ) {
         throw new Error(
-            "Each rating must be an integer between 1 and 5.",
+            "Each rating must be between 0 and 5, in half-star steps.",
         );
     }
 
-    const ratingId = getProfileRatingId(
-        givenBy,
-        givenTo,
-    );
+    const callable = httpsCallable<
+        { givenTo: string; criteria: number[] },
+        { success: boolean }
+    >(functions, "submitProfileRating");
 
-    const ratingRef = doc(
-        db,
-        PROFILE_RATINGS_COLLECTION,
-        ratingId,
-    );
-
-    const userRef = doc(
-        db,
-        USERS_COLLECTION,
-        givenTo,
-    );
-
-    await runTransaction(db, async (transaction) => {
-        const ratingSnapshot =
-            await transaction.get(ratingRef);
-
-        const userSnapshot =
-            await transaction.get(userRef);
-
-        if (!userSnapshot.exists()) {
-            throw new Error("User profile not found.");
-        }
-
-        const userData = userSnapshot.data();
-
-        const oldRating = ratingSnapshot.exists()
-            ? (ratingSnapshot.data() as ProfileRating)
-            : null;
-
-        const oldCriteria = oldRating
-            ? [
-                oldRating.criteria1,
-                oldRating.criteria2,
-                oldRating.criteria3,
-                oldRating.criteria4,
-                oldRating.criteria5,
-                oldRating.criteria6,
-                oldRating.criteria7,
-                oldRating.criteria8,
-                oldRating.criteria9,
-                oldRating.criteria10,
-            ]
-            : null;
-
-        const newCriteria = criteria;
-
-        const oldCount =
-            Number(userData?.ratingsReceived ?? 0);
-
-        const newCount = oldRating
-            ? oldCount
-            : oldCount + 1;
-
-        const currentAverages = [
-            Number(userData?.criteria1Rating ?? 0),
-            Number(userData?.criteria2Rating ?? 0),
-            Number(userData?.criteria3Rating ?? 0),
-            Number(userData?.criteria4Rating ?? 0),
-            Number(userData?.criteria5Rating ?? 0),
-            Number(userData?.criteria6Rating ?? 0),
-            Number(userData?.criteria7Rating ?? 0),
-            Number(userData?.criteria8Rating ?? 0),
-            Number(userData?.criteria9Rating ?? 0),
-            Number(userData?.criteria10Rating ?? 0),
-        ];
-
-        const newAverages = currentAverages.map(
-            (average, index) => {
-                if (oldRating && oldCriteria) {
-                    // Remove old rating and add new rating.
-                    return (
-                        (average * oldCount -
-                            oldCriteria[index] +
-                            newCriteria[index]) /
-                        oldCount
-                    );
-                }
-
-                // First/new rating.
-                return (
-                    (average * oldCount +
-                        newCriteria[index]) /
-                    newCount
-                );
-            },
-        );
-
-        const overall =
-            newAverages.reduce(
-                (sum, value) => sum + value,
-                0,
-            ) / newAverages.length;
-
-        // Update individual rating
-        transaction.set(
-            ratingRef,
-            {
-                id: ratingId,
-
-                criteria1,
-                criteria2,
-                criteria3,
-                criteria4,
-                criteria5,
-                criteria6,
-                criteria7,
-                criteria8,
-                criteria9,
-                criteria10,
-
-                givenBy,
-                givenTo,
-
-                ...(oldRating
-                    ? {}
-                    : {
-                        createdAt:
-                            serverTimestamp(),
-                    }),
-
-                updatedAt: serverTimestamp(),
-            },
-            {
-                merge: true,
-            },
-        );
-
-        // Update user's aggregate ratings
-        transaction.update(userRef, {
-            criteria1Rating: Number(
-                newAverages[0].toFixed(2),
-            ),
-            criteria2Rating: Number(
-                newAverages[1].toFixed(2),
-            ),
-            criteria3Rating: Number(
-                newAverages[2].toFixed(2),
-            ),
-            criteria4Rating: Number(
-                newAverages[3].toFixed(2),
-            ),
-            criteria5Rating: Number(
-                newAverages[4].toFixed(2),
-            ),
-
-            criteria6Rating: Number(
-                newAverages[5].toFixed(2),
-            ),
-            criteria7Rating: Number(
-                newAverages[6].toFixed(2),
-            ),
-            criteria8Rating: Number(
-                newAverages[7].toFixed(2),
-            ),
-            criteria9Rating: Number(
-                newAverages[8].toFixed(2),
-            ),
-            criteria10Rating: Number(
-                newAverages[9].toFixed(2),
-            ),
-
-            rating: Number(overall.toFixed(2)),
-
-            ratingsReceived: newCount,
-
-            updatedAt: serverTimestamp(),
-        });
-    });
+    await callable({ givenTo, criteria });
 
     return true;
 }
@@ -283,4 +120,3 @@ export async function getProfileRating(
 
     return snapshot.data() as ProfileRating;
 }
-

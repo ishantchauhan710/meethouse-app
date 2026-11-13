@@ -31,7 +31,11 @@ yarn-error.*
 *.pem
 
 # local env files
+.env
 .env*.local
+
+# emulator bug reports (may contain device data)
+bugreport-*.zip
 
 # typescript
 *.tsbuildinfo

@@ -13,6 +13,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.meethouse.android",
       "googleServicesFile": "./GoogleService-Info.plist",
+      "associatedDomains": ["applinks:meethouse.in"],
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Meethouse needs microphone access for voice rooms."
       }
@@ -27,6 +28,20 @@
 
       "permissions": [
         "android.permission.RECORD_AUDIO"
+      ],
+
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "meethouse.in"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
       ],
 
       "config": {
@@ -60,7 +75,8 @@
       "expo-build-properties",
       "@react-native-community/datetimepicker",
       "expo-font",
-      "expo-video"
+      "expo-video",
+      "./plugins/withNetworkSecurity"
     ],
 
     "experiments": {

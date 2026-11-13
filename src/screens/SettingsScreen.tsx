@@ -1,11 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Linking, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Linking, Switch, View } from "react-native";
 
 import AppScreen from "../components/ui/AppScreen";
 import Pressable from "../components/ui/Pressable";
 import { VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
+import { useTheme } from "../providers/ThemeProvider";
 import { authRepository } from "../repository";
+import {
+    getAnalyticsConsent,
+    setAnalyticsConsent,
+} from "../services/analyticsConsent";
 import { router } from "../util/router";
 
 type SettingItemProps = {
@@ -173,6 +179,14 @@ function SettingsSection({
 }
 
 export default function SettingsScreen() {
+    const theme = useTheme();
+
+    const [analyticsConsent, setAnalyticsConsentState] = useState(false);
+
+    useEffect(() => {
+        void getAnalyticsConsent().then(setAnalyticsConsentState);
+    }, []);
+
     async function handleLogout() {
         try {
             await authRepository.logout();
@@ -210,6 +224,41 @@ export default function SettingsScreen() {
                         ))}
                     </SettingsSection>
                 ))}
+
+                <SettingsSection title="Data & Analytics">
+                    <View className="flex-row items-center py-3.5">
+                        <View className="h-11 w-11 items-center justify-center rounded-full bg-muted">
+                            <Ionicons
+                                name="analytics-outline"
+                                size={21}
+                            />
+                        </View>
+
+                        <View className="ml-4 flex-1">
+                            <Text className="text-base font-semibold text-foreground">
+                                Share anonymous usage data
+                            </Text>
+
+                            <Text className="mt-0.5 text-sm text-muted-foreground">
+                                Help improve MeetHouse by sharing
+                                anonymous analytics and crash reports.
+                            </Text>
+                        </View>
+
+                        <Switch
+                            value={analyticsConsent}
+                            onValueChange={async (value) => {
+                                setAnalyticsConsentState(value);
+                                await setAnalyticsConsent(value);
+                            }}
+                            trackColor={{
+                                false: "#D4D4D8",
+                                true: theme.primary,
+                            }}
+                            thumbColor="#FFFFFF"
+                        />
+                    </View>
+                </SettingsSection>
 
                 <Text className="mt-8 text-center text-xs text-muted-foreground">
                     MeetHouse · Your privacy and safety matter.

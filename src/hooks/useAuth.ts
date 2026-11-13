@@ -3,11 +3,13 @@ import { useEffect } from "react";
 
 import {
   authRepository,
+  userPrivateRepository,
   userRepository,
 } from "@/src/repository";
 
 import { useAuthStore } from "@/src/store/auth";
 import { useUserStore } from "@/src/store/user";
+import Purchases from "react-native-purchases";
 import { Analytics } from "../services/analytics";
 import { Crashlytics } from "../services/crashlytics";
 
@@ -64,7 +66,22 @@ export function useAuth() {
               return;
             }
 
-            setUser(userExists);
+            // Private fields live in `userPrivate`; merge them into
+            // the local profile so screens keep working unchanged.
+            const privateData = await userPrivateRepository
+              .getUserPrivate(user.uid)
+              .catch(() => null);
+
+            setUser({ ...userExists, ...(privateData ?? {}) });
+
+            // Identify this user to RevenueCat with the Firebase UID
+            // so the RevenueCat webhook can map purchases back to
+            // this profile. Best effort: never break sign-in.
+            try {
+              await Purchases.logIn(user.uid);
+            } catch {
+              // RevenueCat identification is best effort.
+            }
 
             // Associate Crashlytics reports
             // with this Firebase user.

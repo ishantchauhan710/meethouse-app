@@ -10,15 +10,17 @@ import {
   query,
   runTransaction,
   serverTimestamp,
-  setDoc,
   updateDoc,
   where,
+  writeBatch,
 } from "@react-native-firebase/firestore";
 
 import { useUserStore } from "@/src/store/user";
 import { getAuth } from "@react-native-firebase/auth";
+import { getRandomBytes } from "expo-crypto";
 import { profileVisitService } from "..";
 import { User } from "../../types/db";
+import { USER_PRIVATE_COLLECTION } from "./userPrivate";
 
 const db = getFirestore();
 
@@ -104,13 +106,29 @@ export async function getUsersByIds(
 export async function createUser(
   user: Omit<User, "uid" | "createdAt" | "updatedAt" | "referralId">
 ): Promise<User> {
-  const userRef = doc(db, USERS_COLLECTION, user.id);
+  // Private fields live in `userPrivate`, never in the public user doc.
+  const { email, phoneNumber, dateOfBirth, fcmToken, ...publicUser } = user;
 
-  await setDoc(userRef, {
-    ...user,
+  const privateData: Record<string, unknown> = {
+    updatedAt: serverTimestamp(),
+  };
+
+  if (email !== undefined) privateData.email = email;
+  if (phoneNumber !== undefined) privateData.phoneNumber = phoneNumber;
+  if (dateOfBirth !== undefined) privateData.dateOfBirth = dateOfBirth;
+  if (fcmToken !== undefined) privateData.fcmToken = fcmToken;
+
+  const batch = writeBatch(db);
+
+  batch.set(doc(db, USERS_COLLECTION, user.id), {
+    ...publicUser,
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
+
+  batch.set(doc(db, USER_PRIVATE_COLLECTION, user.id), privateData);
+
+  await batch.commit();
 
   const referralId = await generateReferralId(user.id);
 
@@ -131,13 +149,23 @@ export async function updateUser(
   id: string,
   data: Partial<Omit<User, "id" | "createdAt" | "updatedAt">>
 ): Promise<void> {
-  await updateDoc(
-    doc(db, USERS_COLLECTION, id),
-    {
-      ...data,
-      updatedAt: serverTimestamp(),
-    }
-  );
+  // Private fields live in `userPrivate` and are never written here;
+  // use updateUserPrivate for email, phone, date of birth, and tokens.
+  const publicData = { ...data };
+  delete publicData.email;
+  delete publicData.phoneNumber;
+  delete publicData.dateOfBirth;
+  delete publicData.fcmToken;
+
+  if (Object.keys(publicData).length > 0) {
+    await updateDoc(
+      doc(db, USERS_COLLECTION, id),
+      {
+        ...publicData,
+        updatedAt: serverTimestamp(),
+      }
+    );
+  }
 
   // Update repository cache
   const cached = userCache.get(id);
@@ -145,12 +173,12 @@ export async function updateUser(
   if (cached) {
     userCache.set(id, {
       ...cached,
-      ...data,
+      ...publicData,
     });
   }
 
   // Update Zustand store
-  useUserStore.getState().updateUser(data);
+  useUserStore.getState().updateUser(publicData);
 }
 
 
@@ -392,8 +420,10 @@ export async function generateReferralId(
   while (true) {
     let referralId = "";
 
+    const bytes = getRandomBytes(8);
+
     for (let i = 0; i < 8; i++) {
-      referralId += chars[Math.floor(Math.random() * chars.length)];
+      referralId += chars[bytes[i] % chars.length];
     }
 
     const referralRef = doc(db, "referrals", referralId);

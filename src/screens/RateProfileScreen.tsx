@@ -174,10 +174,6 @@ export default function RateProfileScreen({
                         profileOwnerId,
                     );
 
-                console.log("Rating:", rating);
-                console.log("Profile ID:", profileOwnerId);
-                console.log("UID:", user.uid);
-
                 if (!mounted) return;
 
                 if (rating) {

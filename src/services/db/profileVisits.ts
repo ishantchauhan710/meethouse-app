@@ -65,6 +65,12 @@ export async function getProfileVisitsReceived(
         return [];
     }
 
+    const uid = getAuth().currentUser?.uid;
+
+    if (!uid || uid !== profileOwnerId) {
+        return [];
+    }
+
     const snapshot = await getDocs(
         query(
             collection(
@@ -89,6 +95,12 @@ export async function getProfileVisitsMade(
     visitorId: string,
 ): Promise<ProfileVisit[]> {
     if (!visitorId) {
+        return [];
+    }
+
+    const uid = getAuth().currentUser?.uid;
+
+    if (!uid || uid !== visitorId) {
         return [];
     }
 
@@ -168,6 +180,12 @@ export async function deleteProfileVisit(
     }
 
     if (visitorId === profileOwnerId) {
+        return;
+    }
+
+    const uid = getAuth().currentUser?.uid;
+
+    if (!uid || (uid !== visitorId && uid !== profileOwnerId)) {
         return;
     }
 

@@ -7,7 +7,7 @@ import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 import { useTheme } from "../providers/ThemeProvider";
 
-import { userRepository } from "../repository";
+import { userLocationRepository, userRepository } from "../repository";
 import { useUserStore } from "../store/user";
 import { verifyPremium } from "../util/premium";
 
@@ -97,6 +97,16 @@ export default function PrivacySettingsScreen() {
                       ghostMode: value,
                     },
                   );
+
+                  // Hide or reveal the stored location in discovery.
+                  // Best effort: if no location document exists yet,
+                  // the next location update writes the flag.
+                  try {
+                    await userLocationRepository
+                      .setUserLocationVisibility(user.id, !value);
+                  } catch {
+                    // The next location update writes the flag.
+                  }
                 }}
                 trackColor={{
                   false: "#D4D4D8",
