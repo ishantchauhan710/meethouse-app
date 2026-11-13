@@ -61,16 +61,19 @@ export async function createOrUpdateProfileRating(
         criteria10,
     ];
 
+    // Half-star steps are allowed: a value is valid when doubling it
+    // yields an integer (0, 0.5, 1, ... 5). The previous integer-only
+    // check rejected the half-star ratings from the rating screen.
     if (
         criteria.some(
             (value) =>
-                !Number.isInteger(value) ||
+                !Number.isInteger(value * 2) ||
                 value < 0 ||
                 value > 5,
         )
     ) {
         throw new Error(
-            "Each rating must be an integer between 1 and 5.",
+            "Each rating must be between 0 and 5, in half-star steps.",
         );
     }
 
