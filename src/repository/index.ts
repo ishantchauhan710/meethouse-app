@@ -9,4 +9,5 @@ export * as purchaseRepository from "./purchase";
 export * as rewardRepository from "./reward";
 export * as userRepository from "./user";
 export * as userLocationRepository from "./userLocation";
+export * as userPrivateRepository from "./userPrivate";
 
