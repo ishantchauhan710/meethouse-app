@@ -144,7 +144,7 @@ export function formatLastSeen(lastSeen?: number | null): string {
     return `${years} year${years > 1 ? "s" : ""} ago`;
 }
 
-export function isAtLeast18(dob: Date | FirebaseFirestore.Timestamp): boolean {
+export function isAtLeast18(dob: Date | Timestamp): boolean {
     const date = dob instanceof Date ? dob : dob.toDate();
     const today = new Date();
 
