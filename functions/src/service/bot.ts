@@ -7,6 +7,10 @@ import { USERS } from "../constants/users";
 import { auth, db } from "../firebase";
 import { User, UserLocation } from "../types/db";
 
+// Seeds demo users near the given location when too few real users
+// are nearby. Runs server-side only: bot accounts get random
+// per-account passwords, and their coordinates are rounded like
+// every other stored location.
 export async function handleBotCreation(
     latitude: number,
     longitude: number,
@@ -88,11 +92,11 @@ export async function handleBotCreation(
 
 
         // Generate random coordinates within radius and provided coords
-        const coords = getRandomCoordinates(latitude, longitude, radiusInM);
+        const randomCoordinates = getRandomCoordinates(latitude, longitude, radiusInM);
         // Discovery uses an approximate area only (~100 m): round the
         // stored coordinates to 3 decimals, like real user locations.
-        const botLatitude = Math.round(coords.latitude * 1000) / 1000;
-        const botLongitude = Math.round(coords.longitude * 1000) / 1000;
+        const botLatitude = Math.round(randomCoordinates.latitude * 1000) / 1000;
+        const botLongitude = Math.round(randomCoordinates.longitude * 1000) / 1000;
 
         const geohash = geohashForLocation([
             botLatitude,

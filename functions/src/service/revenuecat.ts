@@ -1,3 +1,6 @@
+// RevenueCat webhook endpoint. Grants and revokes premium from
+// verified purchase events only; the shared secret is checked on
+// every request, and redeliveries are idempotent.
 import { timingSafeEqual } from "node:crypto";
 
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
@@ -25,17 +28,24 @@ const GRANT_EVENTS = new Set([
 
 const REVOKE_EVENTS = new Set(["CANCELLATION", "EXPIRATION"]);
 
+// Constant-time secret comparison: a plain === would leak the
+// secret's prefix length through timing.
 function secretsMatch(provided: string, expected: string): boolean {
   if (!expected) {
     return false;
   }
 
-  const a = Buffer.from(provided);
-  const b = Buffer.from(expected);
+  const providedBuffer = Buffer.from(provided);
+  const expectedBuffer = Buffer.from(expected);
 
-  return a.length === b.length && timingSafeEqual(a, b);
+  return (
+    providedBuffer.length === expectedBuffer.length &&
+    timingSafeEqual(providedBuffer, expectedBuffer)
+  );
 }
 
+// Makes a store transaction id safe as a Firestore document id,
+// so a crafted id cannot escape the purchases collection.
 function sanitizeDocId(raw: string): string {
   return raw.replace(/[^A-Za-z0-9._-]/g, "_");
 }
@@ -53,23 +63,23 @@ export const revenueCatWebhook = onRequest(
     region: "asia-south2",
     secrets: [REVENUECAT_WEBHOOK_SECRET],
   },
-  async (req, res) => {
-    if (req.method !== "POST") {
-      res.status(405).send("Method not allowed.");
+  async (request, response) => {
+    if (request.method !== "POST") {
+      response.status(405).send("Method not allowed.");
       return;
     }
 
-    const authHeader = req.get("authorization") ?? "";
+    const authHeader = request.get("authorization") ?? "";
     const provided = authHeader.startsWith("Bearer ")
       ? authHeader.slice("Bearer ".length)
       : "";
 
     if (!secretsMatch(provided, REVENUECAT_WEBHOOK_SECRET.value())) {
-      res.status(401).send("Unauthorized.");
+      response.status(401).send("Unauthorized.");
       return;
     }
 
-    const event = req.body?.event;
+    const event = request.body?.event;
     const type = event?.type;
     const appUserId = event?.app_user_id;
 
@@ -78,25 +88,25 @@ export const revenueCatWebhook = onRequest(
       typeof appUserId !== "string" ||
       !appUserId
     ) {
-      res.status(400).send("Malformed event.");
+      response.status(400).send("Malformed event.");
       return;
     }
 
     if (!GRANT_EVENTS.has(type) && !REVOKE_EVENTS.has(type)) {
       console.log(`Ignoring RevenueCat event ${type}.`);
-      res.status(200).send({ received: true });
+      response.status(200).send({ received: true });
       return;
     }
 
     const userRef = db.collection("users").doc(appUserId);
-    const userSnap = await userRef.get();
+    const userSnapshot = await userRef.get();
 
-    if (!userSnap.exists) {
+    if (!userSnapshot.exists) {
       // Unknown app_user_id (for example an anonymous RevenueCat ID
       // from before logIn adoption). Acknowledge so RevenueCat does
       // not retry a payload that can never succeed.
       console.log(`RevenueCat event ${type} for unknown user.`);
-      res.status(200).send({ received: true });
+      response.status(200).send({ received: true });
       return;
     }
 
@@ -107,17 +117,17 @@ export const revenueCatWebhook = onRequest(
       const expirationAtMs = event.expiration_at_ms;
 
       if (typeof transactionId !== "string" || !transactionId) {
-        res.status(400).send("Missing store transaction id.");
+        response.status(400).send("Missing store transaction id.");
         return;
       }
 
       const purchaseRef = db
         .collection("purchases")
         .doc(`rc_${sanitizeDocId(transactionId)}`);
-      const purchaseSnap = await purchaseRef.get();
+      const purchaseSnapshot = await purchaseRef.get();
 
-      if (purchaseSnap.exists) {
-        res.status(200).send({ received: true, duplicate: true });
+      if (purchaseSnapshot.exists) {
+        response.status(200).send({ received: true, duplicate: true });
         return;
       }
 
@@ -151,7 +161,7 @@ export const revenueCatWebhook = onRequest(
       await batch.commit();
 
       console.log(`Premium granted for RevenueCat event ${type}.`);
-      res.status(200).send({ received: true });
+      response.status(200).send({ received: true });
       return;
     }
 
@@ -162,6 +172,6 @@ export const revenueCatWebhook = onRequest(
     });
 
     console.log(`Premium revoked for RevenueCat event ${type}.`);
-    res.status(200).send({ received: true });
+    response.status(200).send({ received: true });
   }
 );

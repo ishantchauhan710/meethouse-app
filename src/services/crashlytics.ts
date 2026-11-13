@@ -34,6 +34,8 @@ export const Crashlytics = {
         }
     },
 
+    // Turns collection on or off at runtime, driven by the
+    // user's consent choice in Settings (defaults to off).
     setCollectionEnabled: async (enabled: boolean) => {
         try {
             await setCrashlyticsCollectionEnabled(crashlytics, enabled);

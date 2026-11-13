@@ -103,6 +103,8 @@ export async function getUsersByIds(
   return users;
 }
 
+// Creates a user document, splitting private fields into the
+// owner-only `userPrivate` document in the same batch.
 export async function createUser(
   user: Omit<User, "uid" | "createdAt" | "updatedAt" | "referralId">
 ): Promise<User> {
@@ -145,6 +147,8 @@ export async function createUser(
 
   return newUser;
 }
+// Updates public profile fields only. Private fields are stripped
+// here and must go through updateUserPrivate instead.
 export async function updateUser(
   id: string,
   data: Partial<Omit<User, "id" | "createdAt" | "updatedAt">>
@@ -420,6 +424,8 @@ export async function generateReferralId(
   while (true) {
     let referralId = "";
 
+    // Cryptographically random bytes: referral codes must not be
+    // guessable the way Math.random-based codes would be.
     const bytes = getRandomBytes(8);
 
     for (let i = 0; i < 8; i++) {

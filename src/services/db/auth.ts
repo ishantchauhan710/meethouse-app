@@ -71,6 +71,16 @@ export async function confirmPhoneOtp(
   return result.user;
 }
 
+// Runs a cleanup step that must never block sign-out: any failure
+// is swallowed so logout always proceeds.
+async function tryBestEffort(task: () => Promise<unknown>): Promise<void> {
+  try {
+    await task();
+  } catch {
+    // Ignore: sign-out proceeds regardless.
+  }
+}
+
 export async function logout(): Promise<void> {
   const uid = getAuth().currentUser?.uid;
 
@@ -78,23 +88,9 @@ export async function logout(): Promise<void> {
     // Best effort: forget the push token before signing out, so the
     // next user of this device never receives the previous user's
     // notifications. Token cleanup must not block sign-out.
-    try {
-      await removeFcmToken(uid);
-    } catch {
-      // Ignore: sign-out proceeds regardless.
-    }
-
-    try {
-      await deleteToken(getMessaging());
-    } catch {
-      // Ignore: sign-out proceeds regardless.
-    }
-
-    try {
-      await Purchases.logOut();
-    } catch {
-      // RevenueCat sign-out is best effort.
-    }
+    await tryBestEffort(() => removeFcmToken(uid));
+    await tryBestEffort(() => deleteToken(getMessaging()));
+    await tryBestEffort(() => Purchases.logOut());
   }
 
   await GoogleSignin.signOut();

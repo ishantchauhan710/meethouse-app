@@ -1,5 +1,3 @@
-import { getApp } from "@react-native-firebase/app";
-import { getAuth } from "@react-native-firebase/auth";
 import {
     collection,
     getDocs,
@@ -9,15 +7,13 @@ import {
     Timestamp,
     where
 } from "@react-native-firebase/firestore";
-import {
-    getFunctions,
-    httpsCallable,
-} from "@react-native-firebase/functions";
+import { httpsCallable } from "@react-native-firebase/functions";
 
 import { Coupon, CouponType } from "../../types/db";
+import { requireOwner, requireSignedInUser } from "./authGuard";
+import { cloudFunctions } from "./functions";
 
 const db = getFirestore();
-const functions = getFunctions(getApp(), "asia-south2");
 
 export const COUPONS_COLLECTION = "coupons";
 export const COUPON_COST = 1500;
@@ -31,39 +27,36 @@ type ClaimRewardCouponResponse = {
     expiresAt: string;
 };
 
+// Claims a premium coupon by spending points. The balance check
+// and deduction run in the server callable, so points cannot be
+// spent twice or fabricated client-side.
 export async function createCoupon(
     userId: string,
     type: CouponType,
 ): Promise<Coupon> {
 
-    const currentUser = getAuth().currentUser;
-
-    if (!currentUser) {
-        throw new Error("User is not authenticated.");
-    }
-
-    if (currentUser.uid !== userId) {
-        throw new Error("Unauthorized.");
-    }
+    requireOwner(userId);
 
     const callable = httpsCallable<
         { type: CouponType },
         ClaimRewardCouponResponse
-    >(functions, "claimRewardCoupon");
+    >(cloudFunctions, "claimRewardCoupon");
 
     const result = await callable({ type });
-    const data = result.data;
+    const responseData = result.data;
 
     return {
-        id: data.id,
-        code: data.code,
-        type: data.type,
-        userId: data.userId,
-        status: data.status,
-        expiresAt: Timestamp.fromDate(new Date(data.expiresAt)),
+        id: responseData.id,
+        code: responseData.code,
+        type: responseData.type,
+        userId: responseData.userId,
+        status: responseData.status,
+        expiresAt: Timestamp.fromDate(new Date(responseData.expiresAt)),
     };
 }
 
+// Lists the caller's own coupons, newest first. An empty user id
+// returns an empty list instead of erroring.
 export async function getUserCoupons(
     userId: string,
 ): Promise<Coupon[]> {
@@ -71,15 +64,7 @@ export async function getUserCoupons(
         return [];
     }
 
-    const currentUser = getAuth().currentUser;
-
-    if (!currentUser) {
-        throw new Error("User is not authenticated.");
-    }
-
-    if (currentUser.uid !== userId) {
-        throw new Error("Unauthorized.");
-    }
+    requireOwner(userId);
 
     const couponsQuery = query(
         collection(db, COUPONS_COLLECTION),
@@ -94,14 +79,12 @@ export async function getUserCoupons(
     );
 }
 
+// Redeems a coupon for premium time. The server callable verifies
+// the coupon and grants premium; the client never writes it.
 export async function redeemCoupon(
     couponId: string,
 ): Promise<boolean> {
-    const currentUser = getAuth().currentUser;
-
-    if (!currentUser) {
-        throw new Error("User is not authenticated.");
-    }
+    requireSignedInUser();
 
     if (!couponId.trim()) {
         throw new Error("Coupon ID is required.");
@@ -110,7 +93,7 @@ export async function redeemCoupon(
     const callable = httpsCallable<
         { couponId: string },
         { success: boolean; premiumExpiresOn: string }
-    >(functions, "redeemCouponCallable");
+    >(cloudFunctions, "redeemCouponCallable");
 
     await callable({ couponId: couponId.trim() });
 

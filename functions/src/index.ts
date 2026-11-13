@@ -9,6 +9,7 @@ import { defineSecret } from "firebase-functions/params";
 import { db } from "./firebase";
 import { handleBotCreation } from "./service/bot";
 import { sendNotification } from "./service/notification";
+import { requireAuthenticatedUid } from "./service/requireAuth";
 import { Chat, Message, User } from "./types/db";
 
 import {
@@ -35,18 +36,18 @@ const AGORA_APP_CERTIFICATE =
 async function getUserFcmToken(
   uid: string
 ): Promise<string | undefined> {
-  const snap = await db
+  const snapshot = await db
     .collection("userPrivate")
     .doc(uid)
     .get();
 
-  if (!snap.exists) {
+  if (!snapshot.exists) {
     return undefined;
   }
 
-  const data = snap.data() as { fcmToken?: string };
+  const privateData = snapshot.data() as { fcmToken?: string };
 
-  return data.fcmToken;
+  return privateData.fcmToken;
 }
 
 export const onMessageCreated = onDocumentCreated(
@@ -435,22 +436,14 @@ export const onProfileViewed = onDocumentWritten(
   }
 );
 
-export const ensureNearbyUsers = onCall({
-  region: "asia-south2",
-}, async (request) => {
-  if (!request.auth) {
-    throw new HttpsError(
-      "unauthenticated",
-      "Authentication required."
-    );
-  }
-
-  const {
-    latitude,
-    longitude,
-    radiusInM,
-  } = request.data ?? {};
-
+// Rejects seed requests whose coordinates or radius are out of range.
+// The handler trusts nothing from the client: invalid values are a
+// client bug or a probing attempt, never a seeding run.
+function validateSeedCoordinates(
+  latitude: unknown,
+  longitude: unknown,
+  radiusInM: unknown
+): void {
   if (
     typeof latitude !== "number" ||
     !Number.isFinite(latitude) ||
@@ -486,33 +479,52 @@ export const ensureNearbyUsers = onCall({
       "radiusInM must be greater than 0 and at most 25000."
     );
   }
+}
 
-  // At most one seeding run per user per 10 minutes. A cooldown hit
-  // returns success without seeding: the client fire-and-forgets
-  // this call, so throwing here would be an unhandled rejection.
-  const cooldownRef = db
-    .collection("botSeedCooldown")
-    .doc(request.auth.uid);
+// At most one seeding run per user per 10 minutes, enforced atomically
+// in a transaction so parallel calls cannot both slip through. A
+// cooldown hit returns false: the caller returns success without
+// seeding, because the client fire-and-forgets this call and a thrown
+// error would be an unhandled rejection.
+async function allowBotSeeding(uid: string): Promise<boolean> {
+  const cooldownRef = db.collection("botSeedCooldown").doc(uid);
 
-  const allowed = await db.runTransaction(
-    async (transaction) => {
-      const snap = await transaction.get(cooldownRef);
-      const lastSeedAt = snap.exists
-        ? snap.data()?.lastSeedAt
-        : undefined;
+  return db.runTransaction(async (transaction) => {
+    const cooldownSnapshot = await transaction.get(cooldownRef);
+    const lastSeedAt = cooldownSnapshot.exists
+      ? cooldownSnapshot.data()?.lastSeedAt
+      : undefined;
 
-      if (
-        typeof lastSeedAt === "number" &&
-        Date.now() - lastSeedAt < 10 * 60 * 1000
-      ) {
-        return false;
-      }
-
-      transaction.set(cooldownRef, { lastSeedAt: Date.now() });
-
-      return true;
+    if (
+      typeof lastSeedAt === "number" &&
+      Date.now() - lastSeedAt < 10 * 60 * 1000
+    ) {
+      return false;
     }
-  );
+
+    transaction.set(cooldownRef, { lastSeedAt: Date.now() });
+
+    return true;
+  });
+}
+
+// Seeds demo users near a signed-in caller, rate-limited to one run
+// per user per 10 minutes. Unauthenticated calls are rejected before
+// any work, and invalid coordinates never reach the seeder.
+export const ensureNearbyUsers = onCall({
+  region: "asia-south2",
+}, async (request) => {
+  const callerUid = requireAuthenticatedUid(request);
+
+  const {
+    latitude,
+    longitude,
+    radiusInM,
+  } = request.data ?? {};
+
+  validateSeedCoordinates(latitude, longitude, radiusInM);
+
+  const allowed = await allowBotSeeding(callerUid);
 
   if (!allowed) {
     return {
@@ -530,6 +542,65 @@ export const ensureNearbyUsers = onCall({
   };
 });
 
+// Throws unless the caller is a member of the chat that names the
+// channel, and neither member has blocked the other. A missing chat
+// and a non-member get the same denial so callers cannot probe for
+// chat existence.
+async function assertCallMembership(
+  callerUid: string,
+  channelName: string
+): Promise<void> {
+  const chatSnapshot = await db
+    .collection("chats")
+    .doc(channelName)
+    .get();
+
+  if (!chatSnapshot.exists) {
+    throw new HttpsError(
+      "permission-denied",
+      "You are not a member of this call."
+    );
+  }
+
+  const chat = chatSnapshot.data() as Chat;
+
+  if (!chat.members.includes(callerUid)) {
+    throw new HttpsError(
+      "permission-denied",
+      "You are not a member of this call."
+    );
+  }
+
+  const otherUids = chat.members.filter(
+    (uid) => uid !== callerUid
+  );
+
+  const memberSnapshots = await Promise.all(
+    [callerUid, ...otherUids].map((uid) =>
+      db.collection("users").doc(uid).get()
+    )
+  );
+
+  const callerProfile = memberSnapshots[0].data() as User | undefined;
+  const callerBlocked = callerProfile?.blockedUserIds ?? [];
+
+  for (let i = 1; i < memberSnapshots.length; i++) {
+    const otherMember = memberSnapshots[i].data() as User | undefined;
+
+    if (
+      callerBlocked.includes(otherUids[i - 1]) ||
+      (otherMember?.blockedUserIds ?? []).includes(callerUid)
+    ) {
+      throw new HttpsError(
+        "permission-denied",
+        "You are not a member of this call."
+      );
+    }
+  }
+}
+
+// Issues an Agora call token only to a verified member of the chat
+// that names the channel, while neither member has blocked the other.
 export const getAgoraToken = onCall(
   {
     region: "asia-south2",
@@ -539,14 +610,7 @@ export const getAgoraToken = onCall(
     ],
   },
   async (request) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "Authentication required"
-      );
-    }
-
-    const callerUid = request.auth.uid;
+    const callerUid = requireAuthenticatedUid(request, "Authentication required");
 
     const channelName =
       request.data?.channelName;
@@ -561,57 +625,7 @@ export const getAgoraToken = onCall(
       );
     }
 
-    // Tokens are only issued to members of the chat that names the
-    // channel, and only while neither member has blocked the other.
-    // A missing chat and a non-member get the same denial so callers
-    // cannot probe for chat existence.
-    const chatSnap = await db
-      .collection("chats")
-      .doc(channelName)
-      .get();
-
-    if (!chatSnap.exists) {
-      throw new HttpsError(
-        "permission-denied",
-        "You are not a member of this call."
-      );
-    }
-
-    const chat = chatSnap.data() as Chat;
-
-    if (!chat.members.includes(callerUid)) {
-      throw new HttpsError(
-        "permission-denied",
-        "You are not a member of this call."
-      );
-    }
-
-    const otherUids = chat.members.filter(
-      (uid) => uid !== callerUid
-    );
-
-    const memberSnaps = await Promise.all(
-      [callerUid, ...otherUids].map((uid) =>
-        db.collection("users").doc(uid).get()
-      )
-    );
-
-    const callerDoc = memberSnaps[0].data() as User | undefined;
-    const callerBlocked = callerDoc?.blockedUserIds ?? [];
-
-    for (let i = 1; i < memberSnaps.length; i++) {
-      const other = memberSnaps[i].data() as User | undefined;
-
-      if (
-        callerBlocked.includes(otherUids[i - 1]) ||
-        (other?.blockedUserIds ?? []).includes(callerUid)
-      ) {
-        throw new HttpsError(
-          "permission-denied",
-          "You are not a member of this call."
-        );
-      }
-    }
+    await assertCallMembership(callerUid, channelName);
 
     // ------------------------------------------
     // Agora credentials

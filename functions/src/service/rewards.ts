@@ -1,7 +1,11 @@
+// Reward, coupon, and referral callables. Points balances, coupon
+// issuance, and premium grants all run here, in transactions, so
+// clients cannot fabricate points, coupons, or premium status.
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 
 import { db } from "../firebase";
+import { requireAuthenticatedUid } from "./requireAuth";
 import { Coupon, User } from "../types/db";
 
 const COUPON_COST = 1500;
@@ -20,14 +24,7 @@ export const claimRewardCoupon = onCall(
     region: "asia-south2",
   },
   async (request) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "Authentication required."
-      );
-    }
-
-    const uid = request.auth.uid;
+    const uid = requireAuthenticatedUid(request);
     const { type } = request.data ?? {};
 
     if (type !== "reward" && type !== "custom") {
@@ -45,16 +42,16 @@ export const claimRewardCoupon = onCall(
     );
 
     await db.runTransaction(async (transaction) => {
-      const userSnap = await transaction.get(userRef);
+      const userSnapshot = await transaction.get(userRef);
 
-      if (!userSnap.exists) {
+      if (!userSnapshot.exists) {
         throw new HttpsError(
           "not-found",
           "User profile not found."
         );
       }
 
-      const rewardCount = (userSnap.data() as User).rewardCount ?? 0;
+      const rewardCount = (userSnapshot.data() as User).rewardCount ?? 0;
 
       if (rewardCount < COUPON_COST) {
         throw new HttpsError(
@@ -99,14 +96,7 @@ export const redeemCouponCallable = onCall(
     region: "asia-south2",
   },
   async (request) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "Authentication required."
-      );
-    }
-
-    const uid = request.auth.uid;
+    const uid = requireAuthenticatedUid(request);
     const couponId = request.data?.couponId;
 
     if (typeof couponId !== "string" || !couponId.trim()) {
@@ -126,13 +116,13 @@ export const redeemCouponCallable = onCall(
     );
 
     await db.runTransaction(async (transaction) => {
-      const couponSnap = await transaction.get(couponRef);
+      const couponSnapshot = await transaction.get(couponRef);
 
-      if (!couponSnap.exists) {
+      if (!couponSnapshot.exists) {
         throw new HttpsError("not-found", "Coupon not found.");
       }
 
-      const coupon = couponSnap.data() as Coupon;
+      const coupon = couponSnapshot.data() as Coupon;
 
       if (coupon.userId !== uid) {
         throw new HttpsError(
@@ -155,16 +145,16 @@ export const redeemCouponCallable = onCall(
         );
       }
 
-      const userSnap = await transaction.get(userRef);
+      const userSnapshot = await transaction.get(userRef);
 
-      if (!userSnap.exists) {
+      if (!userSnapshot.exists) {
         throw new HttpsError(
           "not-found",
           "User profile not found."
         );
       }
 
-      if ((userSnap.data() as User).hasPremium === true) {
+      if ((userSnapshot.data() as User).hasPremium === true) {
         throw new HttpsError(
           "failed-precondition",
           "Premium is already active."
@@ -202,14 +192,7 @@ export const grantReferralReward = onCall(
     region: "asia-south2",
   },
   async (request) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "Authentication required."
-      );
-    }
-
-    const uid = request.auth.uid;
+    const uid = requireAuthenticatedUid(request);
     const referralId = request.data?.referralId;
 
     if (typeof referralId !== "string" || !referralId) {
@@ -219,19 +202,19 @@ export const grantReferralReward = onCall(
       );
     }
 
-    const usersSnap = await db
+    const usersSnapshot = await db
       .collection("users")
       .where("referralId", "==", referralId)
       .limit(1)
       .get();
 
-    if (usersSnap.empty) {
+    if (usersSnapshot.empty) {
       return { rewards: null };
     }
 
-    const referrerDoc = usersSnap.docs[0];
+    const referrerDocument = usersSnapshot.docs[0];
 
-    if (referrerDoc.id === uid) {
+    if (referrerDocument.id === uid) {
       return { rewards: null };
     }
 
@@ -239,26 +222,26 @@ export const grantReferralReward = onCall(
     const loggedInRewardRef = db.collection("rewards").doc();
     const referredRewardRef = db.collection("rewards").doc();
     const loggedInUserRef = db.collection("users").doc(uid);
-    const referrerRef = db.collection("users").doc(referrerDoc.id);
+    const referrerRef = db.collection("users").doc(referrerDocument.id);
     const createdAt = new Date().toISOString();
 
     const granted = await db.runTransaction(async (transaction) => {
-      const markerSnap = await transaction.get(markerRef);
+      const markerSnapshot = await transaction.get(markerRef);
 
-      if (markerSnap.exists) {
+      if (markerSnapshot.exists) {
         return false;
       }
 
-      const loggedInSnap = await transaction.get(loggedInUserRef);
-      const referrerSnap = await transaction.get(referrerRef);
+      const loggedInSnapshot = await transaction.get(loggedInUserRef);
+      const referrerSnapshot = await transaction.get(referrerRef);
 
-      if (!loggedInSnap.exists || !referrerSnap.exists) {
+      if (!loggedInSnapshot.exists || !referrerSnapshot.exists) {
         return false;
       }
 
       transaction.set(markerRef, {
         referralId,
-        referrerId: referrerDoc.id,
+        referrerId: referrerDocument.id,
         createdAt: FieldValue.serverTimestamp(),
       });
 
@@ -274,7 +257,7 @@ export const grantReferralReward = onCall(
 
       transaction.set(referredRewardRef, {
         id: referredRewardRef.id,
-        userId: referrerDoc.id,
+        userId: referrerDocument.id,
         type: "referral",
         title: "Welcome Referral Reward",
         description: "You earned points for joining through a referral.",
@@ -299,7 +282,7 @@ export const grantReferralReward = onCall(
       return { rewards: null };
     }
 
-    const shared = {
+    const sharedRewardFields = {
       type: "referral",
       points: REFERRAL_POINTS,
       createdAt,
@@ -312,14 +295,14 @@ export const grantReferralReward = onCall(
           userId: uid,
           title: "Referral Reward",
           description: "You earned points for referring a user.",
-          ...shared,
+          ...sharedRewardFields,
         },
         {
           id: referredRewardRef.id,
-          userId: referrerDoc.id,
+          userId: referrerDocument.id,
           title: "Welcome Referral Reward",
           description: "You earned points for joining through a referral.",
-          ...shared,
+          ...sharedRewardFields,
         },
       ],
     };
@@ -336,14 +319,7 @@ export const claimDailyReward = onCall(
     region: "asia-south2",
   },
   async (request) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "Authentication required."
-      );
-    }
-
-    const uid = request.auth.uid;
+    const uid = requireAuthenticatedUid(request);
     const { type, title, description } = request.data ?? {};
 
     if (type !== "daily_login") {
@@ -366,9 +342,9 @@ export const claimDailyReward = onCall(
     const createdAt = new Date();
 
     await db.runTransaction(async (transaction) => {
-      const userSnap = await transaction.get(userRef);
+      const userSnapshot = await transaction.get(userRef);
 
-      if (!userSnap.exists) {
+      if (!userSnapshot.exists) {
         throw new HttpsError(
           "not-found",
           "User profile not found."
@@ -376,7 +352,7 @@ export const claimDailyReward = onCall(
       }
 
       const lastClaimed =
-        (userSnap.data() as User).lastRewardClaimedOn?.toDate?.() ??
+        (userSnapshot.data() as User).lastRewardClaimedOn?.toDate?.() ??
         null;
 
       if (lastClaimed && isSameUtcDay(lastClaimed, createdAt)) {
@@ -415,10 +391,13 @@ export const claimDailyReward = onCall(
   }
 );
 
-function isSameUtcDay(a: Date, b: Date): boolean {
+// True when two timestamps fall on the same UTC calendar day.
+// Daily rewards reset on UTC days, not device-local days, so a
+// timezone change cannot earn an extra claim.
+function isSameUtcDay(firstDate: Date, secondDate: Date): boolean {
   return (
-    a.getUTCFullYear() === b.getUTCFullYear() &&
-    a.getUTCMonth() === b.getUTCMonth() &&
-    a.getUTCDate() === b.getUTCDate()
+    firstDate.getUTCFullYear() === secondDate.getUTCFullYear() &&
+    firstDate.getUTCMonth() === secondDate.getUTCMonth() &&
+    firstDate.getUTCDate() === secondDate.getUTCDate()
   );
 }

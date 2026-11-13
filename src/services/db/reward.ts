@@ -1,4 +1,3 @@
-import { getApp } from "@react-native-firebase/app";
 import { getAuth } from "@react-native-firebase/auth";
 import {
     collection,
@@ -9,15 +8,13 @@ import {
     Timestamp,
     where,
 } from "@react-native-firebase/firestore";
-import {
-    getFunctions,
-    httpsCallable,
-} from "@react-native-firebase/functions";
+import { httpsCallable } from "@react-native-firebase/functions";
 
 import { Reward, RewardType } from "../../types/db";
+import { requireOwner } from "./authGuard";
+import { cloudFunctions } from "./functions";
 
 const db = getFirestore();
-const functions = getFunctions(getApp(), "asia-south2");
 
 export const REWARDS_COLLECTION = "rewards";
 
@@ -31,39 +28,37 @@ type RewardResponse = {
     createdAt: string;
 };
 
-function toReward(data: RewardResponse): Reward {
+// Converts the callable's JSON reward (ISO date string) into a
+// Reward with a Firestore Timestamp.
+function toReward(response: RewardResponse): Reward {
     return {
-        ...data,
-        createdAt: Timestamp.fromDate(new Date(data.createdAt)),
+        ...response,
+        createdAt: Timestamp.fromDate(new Date(response.createdAt)),
     };
 }
 
+// Claims a daily reward. The once-per-day check and point grant
+// run in the server callable, so rewards cannot be farmed.
 export async function createReward(
     userId: string,
     type: RewardType,
     title: string,
     description: string,
 ): Promise<Reward> {
-    const currentUser = getAuth().currentUser;
-
-    if (!currentUser) {
-        throw new Error("User is not authenticated.");
-    }
-
-    if (currentUser.uid !== userId) {
-        throw new Error("Unauthorized.");
-    }
+    requireOwner(userId);
 
     const callable = httpsCallable<
         { type: RewardType; title: string; description: string },
         RewardResponse
-    >(functions, "claimDailyReward");
+    >(cloudFunctions, "claimDailyReward");
 
     const result = await callable({ type, title, description });
 
     return toReward(result.data);
 }
 
+// Lists the caller's own rewards, newest first. An empty user id
+// returns an empty list instead of erroring.
 export async function getRewards(
     userId: string,
 ): Promise<Reward[]> {
@@ -71,15 +66,7 @@ export async function getRewards(
         return [];
     }
 
-    const currentUser = getAuth().currentUser;
-
-    if (!currentUser) {
-        throw new Error("User is not authenticated.");
-    }
-
-    if (currentUser.uid !== userId) {
-        throw new Error("Unauthorized.");
-    }
+    requireOwner(userId);
 
     const rewardsQuery = query(
         collection(db, REWARDS_COLLECTION),
@@ -107,6 +94,8 @@ export function getRewardPoints(type: RewardType): number {
     }
 }
 
+// Grants referral rewards for a referral code. Returns null when
+// there is no code, no signed-in user, or no reward to grant.
 export async function giveReferralPoints(
     referralId: string,
 ): Promise<Reward[] | null> {
@@ -118,7 +107,7 @@ export async function giveReferralPoints(
     const callable = httpsCallable<
         { referralId: string },
         { rewards: RewardResponse[] | null }
-    >(functions, "grantReferralReward");
+    >(cloudFunctions, "grantReferralReward");
 
     const result = await callable({ referralId });
 

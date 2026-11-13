@@ -1,7 +1,10 @@
+// Chat-request callable. The block check and daily-limit check run
+// here, server-side, so a client cannot bypass them.
 import { FieldValue, Timestamp } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 
 import { db } from "../firebase";
+import { requireAuthenticatedUid } from "./requireAuth";
 import { User } from "../types/db";
 
 const MAX_MESSAGE_LENGTH = 2000;
@@ -17,14 +20,7 @@ export const sendChatRequest = onCall(
     region: "asia-south2",
   },
   async (request) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "Authentication required."
-      );
-    }
-
-    const senderId = request.auth.uid;
+    const senderId = requireAuthenticatedUid(request);
     const { receiverId, message } = request.data ?? {};
 
     if (typeof receiverId !== "string" || !receiverId) {
@@ -65,20 +61,20 @@ export const sendChatRequest = onCall(
     const createdAt = new Date();
 
     await db.runTransaction(async (transaction) => {
-      const userSnap = await transaction.get(userRef);
+      const userSnapshot = await transaction.get(userRef);
 
-      if (!userSnap.exists) {
+      if (!userSnapshot.exists) {
         throw new HttpsError("not-found", "User not found.");
       }
 
-      const receiverSnap = await transaction.get(receiverRef);
+      const receiverSnapshot = await transaction.get(receiverRef);
 
-      if (!receiverSnap.exists) {
+      if (!receiverSnapshot.exists) {
         throw new HttpsError("not-found", "User not found.");
       }
 
-      const user = userSnap.data() as User;
-      const receiver = receiverSnap.data() as User;
+      const user = userSnapshot.data() as User;
+      const receiver = receiverSnapshot.data() as User;
 
       if (
         (user.blockedUserIds ?? []).includes(receiverId) ||

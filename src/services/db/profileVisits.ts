@@ -13,6 +13,7 @@ import {
 
 import { getAuth } from "@react-native-firebase/auth";
 import { ProfileVisit } from "../../types/db";
+import { isCurrentUser } from "./authGuard";
 
 const db = getFirestore();
 
@@ -65,9 +66,8 @@ export async function getProfileVisitsReceived(
         return [];
     }
 
-    const uid = getAuth().currentUser?.uid;
-
-    if (!uid || uid !== profileOwnerId) {
+    // Only the profile owner may see who visited them.
+    if (!isCurrentUser(profileOwnerId)) {
         return [];
     }
 
@@ -98,9 +98,8 @@ export async function getProfileVisitsMade(
         return [];
     }
 
-    const uid = getAuth().currentUser?.uid;
-
-    if (!uid || uid !== visitorId) {
+    // Only the visitor may see the profiles they visited.
+    if (!isCurrentUser(visitorId)) {
         return [];
     }
 
@@ -183,9 +182,8 @@ export async function deleteProfileVisit(
         return;
     }
 
-    const uid = getAuth().currentUser?.uid;
-
-    if (!uid || (uid !== visitorId && uid !== profileOwnerId)) {
+    // Only the visitor or the profile owner may delete the visit.
+    if (!isCurrentUser(visitorId) && !isCurrentUser(profileOwnerId)) {
         return;
     }
 

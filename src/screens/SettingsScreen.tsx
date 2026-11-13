@@ -181,6 +181,7 @@ function SettingsSection({
 export default function SettingsScreen() {
     const theme = useTheme();
 
+    // Analytics + crash-report consent, off until the user opts in.
     const [analyticsConsent, setAnalyticsConsentState] = useState(false);
 
     useEffect(() => {

@@ -14,6 +14,19 @@ interface UserMarkerProps {
     distance?: string;
 }
 
+// First letters of the first two name words, for the local avatar
+// fallback. Initials render on-device so display names are never
+// sent to an external avatar service.
+function getInitials(displayName: string): string {
+    return displayName
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((namePart) => namePart[0])
+        .join("")
+        .toUpperCase();
+}
+
 
 export default function UserMarker({
     userLocation,
@@ -27,13 +40,7 @@ export default function UserMarker({
 
     const profilePictureUrl = userLocation.user?.profilePictureUrl;
 
-    const initials = displayName
-        .split(" ")
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((part) => part[0])
-        .join("")
-        .toUpperCase();
+    const initials = getInitials(displayName);
 
     const handlePress = () => {
         onItemSelected(userLocation);
@@ -49,6 +56,8 @@ export default function UserMarker({
             onPress={handlePress}
         >
             <View className="items-center pb-8">
+                {/* No photo: render initials locally instead of
+                    fetching an avatar from an external service. */}
                 {profilePictureUrl ? (
                     <AppImage
                         source={profilePictureUrl}

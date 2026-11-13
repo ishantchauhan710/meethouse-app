@@ -36,6 +36,25 @@ const PRIVATE_FIELDS = [
 const PAGE_SIZE = 500;
 const BATCH_USERS = 200;
 
+// Pulls the private fields out of a user document, dropping any that
+// are absent. Keeps the which-fields-are-private knowledge in one
+// place, next to PRIVATE_FIELDS, so main() only moves data.
+function extractPrivateFields(
+  userData: Record<string, unknown>
+): Record<string, unknown> {
+  const privateData: Record<string, unknown> = {};
+
+  for (const field of PRIVATE_FIELDS) {
+    if (userData[field] !== undefined) {
+      privateData[field] = userData[field];
+    }
+  }
+
+  return privateData;
+}
+
+// Walks every user document in pages, copying private fields into
+// `userPrivate/{uid}` and deleting them from the user document.
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
 
@@ -67,20 +86,14 @@ async function main(): Promise<void> {
     }
 
     for (let i = 0; i < snapshot.docs.length; i += BATCH_USERS) {
-      const page = snapshot.docs.slice(i, i + BATCH_USERS);
+      const batchDocs = snapshot.docs.slice(i, i + BATCH_USERS);
       const batch = db.batch();
       let batchWrites = 0;
 
-      for (const docSnap of page) {
+      for (const userDocument of batchDocs) {
         scanned += 1;
-        const data = docSnap.data();
-        const privateData: Record<string, unknown> = {};
-
-        for (const field of PRIVATE_FIELDS) {
-          if (data[field] !== undefined) {
-            privateData[field] = data[field];
-          }
-        }
+        const userData = userDocument.data();
+        const privateData = extractPrivateFields(userData);
 
         if (Object.keys(privateData).length === 0) {
           skipped += 1;
@@ -94,7 +107,7 @@ async function main(): Promise<void> {
         }
 
         batch.set(
-          db.collection("userPrivate").doc(docSnap.id),
+          db.collection("userPrivate").doc(userDocument.id),
           {
             ...privateData,
             updatedAt: FieldValue.serverTimestamp(),
@@ -106,7 +119,7 @@ async function main(): Promise<void> {
         for (const field of Object.keys(privateData)) {
           deletions[field] = FieldValue.delete();
         }
-        batch.update(docSnap.ref, deletions);
+        batch.update(userDocument.ref, deletions);
         batchWrites += 1;
       }
 

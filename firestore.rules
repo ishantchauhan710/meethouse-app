@@ -1,11 +1,17 @@
+// Firestore security rules. Default-deny: every collection below
+// states exactly who may read and write it, and clients can never
+// write server-owned fields (premium, points, ratings, limits) or
+// private profile fields.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // True when the request carries a verified Firebase Auth user.
     function isSignedIn() {
       return request.auth != null;
     }
 
+    // True when the signed-in user is the owner of `userId`'s data.
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
@@ -75,6 +81,8 @@ service cloud.firestore {
       allow delete: if isOwner(userId);
     }
 
+    // Chats: members only, exactly two members. Updates touch only
+    // the last-message, unread-count, and typing fields.
     match /chats/{chatId} {
       allow read: if isSignedIn()
         && request.auth.uid in resource.data.members;
@@ -138,6 +146,9 @@ service cloud.firestore {
       }
     }
 
+    // Chat requests: only the sender and receiver may read them.
+    // The receiver accepts or declines, the sender cancels, and a
+    // request can only change while it is still pending.
     match /chat_requests/{requestId} {
       allow read: if isSignedIn()
         && (request.auth.uid == resource.data.senderId
@@ -204,6 +215,8 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Profile visits: only the visitor and the profile owner may
+    // read or delete them, and a visit records the caller as visitor.
     match /profileVisits/{visitId} {
       allow read: if isSignedIn()
         && (request.auth.uid == resource.data.visitorId

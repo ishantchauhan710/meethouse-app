@@ -112,6 +112,7 @@ export default function RootLayout() {
 
   useEffect(() => {
     initializeServices();
+    // Apply the stored analytics consent choice (off by default).
     void applyStoredAnalyticsConsent();
   }, []);
 

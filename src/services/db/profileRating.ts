@@ -1,19 +1,15 @@
-import { getApp } from "@react-native-firebase/app";
-import { getAuth } from "@react-native-firebase/auth";
 import {
     doc,
     getDoc,
     getFirestore,
 } from "@react-native-firebase/firestore";
-import {
-    getFunctions,
-    httpsCallable,
-} from "@react-native-firebase/functions";
+import { httpsCallable } from "@react-native-firebase/functions";
 
 import { ProfileRating } from "../../types/db";
+import { requireSignedInUser } from "./authGuard";
+import { cloudFunctions } from "./functions";
 
 const db = getFirestore();
-const functions = getFunctions(getApp(), "asia-south2");
 
 export const PROFILE_RATINGS_COLLECTION = "profileRatings";
 
@@ -24,6 +20,10 @@ function getProfileRatingId(
     return `${givenTo}_${givenBy}`;
 }
 
+// Submits a profile rating. The client pre-checks the half-star
+// steps (mirroring the server validation) and the server callable
+// writes the rating and recomputes the aggregates, so clients
+// cannot inflate scores. Rating yourself returns false.
 export async function createOrUpdateProfileRating(
     givenTo: string,
     criteria1: number,
@@ -37,11 +37,7 @@ export async function createOrUpdateProfileRating(
     criteria9: number,
     criteria10: number,
 ): Promise<boolean> {
-    const givenBy = getAuth().currentUser?.uid;
-
-    if (!givenBy) {
-        throw new Error("User is not authenticated.");
-    }
+    const givenBy = requireSignedInUser().uid;
 
     if (!givenTo) {
         throw new Error("Profile owner ID is required.");
@@ -81,7 +77,7 @@ export async function createOrUpdateProfileRating(
     const callable = httpsCallable<
         { givenTo: string; criteria: number[] },
         { success: boolean }
-    >(functions, "submitProfileRating");
+    >(cloudFunctions, "submitProfileRating");
 
     await callable({ givenTo, criteria });
 

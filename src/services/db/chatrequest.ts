@@ -1,4 +1,3 @@
-import { getApp } from "@react-native-firebase/app";
 import { getAuth } from "@react-native-firebase/auth";
 import {
     collection,
@@ -14,23 +13,23 @@ import {
     updateDoc,
     where
 } from "@react-native-firebase/firestore";
-import {
-    getFunctions,
-    httpsCallable,
-} from "@react-native-firebase/functions";
+import { httpsCallable } from "@react-native-firebase/functions";
 
 import { userRepository } from "@/src/repository";
 import { useUserStore } from "@/src/store/user";
 import { verifyPremium } from "@/src/util/premium";
 import { ChatRequest, ChatRequestStatus } from "../../types/db";
 import { CHATS_COLLECTION, getChatId } from "./chat";
+import { cloudFunctions } from "./functions";
 import { MESSAGES_SUBCOLLECTION } from "./message";
 
 const db = getFirestore();
-const functions = getFunctions(getApp(), "asia-south2");
 
 export const CHAT_REQUESTS_COLLECTION = "chat_requests";
 
+// Sends a chat request through the server callable, which runs
+// the block check and the daily-limit check. Local limits update
+// only after the server confirms success.
 export async function createChatRequest(
     receiverId: string,
     message: string
@@ -63,7 +62,7 @@ export async function createChatRequest(
                 resetLimitsOn: string;
             };
         }
-    >(functions, "sendChatRequest");
+    >(cloudFunctions, "sendChatRequest");
 
     try {
         const result = await callable({ receiverId, message });
@@ -91,13 +90,13 @@ export async function createChatRequest(
         // Hitting the daily limit sends the user to Premium, but the
         // error still propagates so the caller never treats the
         // request as sent.
-        const code = (error as { code?: unknown })?.code;
-        const messageText = error instanceof Error ? error.message : "";
+        const errorCode = (error as { code?: unknown })?.code;
+        const errorMessage = error instanceof Error ? error.message : "";
 
         if (
-            (typeof code === "string" &&
-                code.includes("resource-exhausted")) ||
-            messageText.includes("DAILY_LIMIT_REACHED")
+            (typeof errorCode === "string" &&
+                errorCode.includes("resource-exhausted")) ||
+            errorMessage.includes("DAILY_LIMIT_REACHED")
         ) {
             verifyPremium();
         }
@@ -274,6 +273,8 @@ export async function acceptChatRequest(
             );
         }
 
+        // Only the receiver may accept, checked inside the
+        // transaction so the request cannot change underneath.
         const uid = getAuth().currentUser?.uid;
 
         if (!uid || requestData.receiverId !== uid) {

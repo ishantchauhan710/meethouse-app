@@ -35,8 +35,13 @@ import { UserLocation } from "../../types/db";
 
 const db = getFirestore();
 
+// Discovery locations. Stored coordinates are rounded to ~100 m
+// and ghost-mode users carry visible == false, so exact live
+// positions are never stored or returned to other users.
 const USER_LOCATIONS_COLLECTION = "user_locations";
 
+// Stores the caller's approximate location for discovery, with
+// the visibility flag from the caller's ghost-mode setting.
 export async function updateUserLocation(
   userId: string,
   location: LocationData,
@@ -68,6 +73,8 @@ export async function updateUserLocation(
   );
 }
 
+// Flips the discovery visibility flag without touching the
+// stored coordinates. Used by the ghost-mode toggle.
 export async function setUserLocationVisibility(
   userId: string,
   visible: boolean

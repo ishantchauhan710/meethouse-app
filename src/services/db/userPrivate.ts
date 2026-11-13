@@ -1,4 +1,6 @@
-import { getAuth } from "@react-native-firebase/auth";
+// Private profile fields (email, phone, date of birth, FCM token).
+// They live in `userPrivate/{uid}`, readable and writable only by
+// the owner, and must never be written to the public user document.
 import {
     deleteField,
     doc,
@@ -9,24 +11,18 @@ import {
 } from "@react-native-firebase/firestore";
 
 import { UserPrivate } from "../../types/db";
+import { isCurrentUser, requireOwner } from "./authGuard";
 
 const db = getFirestore();
 
 export const USER_PRIVATE_COLLECTION = "userPrivate";
 
-/**
- * Private profile fields live in `userPrivate/{uid}`, readable and
- * writable only by the owner. They must never be written to the public
- * user document.
- */
+// Reads the caller's own private fields. Returns null when no
+// private document exists yet.
 export async function getUserPrivate(
     userId: string,
 ): Promise<UserPrivate | null> {
-    const uid = getAuth().currentUser?.uid;
-
-    if (!uid || uid !== userId) {
-        throw new Error("Unauthorized.");
-    }
+    requireOwner(userId);
 
     const snapshot = await getDoc(
         doc(db, USER_PRIVATE_COLLECTION, userId),
@@ -39,15 +35,12 @@ export async function getUserPrivate(
     return snapshot.data() as UserPrivate;
 }
 
+// Merges private fields into the caller's own private document.
 export async function updateUserPrivate(
     userId: string,
     data: Partial<UserPrivate>,
 ): Promise<void> {
-    const uid = getAuth().currentUser?.uid;
-
-    if (!uid || uid !== userId) {
-        throw new Error("Unauthorized.");
-    }
+    requireOwner(userId);
 
     await setDoc(
         doc(db, USER_PRIVATE_COLLECTION, userId),
@@ -59,12 +52,13 @@ export async function updateUserPrivate(
     );
 }
 
+// Deletes the stored push token on sign-out. Silently does
+// nothing when the caller does not own the document, so sign-out
+// cleanup can never throw.
 export async function removeFcmToken(
     userId: string,
 ): Promise<void> {
-    const uid = getAuth().currentUser?.uid;
-
-    if (!uid || uid !== userId) {
+    if (!isCurrentUser(userId)) {
         return;
     }
 

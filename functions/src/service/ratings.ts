@@ -1,7 +1,10 @@
+// Profile-rating callable. Aggregates are recomputed here, in a
+// transaction, so clients cannot inflate their own scores.
 import { FieldValue } from "firebase-admin/firestore";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
 
 import { db } from "../firebase";
+import { requireAuthenticatedUid } from "./requireAuth";
 import { ProfileRating, User } from "../types/db";
 
 /**
@@ -15,14 +18,7 @@ export const submitProfileRating = onCall(
     region: "asia-south2",
   },
   async (request) => {
-    if (!request.auth) {
-      throw new HttpsError(
-        "unauthenticated",
-        "Authentication required."
-      );
-    }
-
-    const givenBy = request.auth.uid;
+    const givenBy = requireAuthenticatedUid(request);
     const { givenTo, criteria } = request.data ?? {};
 
     if (typeof givenTo !== "string" || !givenTo) {
@@ -62,20 +58,20 @@ export const submitProfileRating = onCall(
     const userRef = db.collection("users").doc(givenTo);
 
     await db.runTransaction(async (transaction) => {
-      const ratingSnap = await transaction.get(ratingRef);
-      const userSnap = await transaction.get(userRef);
+      const ratingSnapshot = await transaction.get(ratingRef);
+      const userSnapshot = await transaction.get(userRef);
 
-      if (!userSnap.exists) {
+      if (!userSnapshot.exists) {
         throw new HttpsError(
           "not-found",
           "User profile not found."
         );
       }
 
-      const userData = userSnap.data() as User;
+      const userData = userSnapshot.data() as User;
 
-      const oldRating = ratingSnap.exists
-        ? (ratingSnap.data() as ProfileRating)
+      const oldRating = ratingSnapshot.exists
+        ? (ratingSnapshot.data() as ProfileRating)
         : null;
 
       const oldCriteria = oldRating

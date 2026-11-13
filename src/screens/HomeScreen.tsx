@@ -77,7 +77,10 @@ export default function HomeScreen() {
         currentLocation = await locationService.getCurrentLocation();
       }
 
-      await userLocationRepository.updateUserLocation(authUser.uid, currentLocation, !(user?.ghostMode ?? false));
+      // Ghost mode hides the stored location from discovery.
+      const isVisible = !(user?.ghostMode ?? false);
+
+      await userLocationRepository.updateUserLocation(authUser.uid, currentLocation, isVisible);
 
       const now = new Date();
       setLocation(currentLocation);

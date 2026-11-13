@@ -27,6 +27,8 @@ export const Analytics = {
         }
     },
 
+    // Turns collection on or off at runtime, driven by the
+    // user's consent choice in Settings (defaults to off).
     setCollectionEnabled: async (enabled: boolean) => {
         try {
             await setAnalyticsCollectionEnabled(analytics, enabled);

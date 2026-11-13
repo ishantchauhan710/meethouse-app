@@ -1,3 +1,4 @@
+// Repository pass-throughs for the private-profile service.
 import { userPrivateService } from "../services";
 import { UserPrivate } from "../types/db";
 

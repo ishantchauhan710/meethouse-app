@@ -15,6 +15,7 @@ export async function updateUserLocation(
     );
 }
 
+// Repository pass-through for the ghost-mode visibility flag.
 export async function setUserLocationVisibility(
     userId: string,
     visible: boolean

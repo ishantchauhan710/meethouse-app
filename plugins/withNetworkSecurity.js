@@ -35,8 +35,8 @@ const NETWORK_SECURITY_CONFIG_XML = `<?xml version="1.0" encoding="utf-8"?>
 `;
 
 module.exports = function withNetworkSecurity(config) {
-  config = withAndroidManifest(config, (config) => {
-    const manifest = config.modResults.manifest;
+  config = withAndroidManifest(config, (modConfig) => {
+    const manifest = modConfig.modResults.manifest;
 
     manifest.$ = manifest.$ || {};
     if (!manifest.$["xmlns:tools"]) {
@@ -51,6 +51,7 @@ module.exports = function withNetworkSecurity(config) {
         "@xml/network_security_config";
 
       const metadata = application["meta-data"] || [];
+      // Adds or updates one <meta-data> entry in the application tag.
       const upsertMetaData = (name, value) => {
         const existing = metadata.find(
           (entry) => entry.$ && entry.$["android:name"] === name
@@ -70,28 +71,16 @@ module.exports = function withNetworkSecurity(config) {
     }
 
     // Remove SYSTEM_ALERT_WINDOW merged in from libraries.
-    const permissions = manifest["uses-permission"] || [];
-    const permissionName = "android.permission.SYSTEM_ALERT_WINDOW";
-    const existing = permissions.find(
-      (entry) => entry.$ && entry.$["android:name"] === permissionName
-    );
-    if (existing) {
-      existing.$["tools:node"] = "remove";
-    } else {
-      permissions.push({
-        $: { "android:name": permissionName, "tools:node": "remove" },
-      });
-    }
-    manifest["uses-permission"] = permissions;
+    removePermission(manifest, "android.permission.SYSTEM_ALERT_WINDOW");
 
-    return config;
+    return modConfig;
   });
 
   config = withDangerousMod(config, [
     "android",
-    async (config) => {
+    async (modConfig) => {
       const resDir = path.join(
-        config.modRequest.platformProjectRoot,
+        modConfig.modRequest.platformProjectRoot,
         "app",
         "src",
         "main",
@@ -103,9 +92,27 @@ module.exports = function withNetworkSecurity(config) {
         path.join(resDir, "network_security_config.xml"),
         NETWORK_SECURITY_CONFIG_XML
       );
-      return config;
+      return modConfig;
     },
   ]);
 
   return config;
 };
+
+// Marks a permission for removal in the merged manifest, adding the
+// entry if no library declared it. The tools:node="remove" marker
+// wins over any library that merges the permission in.
+function removePermission(manifest, permissionName) {
+  const permissions = manifest["uses-permission"] || [];
+  const existing = permissions.find(
+    (entry) => entry.$ && entry.$["android:name"] === permissionName
+  );
+  if (existing) {
+    existing.$["tools:node"] = "remove";
+  } else {
+    permissions.push({
+      $: { "android:name": permissionName, "tools:node": "remove" },
+    });
+  }
+  manifest["uses-permission"] = permissions;
+}
