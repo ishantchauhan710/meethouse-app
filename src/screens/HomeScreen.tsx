@@ -20,6 +20,30 @@ import { User, UserLocation } from "../types/db";
 import { formatDistance, getDefaultViewport, getMapRegion, spiderfyNearbyUsers } from "../util/location";
 import { showError, showSuccess } from "../util/toast";
 
+// Resubscribe threshold, kept as a pure helper so the region-change
+// handler only parses input and subscribes: tearing down and rebuilding
+// every Firestore listener for a small pan is wasteful, and the listeners
+// already cover the discovery circle around the user, so small moves
+// change nothing about who is nearby. Only a center move of a meaningful
+// fraction of the visible span, or a zoom change, warrants resubscribing.
+function viewportBarelyMoved(
+  lastViewport: MapViewport,
+  nextViewport: MapViewport
+): boolean {
+  const centerLat = (nextViewport.southWest[0] + nextViewport.northEast[0]) / 2;
+  const centerLng = (nextViewport.southWest[1] + nextViewport.northEast[1]) / 2;
+  const lastCenterLat = (lastViewport.southWest[0] + lastViewport.northEast[0]) / 2;
+  const lastCenterLng = (lastViewport.southWest[1] + lastViewport.northEast[1]) / 2;
+  const spanLat = nextViewport.northEast[0] - nextViewport.southWest[0];
+  const spanLng = nextViewport.northEast[1] - nextViewport.southWest[1];
+
+  return (
+    Math.abs(centerLat - lastCenterLat) < spanLat * 0.25 &&
+    Math.abs(centerLng - lastCenterLng) < spanLng * 0.25 &&
+    Math.abs(nextViewport.zoom - lastViewport.zoom) < 1
+  );
+}
+
 export default function HomeScreen() {
   const LOCATION_REFRESH_INTERVAL = getLocationRefreshInterval();
 
@@ -238,7 +262,9 @@ export default function HomeScreen() {
     }
   };
 
-  // Helper to start watching a specific viewport frame
+  // Helper to start watching a specific viewport frame. Discovery is
+  // anchored on the user's own location (not the viewport center) and
+  // free users are capped at 5 km at query time; see the inline notes.
   const subscribeToViewport = useCallback(
     (viewport: MapViewport) => {
       // 1. Unsubscribe from the previous viewport query
@@ -280,10 +306,10 @@ export default function HomeScreen() {
 
           // If every entry is the same object as last time, keep the
           // previous array reference so the memoized map skips re-rendering.
-          const prev = prevSpiderfiedRef.current;
+          const previousSpiderfied = prevSpiderfiedRef.current;
           const unchanged =
-            spiderfied.length === prev.length &&
-            spiderfied.every((item, index) => item === prev[index]);
+            spiderfied.length === previousSpiderfied.length &&
+            spiderfied.every((entry, index) => entry === previousSpiderfied[index]);
 
           if (!unchanged) {
             prevSpiderfiedRef.current = spiderfied;
@@ -378,33 +404,20 @@ export default function HomeScreen() {
 
       setCurrentZoom(nextViewport.zoom);
 
-      // Don't tear down and rebuild every Firestore listener for a small
-      // pan: only resubscribe when the center moved by a meaningful
-      // fraction of the visible span or the zoom level changed. The
-      // listeners already cover the discovery circle around the user, so
-      // small moves change nothing about who is nearby.
-      const last = lastViewportRef.current;
-      if (last) {
-        const centerLat = (nextViewport.southWest[0] + nextViewport.northEast[0]) / 2;
-        const centerLng = (nextViewport.southWest[1] + nextViewport.northEast[1]) / 2;
-        const lastCenterLat = (last.southWest[0] + last.northEast[0]) / 2;
-        const lastCenterLng = (last.southWest[1] + last.northEast[1]) / 2;
-        const spanLat = nextViewport.northEast[0] - nextViewport.southWest[0];
-        const spanLng = nextViewport.northEast[1] - nextViewport.southWest[1];
-
-        const barelyMoved =
-          Math.abs(centerLat - lastCenterLat) < spanLat * 0.25 &&
-          Math.abs(centerLng - lastCenterLng) < spanLng * 0.25 &&
-          Math.abs(nextViewport.zoom - last.zoom) < 1;
-
-        if (barelyMoved) return;
-      }
+      // Skip resubscribing when the viewport barely moved (see
+      // viewportBarelyMoved): the existing listeners still cover the
+      // discovery circle around the user.
+      const lastViewport = lastViewportRef.current;
+      if (lastViewport && viewportBarelyMoved(lastViewport, nextViewport)) return;
 
       subscribeToViewport(nextViewport);
     },
     [subscribeToViewport, userLocation]
   );
 
+  // Stable marker-tap handler: memoized so the memoized Map receives the
+  // same callback reference on every render instead of a new inline
+  // closure, which would defeat the map's memoization.
   const handleItemSelected = useCallback(
     async (selectedLocation: UserLocation) => {
       await Analytics.logEvent("map_user_selected", {

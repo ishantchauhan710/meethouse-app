@@ -82,24 +82,28 @@ function UserMarker({
     );
 }
 
+// Custom memo comparison: a marker only re-renders when its position,
+// profile, label, size or distance actually changed. Firestore snapshots
+// rebuild every location object on each update, so the default shallow
+// comparison would re-render every marker on every emit.
+// onItemSelected is intentionally ignored: the handler's behaviour is
+// stable (log an event, then select the user), and comparing it would
+// defeat memoization whenever the parent recreates the callback.
 function areEqual(prev: UserMarkerProps, next: UserMarkerProps): boolean {
-    const a = prev.userLocation;
-    const b = next.userLocation;
+    const prevLocation = prev.userLocation;
+    const nextLocation = next.userLocation;
 
     return (
-        a.userId === b.userId &&
-        a.latitude === b.latitude &&
-        a.longitude === b.longitude &&
-        a.user?.displayName === b.user?.displayName &&
-        a.user?.profilePictureUrl === b.user?.profilePictureUrl &&
+        prevLocation.userId === nextLocation.userId &&
+        prevLocation.latitude === nextLocation.latitude &&
+        prevLocation.longitude === nextLocation.longitude &&
+        prevLocation.user?.displayName === nextLocation.user?.displayName &&
+        prevLocation.user?.profilePictureUrl === nextLocation.user?.profilePictureUrl &&
         prev.label === next.label &&
         prev.size === next.size &&
         prev.borderWidth === next.borderWidth &&
         prev.distance === next.distance
     );
-    // onItemSelected is intentionally ignored: the handler's behaviour is
-    // stable (log an event, then select the user), and comparing it would
-    // defeat memoization whenever the parent recreates the callback.
 }
 
 export default memo(UserMarker, areEqual);

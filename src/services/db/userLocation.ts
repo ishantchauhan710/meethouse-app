@@ -138,6 +138,11 @@ const getLimitForZoom = (zoom: number): number => {
 };
 
 
+// Live query: keeps the caller supplied with the users visible in a map
+// viewport, ordered nearest-first. Discovery is anchored on `anchor` (the
+// user's own location), not the viewport center, so panning the map never
+// pushes nearby users out of the radius circle; the viewport only clips
+// what is drawn. Returns an unsubscribe function.
 export function watchViewportUsers(
   viewport: MapViewport,
   onChange: (users: UserLocation[], totalCountInView: number) => void,
@@ -199,10 +204,15 @@ export function watchViewportUsers(
 
   // Guards against stale emits: emit() awaits profile fetches, so a slow
   // earlier emit could otherwise overwrite a newer one and flicker markers.
-  let emitSeq = 0;
+  let latestEmitSequence = 0;
 
+  // Merges the geohash query snapshots into one nearest-first list of
+  // visible users and hands it to onChange. Runs on every snapshot update;
+  // each run is stamped with a sequence number so a slow earlier run can
+  // never overwrite a newer one, and a failed run leaves the last good
+  // markers on screen instead of clearing the map.
   const emit = async () => {
-    const seq = ++emitSeq;
+    const thisEmitSequence = ++latestEmitSequence;
 
     try {
       const merged = new Map<string, UserLocation>();
@@ -222,28 +232,28 @@ export function watchViewportUsers(
         distance: string;
       })[] = [];
 
-      merged.forEach((loc) => {
+      merged.forEach((location) => {
         if (
-          typeof loc.latitude !== "number" ||
-          typeof loc.longitude !== "number"
+          typeof location.latitude !== "number" ||
+          typeof location.longitude !== "number"
         ) return;
 
         if (
-          loc.latitude < southWest[0] ||
-          loc.latitude > northEast[0] ||
-          loc.longitude < southWest[1] ||
-          loc.longitude > northEast[1]
+          location.latitude < southWest[0] ||
+          location.latitude > northEast[0] ||
+          location.longitude < southWest[1] ||
+          location.longitude > northEast[1]
         ) return;
 
         const distanceInM = distanceBetween(
           [anchorLat, anchorLng],
-          [loc.latitude, loc.longitude]
+          [location.latitude, location.longitude]
         ) * 1000;
 
         if (radiusInM != null && distanceInM > radiusInM) return;
 
         withDistance.push({
-          ...loc,
+          ...location,
           distanceInM,
           distance: distanceInM.toFixed(0),
         });
@@ -270,19 +280,19 @@ export function watchViewportUsers(
         const batch = withDistance.slice(start, start + batchSize);
 
         const missingLocations = batch.filter(
-          (loc) => loc?.userId && !userLocationCache.has(loc.userId)
+          (location) => location?.userId && !userLocationCache.has(location.userId)
         );
 
         if (missingLocations.length > 0) {
           try {
             const newlyPopulated = await populateUsers(missingLocations);
 
-            if (seq !== emitSeq) return;
+            if (thisEmitSequence !== latestEmitSequence) return;
 
             if (Array.isArray(newlyPopulated)) {
-              newlyPopulated.forEach((item) => {
-                if (item?.userId && item.user) {
-                  userLocationCache.set(item.userId, item.user);
+              newlyPopulated.forEach((populatedLocation) => {
+                if (populatedLocation?.userId && populatedLocation.user) {
+                  userLocationCache.set(populatedLocation.userId, populatedLocation.user);
                 }
               });
             }
@@ -305,7 +315,7 @@ export function watchViewportUsers(
         }
       }
 
-      if (seq !== emitSeq) return;
+      if (thisEmitSequence !== latestEmitSequence) return;
 
       onChange(visibleUsers.slice(0, limit), totalCountInView);
     } catch (emitError) {

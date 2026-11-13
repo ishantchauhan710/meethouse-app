@@ -37,6 +37,8 @@ export function watchNearbyUsers(
     );
 }
 
+// Pass-through to the service; `anchor` is the discovery center (the
+// user's own location) that the radius is measured from.
 export function watchViewportUsers(
     viewport: MapViewport,
     onChange: (users: UserLocation[], totalCountInView: number) => void,

@@ -64,16 +64,18 @@ export function spiderfyNearbyUsers(
 
     const result: UserLocation[] = [];
 
+    // Reuses the previous entry's object reference when nothing about it
+    // changed, so memoized markers see a stable identity across emits.
     const pushStable = (candidate: UserLocation) => {
-        const prev = previousById.get(candidate.userId);
+        const previousEntry = previousById.get(candidate.userId);
         if (
-            prev &&
-            prev.latitude === candidate.latitude &&
-            prev.longitude === candidate.longitude &&
-            prev.user === candidate.user &&
-            prev.distance === candidate.distance
+            previousEntry &&
+            previousEntry.latitude === candidate.latitude &&
+            previousEntry.longitude === candidate.longitude &&
+            previousEntry.user === candidate.user &&
+            previousEntry.distance === candidate.distance
         ) {
-            result.push(prev);
+            result.push(previousEntry);
         } else {
             result.push(candidate);
         }
