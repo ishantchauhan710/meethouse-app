@@ -8,7 +8,6 @@ import SectionHeader from "../ui/SectionHeader";
 import { VStack } from "../ui/Stack";
 import Text from "../ui/Text";
 import InterestInput from "./InterestInput";
-import OnboardingFooter from "./OnboardingFooter";
 
 interface Step2Props {
   interests: Interest[];
@@ -16,8 +15,6 @@ interface Step2Props {
 
   lookingFor: LookingFor[];
   setLookingFor: (lookingFor: LookingFor[]) => void;
-
-  onSuccess: () => void;
 }
 
 export default function Step2({
@@ -25,12 +22,9 @@ export default function Step2({
   setInterests,
   lookingFor,
   setLookingFor,
-  onSuccess,
 }: Step2Props) {
-  const isValid =
-    interests.length > 0 &&
-    lookingFor.length > 0;
-
+  // The Continue footer lives in CreateProfileScreen (fixed below the
+  // scrollable content, lifted above the keyboard).
   return (
     <VStack
       gap="xl"
@@ -80,12 +74,6 @@ export default function Step2({
           max={3}
         />
       </VStack>
-
-      {/* Footer */}
-      <OnboardingFooter
-        onPress={onSuccess}
-        disabled={!isValid}
-      />
     </VStack>
   );
 }

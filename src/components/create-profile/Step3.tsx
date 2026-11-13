@@ -6,7 +6,6 @@ import ChipGroup from "../ui/ChipGroup";
 import SectionHeader from "../ui/SectionHeader";
 import { VStack } from "../ui/Stack";
 import TextField from "../ui/TextField";
-import OnboardingFooter from "./OnboardingFooter";
 
 interface Step3Props {
   gender: Gender | undefined;
@@ -15,7 +14,6 @@ interface Step3Props {
   setOccupation: (occupation: Occupation) => void;
   referralId: string;
   setReferralId: (referralId: string) => void;
-  onSuccess: () => void;
 }
 
 export default function Step3({
@@ -25,16 +23,12 @@ export default function Step3({
   setOccupation,
   referralId,
   setReferralId,
-  onSuccess,
 }: Step3Props) {
-  const isValid = gender !== undefined && occupation !== undefined;
-
   // No KeyboardAvoidingView / ScrollView of its own: CreateProfileScreen
   // already renders every step inside AppScreen's ScrollView (which has
-  // keyboardDismissMode="on-drag"). The nested ScrollView this step used
-  // to have swallowed swipe gestures, so the keyboard never dismissed on
-  // swipe, and its KeyboardAvoidingView fought Android's adjustResize,
-  // leaving the Continue button hidden behind the keyboard.
+  // keyboardDismissMode="on-drag"). The Continue footer lives in
+  // CreateProfileScreen, fixed below the scrollable content and lifted
+  // above the keyboard.
   return (
     <VStack gap="xl" className="flex-1">
       <SectionHeader
@@ -73,11 +67,6 @@ export default function Step3({
           />
         </View>
       </VStack>
-
-      <OnboardingFooter
-        onPress={onSuccess}
-        disabled={!isValid}
-      />
     </VStack>
   );
 }

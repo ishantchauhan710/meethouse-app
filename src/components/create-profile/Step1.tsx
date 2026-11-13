@@ -5,7 +5,6 @@ import SectionHeader from "../ui/SectionHeader";
 import { VStack } from "../ui/Stack";
 import Text from "../ui/Text";
 import TextField from "../ui/TextField";
-import OnboardingFooter from "./OnboardingFooter";
 
 interface Step1Props {
     name: string;
@@ -19,8 +18,6 @@ interface Step1Props {
 
     bio: string;
     setBio: (bio: string) => void;
-
-    onSuccess: () => void;
 }
 
 export default function Step1({
@@ -28,11 +25,9 @@ export default function Step1({
     setName,
     dob,
     setDob,
-    age,
     setAge,
     bio,
     setBio,
-    onSuccess,
 }: Step1Props) {
     function calculateAge(date: Date) {
         const today = new Date();
@@ -63,10 +58,9 @@ export default function Step1({
         setAge(String(calculateAge(date)));
     }
 
-    const isValidAge =
-        dob !== null &&
-        Number(age) >= 13 &&
-        Number(age) <= 100;
+    // The Continue footer lives in CreateProfileScreen (fixed below the
+    // scrollable content, lifted above the keyboard), so this step only
+    // renders its form.
 
     return (
         <VStack
@@ -114,12 +108,6 @@ export default function Step1({
                     </Text>
                 </VStack>
             </VStack>
-
-            {/* Footer */}
-            <OnboardingFooter
-                onPress={onSuccess}
-                disabled={!name.trim() || !bio.trim() || !isValidAge}
-            />
         </VStack>
     );
 }

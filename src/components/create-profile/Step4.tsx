@@ -6,18 +6,15 @@ import { pickImage } from "@/src/services/media";
 import Pressable from "../ui/Pressable";
 import { VStack } from "../ui/Stack";
 import Text from "../ui/Text";
-import OnboardingFooter from "./OnboardingFooter";
 
 interface Step4Props {
   photo: string | undefined;
   setPhoto: (photo: string | undefined) => void;
-  onSuccess: () => void;
 }
 
 export default function Step4({
   photo,
   setPhoto,
-  onSuccess,
 }: Step4Props) {
   async function handleSelectPhoto() {
     const uri = await pickImage();
@@ -138,14 +135,9 @@ export default function Step4({
         )}
       </VStack>
 
-      {/* Footer */}
-      <VStack gap="sm">
-        <OnboardingFooter
-          onPress={onSuccess}
-          disabled={!photo}
-          buttonText="Create Account"
-        />
-
+      {/* Footer note — the Create Account button itself lives in
+          CreateProfileScreen, fixed below the scrollable content. */}
+      <VStack gap="sm" className="pb-6">
         <Text className="px-6 text-center text-xs leading-5 text-muted-foreground">
           Your profile photo helps people feel more comfortable connecting
           with you.
