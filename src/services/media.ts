@@ -1,4 +1,22 @@
+import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
+
+/**
+ * Re-encodes an image to JPEG, stripping EXIF metadata (including any
+ * embedded GPS coordinates) before the file is uploaded or stored.
+ */
+async function stripImageMetadata(uri: string): Promise<string> {
+    const result = await ImageManipulator.manipulateAsync(
+        uri,
+        [],
+        {
+            compress: 0.8,
+            format: ImageManipulator.SaveFormat.JPEG,
+        },
+    );
+
+    return result.uri;
+}
 
 export async function pickImage(): Promise<string | null> {
     const permission =
@@ -19,7 +37,7 @@ export async function pickImage(): Promise<string | null> {
         return null;
     }
 
-    return result.assets[0].uri;
+    return stripImageMetadata(result.assets[0].uri);
 }
 
 export async function pickImages(
@@ -43,7 +61,9 @@ export async function pickImages(
         return [];
     }
 
-    return result.assets.map((a) => a.uri);
+    return Promise.all(
+        result.assets.map((asset) => stripImageMetadata(asset.uri))
+    );
 }
 
 export async function captureSelfie(): Promise<string | null> {
@@ -66,5 +86,5 @@ export async function captureSelfie(): Promise<string | null> {
         return null;
     }
 
-    return result.assets[0].uri;
+    return stripImageMetadata(result.assets[0].uri);
 }

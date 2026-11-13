@@ -25,9 +25,15 @@ export default function UserMarker({
 }: UserMarkerProps) {
     const displayName = userLocation.user?.displayName || "";
 
-    const imageUri =
-        userLocation.user?.profilePictureUrl ||
-        `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}`;
+    const profilePictureUrl = userLocation.user?.profilePictureUrl;
+
+    const initials = displayName
+        .split(" ")
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join("")
+        .toUpperCase();
 
     const handlePress = () => {
         onItemSelected(userLocation);
@@ -43,17 +49,37 @@ export default function UserMarker({
             onPress={handlePress}
         >
             <View className="items-center pb-8">
-                <AppImage
-                    source={imageUri}
-                    className="border-white bg-gray-200"
-                    style={{
-                        width: size,
-                        height: size ,
-                        borderRadius: size / 2,
-                        borderWidth,
-                        borderColor: "#fff",
-                    }}
-                />
+                {profilePictureUrl ? (
+                    <AppImage
+                        source={profilePictureUrl}
+                        className="border-white bg-gray-200"
+                        style={{
+                            width: size,
+                            height: size,
+                            borderRadius: size / 2,
+                            borderWidth,
+                            borderColor: "#fff",
+                        }}
+                    />
+                ) : (
+                    <View
+                        className="items-center justify-center bg-primary"
+                        style={{
+                            width: size,
+                            height: size,
+                            borderRadius: size / 2,
+                            borderWidth,
+                            borderColor: "#fff",
+                        }}
+                    >
+                        <Text
+                            className="font-semibold text-white"
+                            style={{ fontSize: size * 0.4 }}
+                        >
+                            {initials || "?"}
+                        </Text>
+                    </View>
+                )}
 
                 <View className="mt-1 rounded-full bg-black/80 px-3 py-1">
                     <Text className="text-xs text-center font-semibold text-white">
