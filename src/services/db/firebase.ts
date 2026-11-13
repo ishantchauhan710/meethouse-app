@@ -6,6 +6,8 @@ import {
 import { GoogleSignin } from "@react-native-google-signin/google-signin";
 import { Platform } from "react-native";
 
+// One-time Firebase-related setup at startup: Google Sign-In config plus
+// App Check attestation (see initializeAppCheckIfNative below).
 export function initializeFirebase() {
     GoogleSignin.configure({
         webClientId: "455260022925-dohce7q896qhpovrrmp5vm2gr69trnhv.apps.googleusercontent.com",

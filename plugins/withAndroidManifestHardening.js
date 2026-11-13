@@ -17,43 +17,54 @@
  */
 const { withAndroidManifest } = require("@expo/config-plugins");
 
+// Library components that ship exported="true" but are only ever launched
+// from inside the app, so they must not be reachable by other apps.
 const NON_EXPORTED_COMPONENTS = [
   { kind: "provider", name: "expo.modules.clipboard.ClipboardFileProvider" },
   { kind: "activity", name: "com.canhub.cropper.CropImageActivity" },
 ];
 
+// Forces one manifest component to android:exported="false": updates the
+// entry in place when it already exists, otherwise adds an override entry
+// that the manifest merger prefers over the library's exported="true".
+function forceNotExported(application, kind, name) {
+  const components = application[kind] || [];
+  const existing = components.find(
+    (component) => component.$ && component.$["android:name"] === name
+  );
+
+  if (existing) {
+    existing.$["android:exported"] = "false";
+  } else {
+    components.push({
+      $: {
+        "android:name": name,
+        "android:exported": "false",
+        "tools:replace": "android:exported",
+      },
+    });
+  }
+
+  application[kind] = components;
+}
+
+// Config plugin entry point: applies the hardening to the manifest Expo
+// generates at prebuild time. See the file header for the rationale.
 module.exports = function withAndroidManifestHardening(config) {
-  return withAndroidManifest(config, (config) => {
-    const manifest = config.modResults.manifest;
+  return withAndroidManifest(config, (modConfig) => {
+    const manifest = modConfig.modResults.manifest;
     const application = manifest.application && manifest.application[0];
 
     if (!application) {
-      return config;
+      return modConfig;
     }
 
     application.$["android:allowBackup"] = "false";
 
     for (const { kind, name } of NON_EXPORTED_COMPONENTS) {
-      const components = application[kind] || [];
-      const existing = components.find(
-        (component) => component.$ && component.$["android:name"] === name
-      );
-
-      if (existing) {
-        existing.$["android:exported"] = "false";
-      } else {
-        components.push({
-          $: {
-            "android:name": name,
-            "android:exported": "false",
-            "tools:replace": "android:exported",
-          },
-        });
-      }
-
-      application[kind] = components;
+      forceNotExported(application, kind, name);
     }
 
-    return config;
+    return modConfig;
   });
 };
