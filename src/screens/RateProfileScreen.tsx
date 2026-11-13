@@ -389,6 +389,14 @@ export default function RateProfileScreen({
    MEMOIZED RATING ROW
 ───────────────────────────────────────────── */
 
+// Half-star split point: each star cell is w-7 (28pt) wide, so a tap
+// left of this distance from the cell's left edge rates a half star,
+// and a tap right of it rates the full star.
+const STAR_HALF_WIDTH_PT = 14;
+
+// One rating criterion row: label on the left, 5 tappable stars on the
+// right. Stars work in half-star steps (see STAR_HALF_WIDTH_PT), and
+// the icon shows full, half, or outline from the current value.
 const RatingRow = memo(function RatingRow({
     title,
     subtitle,
@@ -448,10 +456,8 @@ const RatingRow = memo(function RatingRow({
                             onPress={(event) => {
                                 // Left half of the star rates a half
                                 // star, right half rates the full star.
-                                // The cell is w-7 (28pt), so the split
-                                // sits at 14pt from its left edge.
                                 const isLeftHalf =
-                                    event.nativeEvent.locationX < 14;
+                                    event.nativeEvent.locationX < STAR_HALF_WIDTH_PT;
 
                                 onChange(
                                     categoryId,

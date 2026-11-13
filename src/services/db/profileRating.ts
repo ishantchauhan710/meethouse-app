@@ -21,6 +21,9 @@ function getProfileRatingId(
     return `${givenTo}_${givenBy}`;
 }
 
+// Creates or updates the signed-in user's 10-criteria rating of another
+// profile, then recomputes the stored per-criteria averages. Values are
+// half-star steps between 0 and 5 (see the validation below).
 export async function createOrUpdateProfileRating(
     givenTo: string,
     criteria1: number,

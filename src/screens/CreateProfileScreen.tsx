@@ -24,6 +24,52 @@ import { useUserStore } from "../store/user";
 import { Gender, Interest, LookingFor, Occupation } from "../types/app";
 import { showError } from "../util/toast";
 
+// Bottom padding that lifts the fixed Continue footer above the keyboard
+// by exactly the part of the keyboard height the window did NOT already
+// shrink for: on iOS the window never shrinks, so the full keyboard
+// height is applied; on Android adjustResize usually shrinks the
+// window, in which case nothing extra is needed — but with edge-to-edge
+// the shrink does not always happen, and this covers the difference
+// instead of double-counting it.
+function useFooterKeyboardPadding(): number {
+  const { height: windowHeight } = useWindowDimensions();
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const fullHeightRef = useRef(windowHeight);
+
+  useEffect(() => {
+    if (keyboardHeight === 0) {
+      fullHeightRef.current = windowHeight;
+    }
+  }, [keyboardHeight, windowHeight]);
+
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+    const showSubscription = Keyboard.addListener(showEvent, (keyboardEvent) => {
+      setKeyboardHeight(keyboardEvent.endCoordinates.height);
+    });
+    const hideSubscription = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
+
+  const windowShrink = Math.max(0, fullHeightRef.current - windowHeight);
+  return Math.max(0, keyboardHeight - windowShrink);
+}
+
+// Multi-step profile creation. All steps share ONE Continue footer,
+// rendered fixed below the scrollable content (outside AppScreen) and
+// lifted above the keyboard, so the keyboard can never cover it — the
+// per-step footers inside the scroll view used to be hidden behind the
+// keyboard on step 1.
 export default function CreateProfileScreen() {
   const { authUser } = useAuthStore();
   const { setUser } = useUserStore();
@@ -50,45 +96,8 @@ export default function CreateProfileScreen() {
 
   const theme = useTheme();
 
-  // The Continue footer lives OUTSIDE the scrollable content (below
-  // AppScreen) so the keyboard can never cover it. It is lifted by
-  // exactly the part of the keyboard height the window did NOT already
-  // shrink for: on iOS the window never shrinks, so the full keyboard
-  // height is applied; on Android adjustResize usually shrinks the
-  // window, in which case nothing extra is needed — but with
-  // edge-to-edge the shrink does not always happen, and this covers
-  // the difference instead of double-counting it.
-  const { height: windowHeight } = useWindowDimensions();
-  const [keyboardHeight, setKeyboardHeight] = useState(0);
-  const fullHeightRef = useRef(windowHeight);
-
-  useEffect(() => {
-    if (keyboardHeight === 0) {
-      fullHeightRef.current = windowHeight;
-    }
-  }, [keyboardHeight, windowHeight]);
-
-  useEffect(() => {
-    const showEvent =
-      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    const hideEvent =
-      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-
-    const showSubscription = Keyboard.addListener(showEvent, (event) => {
-      setKeyboardHeight(event.endCoordinates.height);
-    });
-    const hideSubscription = Keyboard.addListener(hideEvent, () => {
-      setKeyboardHeight(0);
-    });
-
-    return () => {
-      showSubscription.remove();
-      hideSubscription.remove();
-    };
-  }, []);
-
-  const windowShrink = Math.max(0, fullHeightRef.current - windowHeight);
-  const footerKeyboardPadding = Math.max(0, keyboardHeight - windowShrink);
+  // Lifts the fixed footer above the keyboard (see useFooterKeyboardPadding).
+  const footerKeyboardPadding = useFooterKeyboardPadding();
 
   useFocusEffect(
     useCallback(() => {
@@ -357,7 +366,7 @@ export default function CreateProfileScreen() {
       </View> */}
       </AppScreen>
 
-      {/* Fixed footer: always above the keyboard (see padding note above). */}
+      {/* Fixed footer: always above the keyboard, lifted by useFooterKeyboardPadding. */}
       <View
         className="px-6"
         style={{
