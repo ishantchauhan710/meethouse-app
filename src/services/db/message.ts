@@ -23,6 +23,8 @@ const db = getFirestore();
 
 export const MESSAGES_SUBCOLLECTION = "messages";
 
+export const MAX_MESSAGE_LENGTH = 2000;
+
 function getMessagesCollection(chatId: string) {
     return collection(
         db,
@@ -49,6 +51,16 @@ export async function createMessage(
     chatId: string,
     message: Omit<Message, "id" | "createdAt" | "updatedAt">
 ): Promise<Message> {
+    const uid = getAuth().currentUser?.uid;
+
+    if (!uid) {
+        throw new Error("User is not authenticated.");
+    }
+
+    if ((message.text ?? "").length > MAX_MESSAGE_LENGTH) {
+        throw new Error("Message is too long.");
+    }
+
     const messageRef = doc(
         getMessagesCollection(chatId)
     );
@@ -67,7 +79,8 @@ export async function createMessage(
 
     const chat = chatSnap.data();
 
-    const senderId = message.senderId;
+    // The sender is always the signed-in user, never caller input.
+    const senderId = uid;
 
     const receiverId = chat.members.find(
         (id: string) => id !== senderId
@@ -75,6 +88,7 @@ export async function createMessage(
 
     const newMessage: Message = {
         ...message,
+        senderId,
         id: messageRef.id,
         seenBy: [senderId],
     };
@@ -151,6 +165,26 @@ export async function updateMessage(
         >
     >
 ): Promise<void> {
+    const uid = getAuth().currentUser?.uid;
+
+    if (!uid) {
+        throw new Error("User is not authenticated.");
+    }
+
+    if (data.text !== undefined && data.text.length > MAX_MESSAGE_LENGTH) {
+        throw new Error("Message is too long.");
+    }
+
+    const snapshot = await getDoc(getMessageDocument(chatId, id));
+
+    if (!snapshot.exists()) {
+        throw new Error("Message not found.");
+    }
+
+    if ((snapshot.data() as Message).senderId !== uid) {
+        throw new Error("You can only edit your own messages.");
+    }
+
     const payload = Object.fromEntries(
         Object.entries(data).filter(
             ([, value]) => value !== undefined
@@ -226,6 +260,22 @@ export async function deleteMessage(
     chatId: string,
     id: string
 ): Promise<void> {
+    const uid = getAuth().currentUser?.uid;
+
+    if (!uid) {
+        throw new Error("User is not authenticated.");
+    }
+
+    const snapshot = await getDoc(getMessageDocument(chatId, id));
+
+    if (!snapshot.exists()) {
+        throw new Error("Message not found.");
+    }
+
+    if ((snapshot.data() as Message).senderId !== uid) {
+        throw new Error("You can only delete your own messages.");
+    }
+
     await deleteDoc(
         getMessageDocument(chatId, id)
     );
