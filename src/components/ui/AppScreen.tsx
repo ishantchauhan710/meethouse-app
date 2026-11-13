@@ -2,6 +2,8 @@ import { router } from "@/src/util/router";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import {
+    KeyboardAvoidingView,
+    Platform,
     RefreshControl,
     ScrollView,
     View,
@@ -91,6 +93,23 @@ export default function AppScreen({
         </View>
     );
 
+    // iOS does not resize the window for the keyboard, so without this the
+    // keyboard overlaps the content (e.g. the onboarding Continue button).
+    // Android uses adjustResize (see softwareKeyboardLayoutMode in
+    // app.json), where a KeyboardAvoidingView would double-shrink the
+    // layout, so it stays iOS-only.
+    const contentWithKeyboard =
+        Platform.OS === "ios" ? (
+            <KeyboardAvoidingView
+                style={{ flex: 1 }}
+                behavior="padding"
+            >
+                {content}
+            </KeyboardAvoidingView>
+        ) : (
+            content
+        );
+
     return (
         <View
             className="flex-1"
@@ -143,7 +162,7 @@ export default function AppScreen({
             )}
 
             {/* Content */}
-            {content}
+            {contentWithKeyboard}
 
             {/* Loading */}
             {loading && (

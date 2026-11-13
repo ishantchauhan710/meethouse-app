@@ -85,6 +85,15 @@ const DEFAULT_RATINGS: Ratings = Object.fromEntries(
     ]),
 ) as Ratings;
 
+/**
+ * Ratings work in half-star steps (0.5–5). Averages are rounded to the
+ * nearest half so the displayed stars match the stored value instead of
+ * rounding up to the next full star.
+ */
+function roundToHalf(value: number): number {
+    return Math.round(value * 2) / 2;
+}
+
 /* ─────────────────────────────────────────────
    SCREEN
 ───────────────────────────────────────────── */
@@ -133,34 +142,34 @@ export default function RateProfileScreen({
             if (isMe) {
                 setRatings({
                     attraction:
-                        Math.ceil(user.criteria1Rating ?? 0),
+                        roundToHalf(user.criteria1Rating ?? 0),
 
                     communication:
-                        Math.ceil(user.criteria2Rating ?? 0),
+                        roundToHalf(user.criteria2Rating ?? 0),
 
                     personality:
-                        Math.ceil(user.criteria3Rating ?? 0),
+                        roundToHalf(user.criteria3Rating ?? 0),
 
                     vibe:
-                        Math.ceil(user.criteria4Rating ?? 0),
+                        roundToHalf(user.criteria4Rating ?? 0),
 
                     confidence:
-                        Math.ceil(user.criteria5Rating ?? 0),
+                        roundToHalf(user.criteria5Rating ?? 0),
 
                     humour:
-                        Math.ceil(user.criteria6Rating ?? 0),
+                        roundToHalf(user.criteria6Rating ?? 0),
 
                     respect:
-                        Math.ceil(user.criteria7Rating ?? 0),
+                        roundToHalf(user.criteria7Rating ?? 0),
 
                     authenticity:
-                        Math.ceil(user.criteria8Rating ?? 0),
+                        roundToHalf(user.criteria8Rating ?? 0),
 
                     effort:
-                        Math.ceil(user.criteria9Rating ?? 0),
+                        roundToHalf(user.criteria9Rating ?? 0),
 
                     reliability:
-                        Math.ceil(user.criteria10Rating ?? 0),
+                        roundToHalf(user.criteria10Rating ?? 0),
                 });
 
                 setLoading(false);
@@ -380,6 +389,14 @@ export default function RateProfileScreen({
    MEMOIZED RATING ROW
 ───────────────────────────────────────────── */
 
+// Half-star split point: each star cell is w-7 (28pt) wide, so a tap
+// left of this distance from the cell's left edge rates a half star,
+// and a tap right of it rates the full star.
+const STAR_HALF_WIDTH_PT = 14;
+
+// One rating criterion row: label on the left, 5 tappable stars on the
+// right. Stars work in half-star steps (see STAR_HALF_WIDTH_PT), and
+// the icon shows full, half, or outline from the current value.
 const RatingRow = memo(function RatingRow({
     title,
     subtitle,
@@ -421,35 +438,45 @@ const RatingRow = memo(function RatingRow({
                 </Text>
             </VStack>
 
-            {/* RIGHT — 5 STARS */}
+            {/* RIGHT — 5 STARS, HALF-STAR STEPS */}
 
             <HStack gap="none" align="center">
                 {[1, 2, 3, 4, 5].map((star) => {
-                    const selected =
+                    const filled =
+                        value !== undefined && star <= value;
+                    const halfFilled =
+                        !filled &&
                         value !== undefined &&
-                        star <= value;
+                        star - 0.5 <= value;
 
                     return (
                         <Pressable
                             key={star}
                             disabled={disabled}
-                            onPress={() =>
+                            onPress={(event) => {
+                                // Left half of the star rates a half
+                                // star, right half rates the full star.
+                                const isLeftHalf =
+                                    event.nativeEvent.locationX < STAR_HALF_WIDTH_PT;
+
                                 onChange(
                                     categoryId,
-                                    star,
-                                )
-                            }
+                                    isLeftHalf ? star - 0.5 : star,
+                                );
+                            }}
                             className="h-8 w-7 items-center justify-center"
                         >
                             <MaterialCommunityIcons
                                 name={
-                                    selected
+                                    filled
                                         ? "star"
-                                        : "star-outline"
+                                        : halfFilled
+                                            ? "star-half-full"
+                                            : "star-outline"
                                 }
                                 size={18}
                                 color={
-                                    selected
+                                    filled || halfFilled
                                         ? "#FACC15"
                                         : "#D1D5DB"
                                 }

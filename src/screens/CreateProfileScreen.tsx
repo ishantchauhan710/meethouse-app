@@ -1,7 +1,14 @@
 import { Timestamp } from "@react-native-firebase/firestore";
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
-import { BackHandler, View } from "react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  BackHandler,
+  Keyboard,
+  Platform,
+  useWindowDimensions,
+  View,
+} from "react-native";
+import OnboardingFooter from "../components/create-profile/OnboardingFooter";
 import Step1 from "../components/create-profile/Step1";
 import Step2 from "../components/create-profile/Step2";
 import Step3 from "../components/create-profile/Step3";
@@ -9,6 +16,7 @@ import Step4 from "../components/create-profile/Step4";
 import AppScreen from "../components/ui/AppScreen";
 import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
+import { useTheme } from "../providers/ThemeProvider";
 import { authRepository, rewardRepository, userRepository } from "../repository";
 import { uploadProfilePhoto } from "../services/db/storage";
 import { useAuthStore } from "../store/auth";
@@ -16,6 +24,52 @@ import { useUserStore } from "../store/user";
 import { Gender, Interest, LookingFor, Occupation } from "../types/app";
 import { showError } from "../util/toast";
 
+// Bottom padding that lifts the fixed Continue footer above the keyboard
+// by exactly the part of the keyboard height the window did NOT already
+// shrink for: on iOS the window never shrinks, so the full keyboard
+// height is applied; on Android adjustResize usually shrinks the
+// window, in which case nothing extra is needed — but with edge-to-edge
+// the shrink does not always happen, and this covers the difference
+// instead of double-counting it.
+function useFooterKeyboardPadding(): number {
+  const { height: windowHeight } = useWindowDimensions();
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
+  const fullHeightRef = useRef(windowHeight);
+
+  useEffect(() => {
+    if (keyboardHeight === 0) {
+      fullHeightRef.current = windowHeight;
+    }
+  }, [keyboardHeight, windowHeight]);
+
+  useEffect(() => {
+    const showEvent =
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent =
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+
+    const showSubscription = Keyboard.addListener(showEvent, (keyboardEvent) => {
+      setKeyboardHeight(keyboardEvent.endCoordinates.height);
+    });
+    const hideSubscription = Keyboard.addListener(hideEvent, () => {
+      setKeyboardHeight(0);
+    });
+
+    return () => {
+      showSubscription.remove();
+      hideSubscription.remove();
+    };
+  }, []);
+
+  const windowShrink = Math.max(0, fullHeightRef.current - windowHeight);
+  return Math.max(0, keyboardHeight - windowShrink);
+}
+
+// Multi-step profile creation. All steps share ONE Continue footer,
+// rendered fixed below the scrollable content (outside AppScreen) and
+// lifted above the keyboard, so the keyboard can never cover it — the
+// per-step footers inside the scroll view used to be hidden behind the
+// keyboard on step 1.
 export default function CreateProfileScreen() {
   const { authUser } = useAuthStore();
   const { setUser } = useUserStore();
@@ -39,6 +93,11 @@ export default function CreateProfileScreen() {
   const [photo, setPhoto] = useState<string | undefined>(undefined);
 
   const [loading, setLoading] = useState(false);
+
+  const theme = useTheme();
+
+  // Lifts the fixed footer above the keyboard (see useFooterKeyboardPadding).
+  const footerKeyboardPadding = useFooterKeyboardPadding();
 
   useFocusEffect(
     useCallback(() => {
@@ -77,6 +136,8 @@ export default function CreateProfileScreen() {
   }
 
   function handleStepChange(nextStep: number) {
+    Keyboard.dismiss();
+
     let errMsg = "";
 
     if (nextStep === 2) {
@@ -216,53 +277,83 @@ export default function CreateProfileScreen() {
 
   const progressPercent = Math.round((step / totalSteps) * 100);
 
+  // Footer config per step (same enable rules the per-step footers used).
+  const isValidAge =
+    dob !== null && Number(age) >= 13 && Number(age) <= 100;
+
+  const footerConfig =
+    step === 1
+      ? {
+          buttonText: "Continue",
+          disabled: !name.trim() || !bio.trim() || !isValidAge,
+          onPress: () => handleStepChange(2),
+        }
+      : step === 2
+        ? {
+            buttonText: "Continue",
+            disabled: !(interests.length > 0 && lookingFor.length > 0),
+            onPress: () => handleStepChange(3),
+          }
+        : step === 3
+          ? {
+              buttonText: "Continue",
+              disabled: !(gender !== undefined && occupation !== undefined),
+              onPress: () => handleStepChange(4),
+            }
+          : {
+              buttonText: "Create Account",
+              disabled: !photo,
+              onPress: () => handleStepChange(5),
+            };
+
   return (
-    <AppScreen showBackButton={true} loading={loading} scrollable={true} goBackPress={handleGoBack}>
+    <View style={{ flex: 1, backgroundColor: theme.background }}>
+      <AppScreen showBackButton={true} loading={loading} scrollable={true} goBackPress={handleGoBack}>
 
-      <VStack gap="sm" className="mb-0">
-        <HStack className="items-center justify-between">
-          <Text className="text-sm font-semibold text-foreground">
-            Step {step} of {totalSteps}
+        <VStack gap="sm" className="mb-0">
+          <HStack className="items-center justify-between">
+            <Text className="text-sm font-semibold text-foreground">
+              Step {step} of {totalSteps}
+            </Text>
+
+            <Text className="text-sm font-semibold text-primary">
+              {progressPercent}% complete
+            </Text>
+          </HStack>
+
+          <View className="h-2 overflow-hidden rounded-full bg-muted">
+            <View
+              className="h-full rounded-full bg-primary"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </View>
+
+          <Text className="text-xs text-muted-foreground">
+            {[
+              "Basic information",
+              "Interests & preferences",
+              "About your lifestyle",
+              "Profile photo",
+            ][step - 1]}
           </Text>
+        </VStack>
 
-          <Text className="text-sm font-semibold text-primary">
-            {progressPercent}% complete
-          </Text>
-        </HStack>
+        {step === 1 && (
+          <Step1 name={name} setName={setName} age={age} setAge={setAge} dob={dob} setDob={setDob} bio={bio} setBio={setBio} />
+        )}
 
-        <View className="h-2 overflow-hidden rounded-full bg-muted">
-          <View
-            className="h-full rounded-full bg-primary"
-            style={{ width: `${progressPercent}%` }}
-          />
-        </View>
+        {step === 2 && (
+          <Step2 interests={interests} setInterests={setInterests} lookingFor={lookingFor} setLookingFor={setLookingFor} />
+        )}
 
-        <Text className="text-xs text-muted-foreground">
-          {[
-            "Basic information",
-            "Interests & preferences",
-            "About your lifestyle",
-            "Profile photo",
-          ][step - 1]}
-        </Text>
-      </VStack>
+        {step === 3 && (
+          <Step3 gender={gender} setGender={setGender} occupation={occupation} setOccupation={setOccupation} referralId={referralId} setReferralId={setReferralId} />
+        )}
 
-      {step === 1 && (
-        <Step1 name={name} setName={setName} age={age} setAge={setAge} dob={dob} setDob={setDob} bio={bio} setBio={setBio} onSuccess={() => handleStepChange(2)} />
-      )}
-
-      {step === 2 && (
-        <Step2 interests={interests} setInterests={setInterests} lookingFor={lookingFor} setLookingFor={setLookingFor} onSuccess={() => handleStepChange(3)} />
-      )}
-
-      {step === 3 && (
-        <Step3 gender={gender} setGender={setGender} occupation={occupation} setOccupation={setOccupation} referralId={referralId} setReferralId={setReferralId} onSuccess={() => handleStepChange(4)} />
-      )}
-
-      {step === 4 && (
-        <Step4 photo={photo} setPhoto={setPhoto} onSuccess={() => handleStepChange(5)} />
-      )}
-      {/* 
+        {step === 4 && (
+          <Step4 photo={photo} setPhoto={setPhoto} />
+        )}
+        {/*
       <View>
         <Button
           loading={loading}
@@ -273,6 +364,22 @@ export default function CreateProfileScreen() {
           Back
         </Button>
       </View> */}
-    </AppScreen>
+      </AppScreen>
+
+      {/* Fixed footer: always above the keyboard, lifted by useFooterKeyboardPadding. */}
+      <View
+        className="px-6"
+        style={{
+          paddingBottom: footerKeyboardPadding,
+          backgroundColor: theme.background,
+        }}
+      >
+        <OnboardingFooter
+          onPress={footerConfig.onPress}
+          disabled={loading || footerConfig.disabled}
+          buttonText={footerConfig.buttonText}
+        />
+      </View>
+    </View>
   );
 }
