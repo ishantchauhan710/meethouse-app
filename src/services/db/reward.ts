@@ -1,106 +1,64 @@
 import { getAuth } from "@react-native-firebase/auth";
 import {
     collection,
-    doc,
     getDocs,
     getFirestore,
-    increment,
     orderBy,
     query,
-    runTransaction,
-    serverTimestamp,
+    Timestamp,
     where,
 } from "@react-native-firebase/firestore";
+import { httpsCallable } from "@react-native-firebase/functions";
 
 import { Reward, RewardType } from "../../types/db";
-import { USERS_COLLECTION } from "./user";
+import { requireOwner } from "./authGuard";
+import { cloudFunctions } from "./functions";
 
 const db = getFirestore();
 
 export const REWARDS_COLLECTION = "rewards";
 
+type RewardResponse = {
+    id: string;
+    userId: string;
+    type: RewardType;
+    title: string;
+    description: string;
+    points: number;
+    createdAt: string;
+};
+
+// Converts the callable's JSON reward (ISO date string) into a
+// Reward with a Firestore Timestamp.
+function toReward(response: RewardResponse): Reward {
+    return {
+        ...response,
+        createdAt: Timestamp.fromDate(new Date(response.createdAt)),
+    };
+}
+
+// Claims a daily reward. The once-per-day check and point grant
+// run in the server callable, so rewards cannot be farmed.
 export async function createReward(
     userId: string,
     type: RewardType,
     title: string,
     description: string,
 ): Promise<Reward> {
-    const currentUser = getAuth().currentUser;
+    requireOwner(userId);
 
-    if (!currentUser) {
-        throw new Error("User is not authenticated.");
-    }
+    const callable = httpsCallable<
+        { type: RewardType; title: string; description: string },
+        RewardResponse
+    >(cloudFunctions, "claimDailyReward");
 
-    if (currentUser.uid !== userId) {
-        throw new Error("Unauthorized.");
-    }
+    const result = await callable({ type, title, description });
 
-    const points = getRewardPoints(type);
-
-    const rewardRef = doc(
-        collection(db, REWARDS_COLLECTION),
-    );
-
-    const userRef = doc(
-        db,
-        USERS_COLLECTION,
-        userId,
-    );
-
-    const reward: Reward = {
-        id: rewardRef.id,
-        userId,
-        type,
-        title,
-        description,
-        points,
-    };
-
-    await runTransaction(db, async (transaction) => {
-        const userSnapshot = await transaction.get(userRef);
-
-        if (!userSnapshot.exists()) {
-            throw new Error("User profile not found.");
-        }
-
-        const lastRewardClaimedOn =
-            userSnapshot.data()?.lastRewardClaimedOn?.toDate?.() ?? null;
-
-        const now = new Date();
-
-        if (lastRewardClaimedOn) {
-            const lastDate = new Date(
-                lastRewardClaimedOn.getFullYear(),
-                lastRewardClaimedOn.getMonth(),
-                lastRewardClaimedOn.getDate()
-            );
-
-            const today = new Date(
-                now.getFullYear(),
-                now.getMonth(),
-                now.getDate()
-            );
-
-            if (lastDate.getTime() === today.getTime()) {
-                throw new Error("Reward already claimed today.");
-            }
-        }
-
-        transaction.set(rewardRef, {
-            ...reward,
-            createdAt: serverTimestamp(),
-        });
-
-        transaction.update(userRef, {
-            rewardCount: increment(points),
-            lastRewardClaimedOn: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-        });
-    });
-
-    return reward;
+    return toReward(result.data);
 }
 
+// Lists the caller's own rewards, newest first. An empty user id
+// returns an empty list instead of erroring.
 export async function getRewards(
     userId: string,
 ): Promise<Reward[]> {
@@ -108,15 +66,7 @@ export async function getRewards(
         return [];
     }
 
-    const currentUser = getAuth().currentUser;
-
-    if (!currentUser) {
-        throw new Error("User is not authenticated.");
-    }
-
-    if (currentUser.uid !== userId) {
-        throw new Error("Unauthorized.");
-    }
+    requireOwner(userId);
 
     const rewardsQuery = query(
         collection(db, REWARDS_COLLECTION),
@@ -144,6 +94,8 @@ export function getRewardPoints(type: RewardType): number {
     }
 }
 
+// Grants referral rewards for a referral code. Returns null when
+// there is no code, no signed-in user, or no reward to grant.
 export async function giveReferralPoints(
     referralId: string,
 ): Promise<Reward[] | null> {
@@ -152,81 +104,16 @@ export async function giveReferralPoints(
     const loggedInUser = getAuth().currentUser;
     if (!loggedInUser) return null;
 
-    const usersSnapshot = await getDocs(
-        query(
-            collection(db, USERS_COLLECTION),
-            where("referralId", "==", referralId)
-        )
-    );
+    const callable = httpsCallable<
+        { referralId: string },
+        { rewards: RewardResponse[] | null }
+    >(cloudFunctions, "grantReferralReward");
 
-    if (usersSnapshot.empty) {
-        console.log("Referral user not found.");
+    const result = await callable({ referralId });
+
+    if (!result.data.rewards) {
         return null;
     }
 
-    const referredUserDoc = usersSnapshot.docs[0];
-    const referredUserRef = referredUserDoc.ref;
-    const loggedInUserRef = doc(db, USERS_COLLECTION, loggedInUser.uid);
-
-    // Prevent rewarding the same user twice if they refer themselves.
-    if (loggedInUser.uid === referredUserDoc.id) return null;
-
-    const points = getRewardPoints("referral");
-
-    const loggedInRewardRef = doc(collection(db, REWARDS_COLLECTION));
-    const referredRewardRef = doc(collection(db, REWARDS_COLLECTION));
-
-    const loggedInReward: Reward = {
-        id: loggedInRewardRef.id,
-        userId: loggedInUser.uid,
-        type: "referral",
-        title: "Referral Reward",
-        description: "You earned points for referring a user.",
-        points,
-    };
-
-    const referredReward: Reward = {
-        id: referredRewardRef.id,
-        userId: referredUserDoc.id,
-        type: "referral",
-        title: "Welcome Referral Reward",
-        description: "You earned points for joining through a referral.",
-        points,
-    };
-
-    const success = await runTransaction(db, async (transaction) => {
-        const loggedInUserSnapshot = await transaction.get(loggedInUserRef);
-        const referredUserSnapshot = await transaction.get(referredUserRef);
-
-        if (
-            !loggedInUserSnapshot.exists() ||
-            !referredUserSnapshot.exists()
-        ) {
-            return false;
-        }
-
-        transaction.set(loggedInRewardRef, {
-            ...loggedInReward,
-            createdAt: serverTimestamp(),
-        });
-
-        transaction.set(referredRewardRef, {
-            ...referredReward,
-            createdAt: serverTimestamp(),
-        });
-
-        transaction.update(loggedInUserRef, {
-            rewardCount: increment(points),
-            updatedAt: serverTimestamp(),
-        });
-
-        transaction.update(referredUserRef, {
-            rewardCount: increment(points),
-            updatedAt: serverTimestamp(),
-        });
-
-        return true;
-    });
-
-    return success ? [loggedInReward, referredReward] : null;
+    return result.data.rewards.map(toReward);
 }

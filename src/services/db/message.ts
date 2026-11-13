@@ -17,11 +17,35 @@ import {
 
 import { useMessageStore } from "@/src/store/message";
 import { Message } from "../../types/db";
+import { requireSignedInUser } from "./authGuard";
 import { CHATS_COLLECTION } from "./chat";
 
 const db = getFirestore();
 
 export const MESSAGES_SUBCOLLECTION = "messages";
+
+// Longest allowed message text. Matches the server validation and
+// the Firestore rule so all three reject the same messages.
+export const MAX_MESSAGE_LENGTH = 2000;
+
+// Fetches a message and throws unless the caller sent it. The
+// action word keeps the edit/delete error messages exact.
+async function requireOwnMessage(
+    chatId: string,
+    messageId: string,
+    uid: string,
+    action: "edit" | "delete",
+): Promise<void> {
+    const snapshot = await getDoc(getMessageDocument(chatId, messageId));
+
+    if (!snapshot.exists()) {
+        throw new Error("Message not found.");
+    }
+
+    if ((snapshot.data() as Message).senderId !== uid) {
+        throw new Error(`You can only ${action} your own messages.`);
+    }
+}
 
 function getMessagesCollection(chatId: string) {
     return collection(
@@ -45,10 +69,18 @@ function getMessageDocument(
     );
 }
 
+// Sends a message. The sender is forced to the signed-in user and
+// the text length is capped before anything is written.
 export async function createMessage(
     chatId: string,
     message: Omit<Message, "id" | "createdAt" | "updatedAt">
 ): Promise<Message> {
+    const uid = requireSignedInUser().uid;
+
+    if ((message.text ?? "").length > MAX_MESSAGE_LENGTH) {
+        throw new Error("Message is too long.");
+    }
+
     const messageRef = doc(
         getMessagesCollection(chatId)
     );
@@ -67,7 +99,8 @@ export async function createMessage(
 
     const chat = chatSnap.data();
 
-    const senderId = message.senderId;
+    // The sender is always the signed-in user, never caller input.
+    const senderId = uid;
 
     const receiverId = chat.members.find(
         (id: string) => id !== senderId
@@ -75,6 +108,7 @@ export async function createMessage(
 
     const newMessage: Message = {
         ...message,
+        senderId,
         id: messageRef.id,
         seenBy: [senderId],
     };
@@ -138,6 +172,8 @@ export async function getUnreadMessages(
         );
 }
 
+// Edits a message's text. Only the sender may edit, and only the
+// text field changes.
 export async function updateMessage(
     chatId: string,
     id: string,
@@ -151,6 +187,14 @@ export async function updateMessage(
         >
     >
 ): Promise<void> {
+    const uid = requireSignedInUser().uid;
+
+    if (data.text !== undefined && data.text.length > MAX_MESSAGE_LENGTH) {
+        throw new Error("Message is too long.");
+    }
+
+    await requireOwnMessage(chatId, id, uid, "edit");
+
     const payload = Object.fromEntries(
         Object.entries(data).filter(
             ([, value]) => value !== undefined
@@ -222,10 +266,15 @@ export async function markAllMessagesSeen(
     ]);
 }
 
+// Deletes a message. Only the sender may delete it.
 export async function deleteMessage(
     chatId: string,
     id: string
 ): Promise<void> {
+    const uid = requireSignedInUser().uid;
+
+    await requireOwnMessage(chatId, id, uid, "delete");
+
     await deleteDoc(
         getMessageDocument(chatId, id)
     );

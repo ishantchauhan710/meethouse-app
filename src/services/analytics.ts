@@ -1,6 +1,7 @@
 import {
     getAnalytics,
     logEvent,
+    setAnalyticsCollectionEnabled,
     setUserId,
 } from "@react-native-firebase/analytics";
 
@@ -23,6 +24,16 @@ export const Analytics = {
             await setUserId(analytics, uid);
         } catch (error) {
             console.log("Analytics user ID error:", error);
+        }
+    },
+
+    // Turns collection on or off at runtime, driven by the
+    // user's consent choice in Settings (defaults to off).
+    setCollectionEnabled: async (enabled: boolean) => {
+        try {
+            await setAnalyticsCollectionEnabled(analytics, enabled);
+        } catch (error) {
+            console.log("Analytics collection error:", error);
         }
     },
 };

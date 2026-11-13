@@ -95,12 +95,23 @@ export interface User {
     updatedAt?: Timestamp;
 }
 
+// Private profile fields, stored in `userPrivate/{uid}` and readable
+// only by the owner. Never written to the public user document.
+export interface UserPrivate {
+    email?: string;
+    phoneNumber?: string;
+    dateOfBirth?: string;
+    fcmToken?: string;
+}
+
 export type UserLocation = {
     id: string;
     userId: string;
     latitude: number;
     longitude: number;
     geohash: string;
+    // False while the user is in ghost mode: hidden from discovery.
+    visible?: boolean;
     createdAt?: Timestamp;
     updatedAt?: Timestamp;
 

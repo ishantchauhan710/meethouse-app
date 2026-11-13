@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { FieldValue } from "firebase-admin/firestore";
 import { distanceBetween, geohashForLocation, geohashQueryBounds } from "geofire-common";
 
@@ -6,6 +7,10 @@ import { USERS } from "../constants/users";
 import { auth, db } from "../firebase";
 import { User, UserLocation } from "../types/db";
 
+// Seeds demo users near the given location when too few real users
+// are nearby. Runs server-side only: bot accounts get random
+// per-account passwords, and their coordinates are rounded like
+// every other stored location.
 export async function handleBotCreation(
     latitude: number,
     longitude: number,
@@ -13,8 +18,6 @@ export async function handleBotCreation(
 ) {
     console.log("--------------------------------");
     console.log("handleBotCreation triggered");
-    console.log("Latitude:", latitude);
-    console.log("Longitude:", longitude);
     console.log("Radius:", radiusInM);
     console.log("--------------------------------");
 
@@ -72,7 +75,7 @@ export async function handleBotCreation(
 
         const bot = botData[i];
         const profile = bot.user;
-        const password = '!Azk2Zk3'; // Common password for all bots
+        const password = randomBytes(32).toString("base64url"); // Random per-bot password, never logged or stored.
 
         // Create Firebase Auth account
         const authUser = await auth.createUser({
@@ -89,14 +92,20 @@ export async function handleBotCreation(
 
 
         // Generate random coordinates within radius and provided coords
-        const coords = getRandomCoordinates(latitude, longitude, radiusInM);
-        const botLatitude = coords.latitude;
-        const botLongitude = coords.longitude;
+        const randomCoordinates = getRandomCoordinates(latitude, longitude, radiusInM);
+        // Discovery uses an approximate area only (~100 m): round the
+        // stored coordinates to 3 decimals, like real user locations.
+        const botLatitude = Math.round(randomCoordinates.latitude * 1000) / 1000;
+        const botLongitude = Math.round(randomCoordinates.longitude * 1000) / 1000;
 
         const geohash = geohashForLocation([
             botLatitude,
             botLongitude,
         ]);
+
+        // Private fields live in `userPrivate`, never in the user doc.
+        const botDateOfBirth =
+            getRandomDateForAge(profile.age).toISOString();
 
         // Firestore User Document
         const userData: User = {
@@ -104,7 +113,6 @@ export async function handleBotCreation(
             uid,
             displayName: profile.displayName,
             age: profile.age,
-            dateOfBirth: getRandomDateForAge(profile.age).toISOString(),
             bio: profile.bio,
             interests: profile.interests ?? [],
             lookingFor: getRandomItems(LOOKING_FOR_OPTIONS, getRandomNumber(3)),
@@ -112,7 +120,6 @@ export async function handleBotCreation(
             occupation: getRandomItem(OCCUPATION_OPTIONS)!,
             profilePictureUrl: profile.profilePictureUrl ?? "",
             profilePictureUrls: profile.profilePictureUrls ?? [],
-            email: profile.email,
             accountStatus: "active",
             emailVerified: true,
             accountVerified: true,
@@ -144,6 +151,7 @@ export async function handleBotCreation(
             latitude: botLatitude,
             longitude: botLongitude,
             geohash,
+            visible: true,
             createdAt: FieldValue.serverTimestamp(),
             updatedAt: FieldValue.serverTimestamp(),
         };
@@ -157,6 +165,13 @@ export async function handleBotCreation(
         batch.set(db.collection("users").doc(uid), userData);
 
         batch.set(db.collection("user_locations").doc(uid), locationData);
+
+        batch.set(db.collection("userPrivate").doc(uid), {
+            email: profile.email,
+            dateOfBirth: botDateOfBirth,
+            createdAt: FieldValue.serverTimestamp(),
+            updatedAt: FieldValue.serverTimestamp(),
+        });
 
         await batch.commit();
 

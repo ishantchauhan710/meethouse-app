@@ -38,8 +38,6 @@ export async function registerForPushNotifications() {
 
         const token = await getToken(messaging);
 
-        console.log("FCM Token:", token);
-
         return token;
     } catch (error) {
         console.error(

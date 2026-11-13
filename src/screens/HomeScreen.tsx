@@ -96,7 +96,7 @@ export default function HomeScreen() {
       let currentLocation: LocationData | null = null;
 
       if (shouldUseCustomLocation) {
-        console.log("[Location] Using custom location:", user!.customLocationLatitude, user!.customLocationLongitude);
+        console.log("[Location] Using custom location");
         currentLocation = {
           latitude: user!.customLocationLatitude!,
           longitude: user!.customLocationLongitude!,
@@ -106,7 +106,10 @@ export default function HomeScreen() {
         currentLocation = await locationService.getCurrentLocation();
       }
 
-      await userLocationRepository.updateUserLocation(authUser.uid, currentLocation);
+      // Ghost mode hides the stored location from discovery.
+      const isVisible = !(user?.ghostMode ?? false);
+
+      await userLocationRepository.updateUserLocation(authUser.uid, currentLocation, isVisible);
 
       const now = new Date();
       setLocation(currentLocation);

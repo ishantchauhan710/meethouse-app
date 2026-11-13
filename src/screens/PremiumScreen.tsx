@@ -82,20 +82,11 @@ export default function PremiumScreen() {
         throw new Error("Premium subscription has expired.");
       }
 
-      console.log("Updating Firestore premium status...");
-
-      // Update Firestore + Zustand + Cache
-      // await purchaseRepository.giveUserPremium(
-      //   productId,
-      //   transactionId,
-      //   Platform.OS as "ios" | "android",
-      //   Timestamp.fromDate(purchasedOn),
-      //   expiresOn ? Timestamp.fromDate(expiresOn) : null,
-      // );
-
-      console.log("Firestore premium status updated.");
-      console.log("Zustand premium status updated.");
-      console.log("Premium activated successfully.");
+      // Premium status syncs server-side via the RevenueCat webhook:
+      // the webhook verifies the purchase and updates Firestore, so
+      // the client never writes premium status itself.
+      console.log("Premium will sync via the RevenueCat webhook.");
+      console.log("Premium purchase verified.");
       console.log("========== PREMIUM SYNC END ==========");
 
     } catch (error) {

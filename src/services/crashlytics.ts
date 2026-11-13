@@ -2,6 +2,7 @@ import {
     getCrashlytics,
     log,
     recordError,
+    setCrashlyticsCollectionEnabled,
     setUserId,
 } from "@react-native-firebase/crashlytics";
 
@@ -30,6 +31,16 @@ export const Crashlytics = {
             await setUserId(crashlytics, uid);
         } catch (error) {
             console.log("Crashlytics user ID error:", error);
+        }
+    },
+
+    // Turns collection on or off at runtime, driven by the
+    // user's consent choice in Settings (defaults to off).
+    setCollectionEnabled: async (enabled: boolean) => {
+        try {
+            await setCrashlyticsCollectionEnabled(crashlytics, enabled);
+        } catch (error) {
+            console.log("Crashlytics collection error:", error);
         }
     },
 };

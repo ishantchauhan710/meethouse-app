@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { TextInput, View } from "react-native";
 
 import Pressable from "../ui/Pressable";
+import { MAX_MESSAGE_LENGTH } from "../../services/db/message";
 
 type Props = {
     onSend(text: string): void;
@@ -103,6 +104,7 @@ export default function MessageInput({
                     placeholder="Message..."
                     placeholderTextColor="#A1A1AA"
                     multiline
+                    maxLength={MAX_MESSAGE_LENGTH}
                     textAlignVertical="center"
                     returnKeyType="send"
                     blurOnSubmit={false}

@@ -29,7 +29,7 @@ import { HStack, VStack } from "../components/ui/Stack";
 import Text from "../components/ui/Text";
 import TextField from "../components/ui/TextField";
 import { useImagePreview } from "../providers/ImageViewProvider";
-import { userRepository } from "../repository";
+import { userPrivateRepository, userRepository } from "../repository";
 import { deleteProfilePhoto, uploadProfilePhoto, uploadProfilePhotos } from "../services/db/storage";
 import { isAtLeast18 } from "../util/date";
 import { showInfo } from "../util/toast";
@@ -434,10 +434,9 @@ export default function EditProfileScreen() {
                 profilePictureUrls: finalPhotos,
             };
 
-            // Only add dateOfBirth when it exists.
-            if (dob) {
-                updateObj.dateOfBirth = dob.toISOString();
-            }
+            // Date of birth lives in the private profile document,
+            // never in the public user document.
+            const dobIso = dob ? dob.toISOString() : undefined;
 
             // Only add optional string values when non-empty.
             if (cleanOccupation) {
@@ -499,6 +498,13 @@ export default function EditProfileScreen() {
                 updateObj
             );
 
+            if (dobIso) {
+                await userPrivateRepository.updateUserPrivate(
+                    user.id,
+                    { dateOfBirth: dobIso },
+                );
+            }
+
             /*
              * Update local Zustand state.
              */
@@ -507,6 +513,7 @@ export default function EditProfileScreen() {
                     ? {
                         ...state.user,
                         ...updateObj,
+                        ...(dobIso ? { dateOfBirth: dobIso } : {}),
                     }
                     : state.user,
             }));

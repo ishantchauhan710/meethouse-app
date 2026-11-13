@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 
-import { userRepository } from "@/src/repository";
+import { userPrivateRepository } from "@/src/repository";
 import {
     listenForTokenRefresh,
     registerForPushNotifications,
@@ -45,7 +45,7 @@ export function usePushNotifications(
         if (cancelled) return;
 
         if (token && token !== currentToken) {
-          await userRepository.updateUser(userId, {
+          await userPrivateRepository.updateUserPrivate(userId, {
             fcmToken: token,
           });
         }
@@ -56,7 +56,7 @@ export function usePushNotifications(
           listenForTokenRefresh(async token => {
             if (cancelled) return;
 
-            await userRepository.updateUser(userId, {
+            await userPrivateRepository.updateUserPrivate(userId, {
               fcmToken: token,
             });
           });

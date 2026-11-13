@@ -234,9 +234,10 @@ export default function DiscoverySettingsScreen() {
                     />
 
                     <Text className="flex-1 text-[13px] leading-5 text-muted-foreground">
-                        Your exact location is never shown
-                        to other people. Only an approximate
-                        area is used for discovery.
+                        Only an approximate area (about 100 m)
+                        is used for discovery. Your exact
+                        location is never stored or shown
+                        to other people.
                     </Text>
                 </HStack>
             </VStack>

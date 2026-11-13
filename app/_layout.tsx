@@ -3,6 +3,7 @@ import { AuthProvider } from "@/src/providers/AuthProvider";
 import { ThemeProvider, useTheme } from "@/src/providers/ThemeProvider";
 import { initializeServices } from "@/src/services/init";
 import { initializeRemoteConfig } from "@/src/services/remoteConfig";
+import { applyStoredAnalyticsConsent } from "@/src/services/analyticsConsent";
 
 import {
   Poppins_400Regular,
@@ -111,6 +112,8 @@ export default function RootLayout() {
 
   useEffect(() => {
     initializeServices();
+    // Apply the stored analytics consent choice (off by default).
+    void applyStoredAnalyticsConsent();
   }, []);
 
   useEffect(() => {

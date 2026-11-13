@@ -5,11 +5,24 @@ import { UserLocation } from "../types/db";
 
 export async function updateUserLocation(
     userId: string,
-    location: LocationData
+    location: LocationData,
+    visible: boolean
 ): Promise<void> {
     await userLocationService.updateUserLocation(
         userId,
-        location
+        location,
+        visible
+    );
+}
+
+// Repository pass-through for the ghost-mode visibility flag.
+export async function setUserLocationVisibility(
+    userId: string,
+    visible: boolean
+): Promise<void> {
+    await userLocationService.setUserLocationVisibility(
+        userId,
+        visible
     );
 }
 

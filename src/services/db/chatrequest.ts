@@ -13,19 +13,23 @@ import {
     updateDoc,
     where
 } from "@react-native-firebase/firestore";
+import { httpsCallable } from "@react-native-firebase/functions";
 
 import { userRepository } from "@/src/repository";
 import { useUserStore } from "@/src/store/user";
 import { verifyPremium } from "@/src/util/premium";
-import { ChatRequest, User } from "../../types/db";
+import { ChatRequest, ChatRequestStatus } from "../../types/db";
 import { CHATS_COLLECTION, getChatId } from "./chat";
+import { cloudFunctions } from "./functions";
 import { MESSAGES_SUBCOLLECTION } from "./message";
-import { USERS_COLLECTION } from "./user";
 
 const db = getFirestore();
 
 export const CHAT_REQUESTS_COLLECTION = "chat_requests";
 
+// Sends a chat request through the server callable, which runs
+// the block check and the daily-limit check. Local limits update
+// only after the server confirms success.
 export async function createChatRequest(
     receiverId: string,
     message: string
@@ -40,87 +44,65 @@ export async function createChatRequest(
         throw new Error("You cannot send a chat request to yourself.");
     }
 
-    const userRef = doc(db, USERS_COLLECTION, senderId);
-    const requestRef = doc(collection(db, CHAT_REQUESTS_COLLECTION));
-
-    const request: ChatRequest = {
-        id: requestRef.id,
-        senderId,
-        receiverId,
-        message,
-        status: "pending",
-    };
-
-    // Values to sync with Zustand after the transaction succeeds.
-    let updatedCount = 0;
-    let maxRequests = 5;
-    let nextReset = new Date();
-
-    await runTransaction(db, async (transaction) => {
-        const userSnap = await transaction.get(userRef);
-
-        if (!userSnap.exists()) {
-            throw new Error("User not found.");
+    const callable = httpsCallable<
+        { receiverId: string; message: string },
+        {
+            request: {
+                id: string;
+                senderId: string;
+                receiverId: string;
+                message: string;
+                status: ChatRequestStatus;
+                createdAt: string;
+                updatedAt: string;
+            };
+            counts: {
+                maxRequestsPerDay: number;
+                requestsSentCount: number;
+                resetLimitsOn: string;
+            };
         }
+    >(cloudFunctions, "sendChatRequest");
 
-        const user = userSnap.data() as User;
-        const now = new Date();
+    try {
+        const result = await callable({ receiverId, message });
+        const { request, counts } = result.data;
 
-        maxRequests = user.maxRequestsPerDay ?? 5;
-        console.log("Max Requests Per Day:", maxRequests);
+        // Update Zustand only after the server confirms success.
+        useUserStore.getState().updateUser({
+            maxRequestsPerDay: counts.maxRequestsPerDay,
+            requestsSentCount: counts.requestsSentCount,
+            resetLimitsOn: Timestamp.fromDate(
+                new Date(counts.resetLimitsOn)
+            ),
+        });
 
-        const resetAt = user.resetLimitsOn?.toDate();
-        console.log("Reset Limits On:", resetAt);
-        console.log("Now:", now);
-        const shouldReset = !resetAt || now >= resetAt;
+        return {
+            id: request.id,
+            senderId: request.senderId,
+            receiverId: request.receiverId,
+            message: request.message,
+            status: request.status,
+            createdAt: Timestamp.fromDate(new Date(request.createdAt)),
+            updatedAt: Timestamp.fromDate(new Date(request.updatedAt)),
+        };
+    } catch (error) {
+        // Hitting the daily limit sends the user to Premium, but the
+        // error still propagates so the caller never treats the
+        // request as sent.
+        const errorCode = (error as { code?: unknown })?.code;
+        const errorMessage = error instanceof Error ? error.message : "";
 
-        console.log("Should Reset:", shouldReset);
-
-        const currentCount = shouldReset
-            ? 0
-            : (user.requestsSentCount ?? 0);
-
-        console.log("Current Count:", currentCount);
-
-        if (currentCount >= maxRequests && !(user.hasPremium) && !shouldReset) {
+        if (
+            (typeof errorCode === "string" &&
+                errorCode.includes("resource-exhausted")) ||
+            errorMessage.includes("DAILY_LIMIT_REACHED")
+        ) {
             verifyPremium();
-
-            return;
         }
 
-        nextReset = shouldReset
-            ? new Date(now)
-            : new Date(resetAt!);
-
-        if (shouldReset) {
-            nextReset.setDate(nextReset.getDate() + 1);
-            nextReset.setHours(0, 0, 0, 0);
-        }
-
-        updatedCount = currentCount + 1;
-
-        transaction.update(userRef, {
-            maxRequestsPerDay: maxRequests,
-            requestsSentCount: updatedCount,
-            resetLimitsOn: Timestamp.fromDate(nextReset),
-            updatedAt: serverTimestamp(),
-        });
-
-        transaction.set(requestRef, {
-            ...request,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-        });
-    });
-
-    // Update Zustand only after Firestore confirms success.
-    useUserStore.getState().updateUser({
-        maxRequestsPerDay: maxRequests,
-        requestsSentCount: updatedCount,
-        resetLimitsOn: Timestamp.fromDate(nextReset),
-    });
-
-    return request;
+        throw error;
+    }
 }
 
 export async function updateChatRequest(
@@ -291,6 +273,16 @@ export async function acceptChatRequest(
             );
         }
 
+        // Only the receiver may accept, checked inside the
+        // transaction so the request cannot change underneath.
+        const uid = getAuth().currentUser?.uid;
+
+        if (!uid || requestData.receiverId !== uid) {
+            throw new Error(
+                "Only the receiver can accept this chat request."
+            );
+        }
+
         const chatId = getChatId(
             request.senderId,
             request.receiverId
@@ -304,9 +296,6 @@ export async function acceptChatRequest(
 
         const chatSnap =
             await transaction.get(chatRef);
-
-
-        const uid = getAuth().currentUser!.uid;
 
         if (!chatSnap.exists()) {
             transaction.set(chatRef, {
