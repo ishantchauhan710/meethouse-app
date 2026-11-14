@@ -1,6 +1,7 @@
 import { isAtLeast18 } from "@/src/util/date";
 import { showError } from "@/src/util/toast";
 import DatePicker from "../ui/DatePicker";
+import KeyboardScreen from "../ui/KeyboardScreen";
 import SectionHeader from "../ui/SectionHeader";
 import { VStack } from "../ui/Stack";
 import Text from "../ui/Text";
@@ -69,57 +70,59 @@ export default function Step1({
         Number(age) <= 100;
 
     return (
-        <VStack
-            gap="xl"
-            className="flex-1"
-        >
-            {/* Header */}
-            <SectionHeader
-                title="Let's get to know you"
-                description="Tell us a little about yourself. This is what people will see when they discover you."
-            />
-
-            {/* Form */}
-            <VStack gap="lg">
-                {/* Name */}
-                <TextField
-                    label="Your name"
-                    value={name}
-                    onChangeText={setName}
-                    placeholder="What should we call you?"
-                    startIcon="person-outline"
+        <KeyboardScreen>
+            <VStack
+                gap="xl"
+                className="flex-1"
+            >
+                {/* Header */}
+                <SectionHeader
+                    title="Let's get to know you"
+                    description="Tell us a little about yourself. This is what people will see when they discover you."
                 />
 
-                {/* Date of birth */}
-                <DatePicker
-                    value={dob}
-                    onChange={handleDobChange}
-                />
-
-                {/* Bio */}
-                <VStack gap="sm">
+                {/* Form */}
+                <VStack gap="lg">
+                    {/* Name */}
                     <TextField
-                        label="About you"
-                        value={bio}
-                        onChangeText={setBio}
-                        placeholder="A short punchy intro"
-                        multiline
-                        maxLength={150}
-                        inputClassName="min-h-32"
+                        label="Your name"
+                        value={name}
+                        onChangeText={setName}
+                        placeholder="What should we call you?"
+                        startIcon="person-outline"
                     />
 
-                    <Text className="px-1 text-sm leading-5 text-muted-foreground">
-                        Keep it natural. A few genuine words are better than a perfect
-                        introduction.
-                    </Text>
-                </VStack>
-            </VStack>
+                    {/* Date of birth */}
+                    <DatePicker
+                        value={dob}
+                        onChange={handleDobChange}
+                    />
 
-            {/* Footer */}
-            <OnboardingFooter
-                onPress={onSuccess}
-                disabled={!name.trim() || !bio.trim() || !isValidAge}
-            />
-        </VStack>
+                    {/* Bio */}
+                    <VStack gap="sm">
+                        <TextField
+                            label="About you"
+                            value={bio}
+                            onChangeText={setBio}
+                            placeholder="A short punchy intro"
+                            multiline
+                            maxLength={150}
+                            inputClassName="min-h-32"
+                        />
+
+                        <Text className="px-1 text-sm leading-5 text-muted-foreground">
+                            Keep it natural. A few genuine words are better than a perfect
+                            introduction.
+                        </Text>
+                    </VStack>
+                </VStack>
+
+                {/* Footer */}
+                <OnboardingFooter
+                    onPress={onSuccess}
+                    disabled={!name.trim() || !bio.trim() || !isValidAge}
+                />
+            </VStack>
+        </KeyboardScreen>
     );
 }
