@@ -106,7 +106,7 @@ export default function AppLayout() {
         focused: boolean;
     }) => {
         const photoURL =
-            authUser?.photoURL;
+            user?.profilePictureUrl;
 
         return (
             <View
