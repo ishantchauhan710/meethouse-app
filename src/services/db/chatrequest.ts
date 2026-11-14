@@ -26,6 +26,7 @@ const db = getFirestore();
 
 export const CHAT_REQUESTS_COLLECTION = "chat_requests";
 
+
 export async function createChatRequest(
     receiverId: string,
     message: string
@@ -51,13 +52,35 @@ export async function createChatRequest(
         status: "pending",
     };
 
-    // Values to sync with Zustand after the transaction succeeds.
     let updatedCount = 0;
     let maxRequests = 5;
     let nextReset = new Date();
 
     await runTransaction(db, async (transaction) => {
-        const userSnap = await transaction.get(userRef);
+        // Check for existing pending requests in both directions.
+        const requestsRef = collection(db, CHAT_REQUESTS_COLLECTION);
+
+        const [sentSnap, receivedSnap, userSnap] = await Promise.all([
+            getDocs(query(
+                requestsRef,
+                where("senderId", "==", senderId),
+                where("receiverId", "==", receiverId),
+                where("status", "==", "pending")
+            )),
+            getDocs(query(
+                requestsRef,
+                where("senderId", "==", receiverId),
+                where("receiverId", "==", senderId),
+                where("status", "==", "pending")
+            )),
+            transaction.get(userRef),
+        ]);
+
+        if (!sentSnap.empty || !receivedSnap.empty) {
+            throw new Error(
+                "A pending chat request already exists between you and this user."
+            );
+        }
 
         if (!userSnap.exists()) {
             throw new Error("User not found.");
@@ -67,24 +90,16 @@ export async function createChatRequest(
         const now = new Date();
 
         maxRequests = user.maxRequestsPerDay ?? 5;
-        console.log("Max Requests Per Day:", maxRequests);
 
         const resetAt = user.resetLimitsOn?.toDate();
-        console.log("Reset Limits On:", resetAt);
-        console.log("Now:", now);
         const shouldReset = !resetAt || now >= resetAt;
-
-        console.log("Should Reset:", shouldReset);
 
         const currentCount = shouldReset
             ? 0
             : (user.requestsSentCount ?? 0);
 
-        console.log("Current Count:", currentCount);
-
         if (currentCount >= maxRequests && !(user.hasPremium) && !shouldReset) {
             verifyPremium();
-
             return;
         }
 
@@ -113,7 +128,6 @@ export async function createChatRequest(
         });
     });
 
-    // Update Zustand only after Firestore confirms success.
     useUserStore.getState().updateUser({
         maxRequestsPerDay: maxRequests,
         requestsSentCount: updatedCount,

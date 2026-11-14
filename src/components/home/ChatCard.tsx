@@ -22,7 +22,7 @@ interface ChatCardProps {
   ) => Promise<number>;
 }
 
-type ChatStatus =
+export type ChatStatus =
   | "conversation"
   | "request_sent"
   | "request_received"

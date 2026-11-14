@@ -11,6 +11,7 @@ import { MEETUP_FREQUENCY_OPTIONS } from "../components/sheets/MeetupFrequencyBo
 import { RELIGIOUS_BELIEF_OPTIONS } from "../components/sheets/ReligiousBeliefs";
 import { ZODIAC_OPTIONS } from "../components/sheets/ZodiacPickerBottomSheet";
 import AppScreen from "../components/ui/AppScreen";
+import Button from "../components/ui/Button";
 import Chip from "../components/ui/Chip";
 import { AppImage } from "../components/ui/Image";
 import Pressable from "../components/ui/Pressable";
@@ -21,7 +22,9 @@ import { useImagePreview } from "../providers/ImageViewProvider";
 import { useTheme } from "../providers/ThemeProvider";
 import { chatRequestRepository } from "../repository";
 import { getUser } from "../repository/user";
-import { showInfo } from "../util/toast";
+import { ChatStatus } from "../services/db/chatrequest";
+import { useAuthStore } from "../store/auth";
+import { showInfo, showSuccess } from "../util/toast";
 
 interface ViewProfileScreenProps {
     id: string;
@@ -169,6 +172,106 @@ export default function ViewProfileScreen({
         };
     }, [id]);
 
+    // CHAT REQUEST
+
+    const authUser = useAuthStore((state) => state.authUser);
+    const isMe = authUser?.uid === id;
+    const targetUserId = id;
+    const [chatId, setChatId] = useState<string | null>(null);
+
+    const [chatStatus, setChatStatus] =
+        useState<ChatStatus | null>(null);
+
+    useEffect(() => {
+        if (!targetUserId || isMe) {
+            setChatStatus(null);
+            return;
+        }
+
+        let cancelled = false;
+
+        const loadStatus = async () => {
+            setChatStatus(null);
+
+            try {
+                const { status, chatId: id } =
+                    await chatRequestRepository.getChatStatus(
+                        targetUserId
+                    );
+
+                if (!cancelled) {
+                    setChatStatus(status);
+                    setChatId(id || null);
+                }
+            } catch (error) {
+                console.error(
+                    "Failed to get chat status:",
+                    error
+                );
+
+                if (!cancelled) {
+                    setChatStatus("none");
+                }
+            }
+        };
+
+        loadStatus();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [targetUserId, isMe]);
+
+    const [sendingRequest, setSendingRequest] = useState(false);
+
+    async function handleChat() {
+        try {
+            console.log("handleChat");
+            
+            setSendingRequest(true);
+            const targetUserId = id;
+            if (!targetUserId || !chatStatus) return;
+
+            console.log("chatStatus", chatStatus);
+
+            if (chatStatus === "conversation") {
+                router.push(`/messages/${chatId}`);
+                return;
+            }
+
+            // Don't allow another request if one is already sent.
+            if (chatStatus === "request_sent") {
+                return;
+            }
+
+            // if (!user.user || !onChatRequest) {
+            //     return;
+            // }
+
+            const result = await chatRequestRepository.createChatRequest(
+                targetUserId,
+                "Hello! I would like to connect with you."
+            );
+
+            if (result.chatId) {
+                showSuccess("Chat request sent");
+            }
+
+            chatRequestRepository.setChatStatusCache(
+                targetUserId,
+                { status: "request_sent" }
+            );
+
+
+            setChatStatus("request_sent");
+        } catch (err) {
+            console.log(err);
+        } finally {
+            setSendingRequest(false);
+        }
+    }
+
+    const theme = useTheme();
 
     if (!user) {
         return (
@@ -199,12 +302,31 @@ export default function ViewProfileScreen({
         );
     }
 
-    const theme = useTheme();
-
     return (
         <AppScreen
             showHeader
             showBackButton
+            headerRight={
+                <View className="max-w-36 text-center flex-row items-center ">
+                    <Button
+                        onPress={() => {
+                            handleChat();
+                        }}
+                        disabled={chatStatus === null ||
+                            chatStatus === "request_sent" || sendingRequest}
+                        variant="primary"
+                        startIcon="chatbubble"
+                    >
+                        {chatStatus === null
+                            ? "..."
+                            : chatStatus === "conversation"
+                                ? "Chat"
+                                : chatStatus === "request_sent"
+                                    ? "Sent"
+                                    : "Send"}
+                    </Button>
+                </View>
+            }
             headerTitle=""
             scrollable
             padding={false}

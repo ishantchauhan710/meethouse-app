@@ -1,7 +1,7 @@
 import { useTheme } from "@/src/providers/ThemeProvider";
 import { UserLocation } from "@/src/types/db";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
-import { useRef } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -11,6 +11,8 @@ import MapView, {
   PROVIDER_GOOGLE,
   Region
 } from "react-native-maps";
+import Supercluster from "supercluster";
+import ClusterMarker from "./ClusterMarker";
 import UserMarker from "./UserMarker";
 
 const CURRENT_USER_MARKER_SIZE = 52;
@@ -25,6 +27,9 @@ const CURRENT_LOCATION_DELTA = {
 };
 
 const CURRENT_LOCATION_ANIMATION_DURATION = 500;
+
+const MAX_RENDERED = 80;
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 interface MapProps {
   region: Region;
@@ -59,14 +64,75 @@ export default function Map({
     );
   };
 
+  // Current visible area, updated when the user stops panning or zooming
+  const [viewport, setViewport] = useState<Region>(region);
+
+  const handleRegionChangeComplete = useCallback(
+    (r: Region) => {
+      setViewport(r);
+      onRegionChangeComplete?.(r);
+    },
+    [onRegionChangeComplete]
+  );
+
+  // 1) Build the cluster index only when the users list changes
+  const index = useMemo(() => {
+    const sc = new Supercluster<{ u: UserLocation }>({
+      radius: 50,     // px: markers closer than this merge
+      maxZoom: 16,    // beyond this zoom, no clustering
+      minPoints: 3,   // fewer than 3 nearby users stay as individual markers
+    });
+    sc.load(
+      nearbyUsers.map((u) => ({
+        type: "Feature" as const,
+        properties: { u },
+        geometry: { type: "Point" as const, coordinates: [u.longitude, u.latitude] },
+      }))
+    );
+    return sc;
+  }, [nearbyUsers]);
+
+  // 2) Ask the index for what's inside the viewport at the current zoom
+  const items = useMemo(() => {
+    const zoom = clamp(Math.round(Math.log2(360 / viewport.longitudeDelta)), 0, 20);
+    const padLat = viewport.latitudeDelta * 0.7;   // slight padding so edge markers don't pop in
+    const padLng = viewport.longitudeDelta * 0.7;
+
+    const data = index
+      .getClusters(
+        [
+          clamp(viewport.longitude - padLng, -180, 180),
+          clamp(viewport.latitude - padLat, -85, 85),
+          clamp(viewport.longitude + padLng, -180, 180),
+          clamp(viewport.latitude + padLat, -85, 85),
+        ],
+        zoom
+      )
+      .slice(0, MAX_RENDERED);
+
+    console.log("Data: ", data)
+    return data;
+  }, [index, viewport]);
+
+  // 3) Tap a cluster to zoom in until it breaks apart
+  const zoomIntoCluster = (clusterId: number, lat: number, lng: number) => {
+    const z = Math.min(index.getClusterExpansionZoom(clusterId), 20);
+    const delta = 360 / Math.pow(2, z);
+    mapRef.current?.animateToRegion(
+      { latitude: lat, longitude: lng, latitudeDelta: delta, longitudeDelta: delta },
+      350
+    );
+  };
+
   return (
     <View className="flex-1">
       <MapView
         ref={mapRef}
         provider={PROVIDER_GOOGLE}
         style={StyleSheet.absoluteFillObject}
+        initialRegion={region}                           // was: region={region}
         region={region}
-        onRegionChangeComplete={onRegionChangeComplete}
+        onRegionChangeComplete={handleRegionChangeComplete}
         showsUserLocation={false}
         showsMyLocationButton={false}
         showsCompass={true}
@@ -99,17 +165,35 @@ export default function Map({
           />
         )}
 
-        {nearbyUsers.map((user, index) => (
-          <UserMarker
-            key={user.user?.id ?? `nearby-user-${index}`}
-            userLocation={user}
-            label={user.user?.displayName ?? ""}
-            size={NEARBY_USER_MARKER_SIZE}
-            borderWidth={NEARBY_USER_BORDER_WIDTH}
-            onItemSelected={onItemSelected}
-            distance={user.distance}
-          />
-        ))}
+        {items.map((f) => {
+          const [lng, lat] = f.geometry.coordinates;
+
+          if ((f.properties as any).cluster) {
+            const id = f.id as number;
+            return (
+              <ClusterMarker
+                key={`c-${id}`}
+                latitude={lat}
+                longitude={lng}
+                count={(f.properties as any).point_count}
+                onPress={() => zoomIntoCluster(id, lat, lng)}
+              />
+            );
+          }
+
+          const u = (f.properties as any).u as UserLocation;
+          return (
+            <UserMarker
+              key={`u-${u.userId}`}
+              userLocation={u}
+              label={u.user?.displayName ?? ""}
+              size={NEARBY_USER_MARKER_SIZE}
+              borderWidth={NEARBY_USER_BORDER_WIDTH}
+              onItemSelected={onItemSelected}
+              distance={u.distance}
+            />
+          );
+        })}
       </MapView>
 
       {currentUserLocation && (

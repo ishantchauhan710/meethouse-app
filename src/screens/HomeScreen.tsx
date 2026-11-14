@@ -363,7 +363,7 @@ export default function HomeScreen() {
   const sendChatRequest = async (
     user: User,
     message: string
-  ) => {
+  ): Promise<number> => {
     try {
       // const limit = checkChatRequestLimit(user);
 
@@ -387,6 +387,8 @@ export default function HomeScreen() {
         user.id,
         { status: "request_sent" }
       );
+
+      return 1;
 
     } catch (error) {
       console.error("Failed to send chat request:", error);
@@ -484,7 +486,7 @@ export default function HomeScreen() {
         </View>
       )}
 
-      {locationStatus?.success && (
+      {(
         <NearbyUsersHeader
           count={
             nearbyUsers.length

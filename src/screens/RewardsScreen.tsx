@@ -197,7 +197,10 @@ export default function RewardsScreen() {
             }
 
             const copyMsg = `
-Say Hi! You never know who you’ll meet.
+Meet people nearby📍
+Within 5 km. Say hi, chat, call 💌
+Meet IRL 🤝
+“Just say Hi! You never know who you’ll meet” ❤️
 
 Get guaranteed 250 points for Meethouse Premium version.
 

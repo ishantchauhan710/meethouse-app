@@ -44,7 +44,7 @@ export default function KeyboardScreen({
       (_x: number, y: number) => {
         scrollView.scrollTo({ y: Math.max(0, y - topOffset), animated: true });
       },
-      () => {}
+      () => { }
     );
   }
 
@@ -57,6 +57,7 @@ export default function KeyboardScreen({
         ref={scrollRef}
         className="flex-1"
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           flexGrow: 1,
