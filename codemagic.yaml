@@ -5,27 +5,37 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       node: 22
-      xcode: 26.4
+      xcode: latest
       cocoapods: default
     scripts:
       - name: Install JS dependencies
         script: |
           npm ci
 
-      - name: Prebuild or install CocoaPods
+      - name: Prebuild iOS
         script: |
-          [ -d ios ] && (cd ios && pod install) || npx expo prebuild -p ios
+          npx expo prebuild -p ios --clean
 
       - name: Build unsigned iOS Debug app & package IPA
         script: |
+          set -euo pipefail
           cd ios
           NAME=$(basename *.xcworkspace .xcworkspace)
+          echo "Workspace/Scheme: $NAME"
+
           xcodebuild -workspace "$NAME.xcworkspace" -scheme "$NAME" \
             -configuration Debug -sdk iphoneos -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO
+
+          APP_DIR=$(find build/Build/Products/Debug-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          echo "Found .app: ${APP_DIR:-NONE}"
+          test -n "$APP_DIR" && test -d "$APP_DIR"
+
           mkdir -p Payload
-          cp -R build/Build/Products/Debug-iphoneos/*.app Payload/
+          cp -R "$APP_DIR" Payload/
+          ls -lh Payload/
           zip -r ../app.ipa Payload
+          ls -lh ../app.ipa
 
     artifacts:
       - app.ipa
