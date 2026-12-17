@@ -1,0 +1,28 @@
+name: iOS dev build
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: '^26.4'
+      - run: npm ci
+      - run: '[ -d ios ] && (cd ios && pod install) || npx expo prebuild -p ios'
+      - run: |
+          cd ios
+          NAME=$(basename *.xcworkspace .xcworkspace)
+          xcodebuild -workspace "$NAME.xcworkspace" -scheme "$NAME" \
+            -configuration Debug -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+          mkdir Payload
+          cp -R build/Build/Products/Debug-iphoneos/*.app Payload/
+          zip -r ../app.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-app
+          path: app.ipa

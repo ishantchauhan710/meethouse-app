@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>455260022925-b6eol56o3u34e40s6417atchjkpsca36.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.455260022925-b6eol56o3u34e40s6417atchjkpsca36</string>
+	<key>ANDROID_CLIENT_ID</key>
+	<string>455260022925-0q5e84f6i2demo0613buo4g1dr4v1vh9.apps.googleusercontent.com</string>
+	<key>API_KEY</key>
+	<string>AIzaSyDM790G_ZBPzaH5-nN5QVx0nA4J96Nz4pk</string>
+	<key>GCM_SENDER_ID</key>
+	<string>455260022925</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.meethouse.ios</string>
+	<key>PROJECT_ID</key>
+	<string>meethouse-app</string>
+	<key>STORAGE_BUCKET</key>
+	<string>meethouse-app.firebasestorage.app</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:455260022925:ios:bc059fe28e9dba2a491ac4</string>
+	<key>DATABASE_URL</key>
+	<string>https://meethouse-app-default-rtdb.firebaseio.com</string>
+</dict>
+</plist>
