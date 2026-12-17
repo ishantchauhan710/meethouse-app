@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import React from "react";
 import { Alert, Platform, StyleSheet, View } from "react-native";
 import Purchases from "react-native-purchases";
@@ -121,7 +122,7 @@ export default function PremiumScreen() {
           await syncPremium(customerInfo);
         }}
         onDismiss={() => {
-          // Handle close/dismiss button
+          router.back();
         }}
       />
     </View>
