@@ -12,15 +12,23 @@ workflows:
         script: |
           npm ci
 
-      - name: Prebuild iOS
+      - name: Prebuild iOS & install Pods
         script: |
+          set -euo pipefail
           npx expo prebuild -p ios --clean
+          cd ios
+          ls -la
+          pod install
 
       - name: Build unsigned iOS Debug app & package IPA
         script: |
           set -euo pipefail
           cd ios
-          NAME=$(basename *.xcworkspace .xcworkspace)
+          WORKSPACE=$(find . -maxdepth 1 -name "*.xcworkspace" | head -n 1)
+          echo "Found workspace: ${WORKSPACE:-NONE}"
+          test -n "$WORKSPACE"
+
+          NAME=$(basename "$WORKSPACE" .xcworkspace)
           echo "Workspace/Scheme: $NAME"
 
           xcodebuild -workspace "$NAME.xcworkspace" -scheme "$NAME" \
