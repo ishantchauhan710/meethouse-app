@@ -14,9 +14,6 @@
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Meethouse needs microphone access for voice rooms."
-      },
-      "config": {
-        "googleMapsApiKey": "AIzaSyDH_fi7KwvXhBIj9_WtFlcIf3ve5LZ_Vbk"
       }
     },
     "android": {
@@ -65,7 +62,13 @@
       "./plugins/withIosFirebasePods",
       "@react-native-community/datetimepicker",
       "expo-font",
-      "expo-video"
+      "expo-video",
+      [
+        "react-native-maps-expo-plugin",
+        {
+          "googleMapsApiKey": "AIzaSyDH_fi7KwvXhBIj9_WtFlcIf3ve5LZ_Vbk"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
