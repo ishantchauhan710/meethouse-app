@@ -71,7 +71,6 @@
     "react-native-image-viewing": "^0.2.2",
     "react-native-loader-kit": "^4.1.0",
     "react-native-maps": "^1.29.0",
-    "react-native-maps-expo-plugin": "^1.0.4",
     "react-native-purchases": "^10.15.1",
     "react-native-purchases-ui": "^10.15.1",
     "react-native-reanimated": "~4.1.1",

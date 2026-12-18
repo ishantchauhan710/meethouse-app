@@ -64,9 +64,9 @@
       "expo-font",
       "expo-video",
       [
-        "react-native-maps-expo-plugin",
+        "react-native-maps",
         {
-          "googleMapsApiKey": "AIzaSyDH_fi7KwvXhBIj9_WtFlcIf3ve5LZ_Vbk"
+          "iosGoogleMapsApiKey": "AIzaSyDH_fi7KwvXhBIj9_WtFlcIf3ve5LZ_Vbk"
         }
       ]
     ],
