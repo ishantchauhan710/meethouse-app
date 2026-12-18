@@ -60,10 +60,11 @@
         "expo-build-properties",
         {
           "ios": {
-            "useFrameworks": "dynamic"
+            "useFrameworks": "static"
           }
         }
       ],
+      "./plugins/withIosFirebasePods",
       "@react-native-community/datetimepicker",
       "expo-font",
       "expo-video"
