@@ -14,6 +14,9 @@
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "Meethouse needs microphone access for voice rooms."
+      },
+      "config": {
+        "googleMapsApiKey": "AIzaSyDH_fi7KwvXhBIj9_WtFlcIf3ve5LZ_Vbk"
       }
     },
     "android": {
